@@ -79,7 +79,7 @@
   multiply a vector by a real number $lambda$ (a _scalar_) component by
   component as well:
   $lambda v = [lambda v_1, dots, lambda v_n]^T$; geometrically, this
-  stretches or shrinks the arrow, and reverses it when $lambda < 0$. In
+  stretches or shrinks the arrow, and reverses it when $lambda < 0$.#extra In
   $RR^4$ or $RR^(1000)$ we cannot draw anymore, but the rules are exactly
   the same, and it still helps to think of vectors as points or arrows.
 
@@ -103,7 +103,7 @@
   More generally, a _vector space_ is a set $V$ where we can add elements
   and multiply them by scalars, with the usual rules of arithmetic. In this
   book $V$ is almost always $RR^n$, or a subset of $RR^n$ closed under
-  these two operations (a _subspace_).
+  these two operations (a _subspace_).#extra
 
   == Linear Combinations, Bases and Dimension <sec:la-bases>
 
@@ -153,7 +153,7 @@
   two representations are the same. Conversely, if a nontrivial combination
   gives zero, we can add it to any representation of $x$ and get a second,
   different one. So a basis is exactly a set of vectors that span $V$ and
-  are linearly independent.
+  are linearly independent.#extra
 
   #example(title: "Canonical basis")[
     In $RR^2$ the vectors $e_1 = vec(1, 0)$ and $e_2 = vec(0, 1)$ form a
@@ -202,7 +202,7 @@
   The canonical basis shows that $dim RR^n = n$. So, in $RR^n$, a set of
   $n$ vectors is a basis as soon as it is linearly independent (or as soon
   as it spans $RR^n$), and a set with more or fewer than $n$ vectors is
-  never a basis.
+  never a basis.#extra
 
   == Vector Norms <sec:la-vector-norms>
 
@@ -253,7 +253,7 @@
   $abs(v_i + w_i) <= abs(v_i) + abs(w_i) <= norm(v)_oo + norm(w)_oo$, and
   taking the maximum over $i$ gives the claim. For the 2-norm the triangle
   inequality needs the Cauchy--Schwarz inequality, which we prove in
-  @sec:la-inner-product.
+  @sec:la-inner-product.#extra
 
   #example(title: "Different norms, different answers")[
     For the vectors $v = [2, 2, 2, 2]^T$ and $w = [4, 0, 0, 0]^T$ above:
@@ -377,7 +377,7 @@
   is a row vector of length $n$, $w$ is a column vector of length $n$, and
   the product of a row by a column is exactly the sum of the products of
   matching components. For example, with $v = [3, -1]^T$ and
-  $w = [1, 2]^T$ we get $v^T w = 3 dot.op 1 + (-1) dot.op 2 = 1$.
+  $w = [1, 2]^T$ we get $v^T w = 3 dot.op 1 + (-1) dot.op 2 = 1$.#extra
 
   The inner product of a vector with itself is the sum of the squares of
   its entries, so it gives back the Euclidean norm:
@@ -385,12 +385,12 @@
   The most important inequality about inner products bounds them with
   norms.
 
-  #theorem(title: "Cauchy–Schwarz inequality")[
+  #theorem(title: "Cauchy–Schwarz inequality", extra: true)[
     For all $v, w in RR^n$,
     $ abs(v^T w) <= norm(v)_2 norm(w)_2. $ <nonum-eq>
   ] <thm:cauchy-schwarz>
 
-  #proof[
+  #proof(extra: true)[
     The idea is to use the fact that a squared norm is never negative. If
     $w = 0$ both sides are zero, so assume $w != 0$. For every real number
     $t$,
@@ -409,7 +409,7 @@
   $ norm(v + w)_2^2 = norm(v)_2^2 + 2 v^T w + norm(w)_2^2
     <= norm(v)_2^2 + 2 norm(v)_2 norm(w)_2 + norm(w)_2^2
     = (norm(v)_2 + norm(w)_2)^2, $ <nonum-eq>
-  and taking square roots gives the triangle inequality.
+  and taking square roots gives the triangle inequality.#extra
 
   == Matrices and the Matrix–Vector Product <sec:la-matrix-vector>
 
@@ -595,9 +595,9 @@
   because the $(i, j)$ entry of the right-hand side is
   $sum_k a_(i k) b_(k j)$, the same as in @def:matrix-product. In words, a
   product of matrices is a sum of outer products: column $k$ of $A$ times
-  row $k$ of $B$.
+  row $k$ of $B$.#extra
 
-  #example(title: "The order of the factors matters")[
+  #example(title: "The order of the factors matters", extra: true)[
     Let $P = mat(1, 2; 0, 1)$ and $Q = mat(1, 0; 3, 1)$. Then
     $ P Q = mat(7, 2; 3, 1), quad Q P = mat(1, 2; 3, 7). $ <nonum-eq>
     For instance, the $(1, 1)$ entry of $P Q$ is
@@ -624,7 +624,7 @@
     For the transpose we compare entries. The $(i, j)$ entry of $(A B)^T$
     is the $(j, i)$ entry of $A B$, that is
     $sum_k a_(j k) b_(k i) = sum_k (B^T)_(i k) (A^T)_(k j)$, which is the
-    $(i, j)$ entry of $B^T A^T$.
+    $(i, j)$ entry of $B^T A^T$.#extra
 
     For the inverse it is enough to check that $B^(-1) A^(-1)$ satisfies
     the definition of the inverse of $A B$. Using the fact that the
@@ -666,7 +666,7 @@
     $rank(A B) <= rank(A)$.
   ] <prop:rank-product>
 
-  #proof[
+  #proof(extra: true)[
     The $j$-th column of $A B$ is $A b_j$, which by @eq:matvec-columns is a
     linear combination of the columns of $A$. So the span of the columns of
     $A B$ is contained in the span of the columns of $A$, and its dimension
@@ -711,7 +711,7 @@
   The same count for the matrix--vector product follows from the row view:
   $A b$ consists of $m$ inner products of length $n$.
 
-  #proposition(title: "Cost of the matrix–vector product")[
+  #proposition(title: "Cost of the matrix–vector product", extra: true)[
     For $A in RR^(m times n)$ and $b in RR^n$, computing $A b$ costs
     $m (2 n - 1)$ flops. For a square matrix ($m = n$) this is
     $2 n^2 - n = O(n^2)$ flops.
