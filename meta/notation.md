@@ -22,7 +22,7 @@ the chapters already written (note the change in `meta/ledger.md`).
 | Objective function | $f : \mathbb{R}^n \to \mathbb{R}$ | `f: RR^n -> RR` |
 | Gradient / Hessian | $\nabla f(x)$, $\nabla^2 f(x)$ | `nabla f(x)`, `nabla^2 f(x)` |
 | Optimal point / value | $x^*$, $f^*$ | `x^*`, `f^*` |
-| Machine precision | $u$ (unit roundoff) | `u` |
+| Machine precision | $u$ (unit roundoff); $2u$ is "machine epsilon" — confirmed by the owner, keep it even if the lecturer calls $2u$ "machine precision" | `u` |
 | Floating-point rounding | $\mathrm{fl}(x)$ | `fl(x)` (from `lib.typ`) |
 | Condition number | $\kappa(A)$ | `kappa(A)` |
 | Canonical basis | $e_1, \dots, e_n$ ($e_i$: 1 in position $i$) | `e_1`, `e_i` |
