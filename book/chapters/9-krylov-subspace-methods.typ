@@ -15,7 +15,7 @@
   with Givens rotations. We derive the costs of these algorithms,
   define the condition number of a matrix, and prove a bound that links
   the convergence of GMRES to polynomials that are small on the
-  eigenvalues.
+  eigenvalues, which explains why clustered eigenvalues help.
 ]
 
 #chapter(
@@ -94,7 +94,9 @@
   first question with the Arnoldi and Lanczos algorithms
   (@sec:kr-arnoldi and @sec:kr-lanczos), the second one with GMRES
   (@sec:kr-gmres), and start to answer the third one in
-  @sec:kr-gmres-convergence.
+  @sec:kr-gmres-convergence. The conjugate gradient method for SPD
+  matrices is best understood from the point of view of optimization,
+  and has its own chapter, starting in @sec:cg-energy-norm.
 
   == Krylov Subspaces <sec:kr-krylov>
 
@@ -875,6 +877,27 @@
   condition number will play a central role when we study how errors
   in the data affect the solution of a problem.
 
+  Before we bound the GMRES residual, we rewrite the minimization
+  problem of GMRES in terms of polynomials. Let $cal(P)_k$ be the set
+  of polynomials of degree at most $k$. By @prop:kr-polynomial, the
+  vectors of $cal(K)_k (A, b)$ are exactly the vectors $x = p(A) b$
+  with $p in cal(P)_(k-1)$, and by @eq:kr-residual-polynomial the
+  residual of such a vector is $b - A x = q(A) b$ with
+  $q(t) = 1 - t p(t)$. This $q$ lies in $cal(P)_k$ and satisfies
+  $q(0) = 1$. Conversely, every $q in cal(P)_k$ with $q(0) = 1$
+  arises in this way: the polynomial $q(t) - 1$ vanishes at $t = 0$,
+  so it is divisible by $t$, and $q(t) - 1 = -t p(t)$ with
+  $p in cal(P)_(k-1)$. So, as $x$ runs over the Krylov subspace, $q$
+  runs over all polynomials of degree at most $k$ with $q(0) = 1$, and
+  $ norm(A x_k - b)_2 = min_(q in cal(P)_k, q(0) = 1)
+    norm(q(A) b)_2. $ <eq:gmres-polynomial>
+  In other words, GMRES finds, among all polynomials of degree at most
+  $k$ that take the value $1$ at the origin, the one that makes the
+  vector $q(A) b$ as short as possible. The algorithm never computes
+  this polynomial: it is a tool for the analysis. The condition
+  $q(0) = 1$ is essential, since without it the choice $q = 0$ would
+  give a zero residual for free.
+
   #theorem(title: "Convergence bound for GMRES")[
     Let $A in RR^(n times n)$ be invertible and diagonalizable,
     $A = V D V^(-1)$ with $D = diag(lambda_1, dots, lambda_n)$, and
@@ -887,23 +910,37 @@
   ] <thm:gmres-bound>
 
   #proof[
-    The idea is to compare $x_k$ with every other vector of the
-    subspace, using the residual polynomial @eq:kr-residual-polynomial.
-    Let $q in cal(P)_k$ with $q(0) = 1$. Then $q(t) - 1$ vanishes at
-    $t = 0$, so $q(t) = 1 - t p(t)$ for a polynomial $p$ of degree at
-    most $k - 1$. The vector $x = p(A) b$ lies in $cal(K)_k (A, b)$
-    (@prop:kr-polynomial), and $b - A x = q(A) b$. Since $x_k$
-    minimizes the residual over the subspace,
-    $norm(A x_k - b)_2 <= norm(q(A) b)_2$. Now
-    $q(A) = V q(D) V^(-1)$ (@prop:eig-polynomial), so
-    $ norm(q(A) b)_2 <= norm(V)_2 norm(q(D))_2 norm(V^(-1))_2
-      norm(b)_2 = kappa(V) max_i abs(q(lambda_i)) norm(b)_2, $
-    <nonum-eq>
-    because $q(D) = diag(q(lambda_1), dots, q(lambda_n))$ and the
-    spectral norm of a diagonal matrix is its largest entry in absolute
-    value. This holds for every admissible $q$, so it holds for the
-    best one.
+    The idea is to bound $norm(q(A) b)_2$ for each admissible
+    polynomial with the eigendecomposition of $A$. Fix
+    $q in cal(P)_k$ with $q(0) = 1$. By @eq:gmres-polynomial,
+    $norm(A x_k - b)_2 <= norm(q(A) b)_2$. Next,
+    $q(A) = V q(D) V^(-1)$ (@prop:eig-polynomial): indeed
+    $(V D V^(-1))^j = V D^j V^(-1)$, because in the product of $j$
+    factors each inner pair $V^(-1) V$ cancels, and summing these
+    powers with the coefficients of $q$ gives the claim. Applying the
+    inequality $norm(M y) <= norm(M) norm(y)$ of @eq:norm-compatible
+    three times (a vector is a matrix with one column, and the spectral
+    norm is induced by the 2-norm),
+    $ norm(q(A) b)_2 = norm(V q(D) V^(-1) b)_2
+      <= norm(V)_2 norm(q(D))_2 norm(V^(-1))_2 norm(b)_2
+      = kappa(V) norm(q(D))_2 norm(b)_2. $ <nonum-eq>
+    The matrix $q(D) = diag(q(lambda_1), dots, q(lambda_n))$ is
+    diagonal. Its singular values are the square roots of the
+    eigenvalues of $q(D)^T q(D) = diag(q(lambda_1)^2, dots,
+    q(lambda_n)^2)$, that is, the numbers $abs(q(lambda_i))$. So
+    $norm(q(D))_2 = max_i abs(q(lambda_i))$: the spectral norm of a
+    diagonal matrix is its largest entry in absolute value. Dividing
+    by $norm(b)_2$ gives the bound for this $q$. It holds for every
+    admissible $q$, so it holds for the best one.
   ]
+
+  The minimum in @eq:gmres-bound is usually hard to compute, but we
+  never need it. The minimum over a set of polynomials is no larger
+  than the value at any particular polynomial of the set, so every
+  $q in cal(P)_k$ with $q(0) = 1$ that we can write down gives an
+  upper bound $kappa(V) max_i abs(q(lambda_i))$ for the relative
+  residual. To show that GMRES converges fast, it is enough to
+  exhibit one good polynomial.
 
   If some eigenvalues are complex, $V$ and $D$ are complex and the
   norms are those of $CC^n$; the statement and the proof do not change.
@@ -914,12 +951,40 @@
   eigenvalues matter. The second factor is a question about
   polynomials: find a polynomial of degree at most $k$ that passes
   through the point $(0, 1)$ and is as small as possible at all the
-  eigenvalues of $A$. For instance, if $A$ has only $m$ distinct
-  eigenvalues $mu_1, dots, mu_m$ (all nonzero, since $A$ is
-  invertible), the polynomial
-  $q(t) = (1 - t \/ mu_1) dots.c (1 - t \/ mu_m)$ has degree $m$,
-  $q(0) = 1$, and vanishes at every eigenvalue: GMRES then finds the
-  exact solution in at most $m$ steps.
+  eigenvalues of $A$.
+
+  The simplest case is a matrix with few distinct eigenvalues. A
+  matrix can be very large and still have only a handful of distinct
+  eigenvalues, each repeated many times.
+
+  #corollary(title: "Few distinct eigenvalues")[
+    Let $A in RR^(n times n)$ be invertible and diagonalizable with
+    only $m$ distinct eigenvalues $mu_1, dots, mu_m$. Then GMRES
+    finds the exact solution of $A x = b$ in at most $m$ steps:
+    $x_m = x^*$.
+  ] <cor:gmres-distinct-eigenvalues>
+
+  #proof[
+    The idea is to choose a polynomial that vanishes at all the
+    eigenvalues. The polynomial $(t - mu_1) dots.c (t - mu_m)$ vanishes
+    at every eigenvalue, but its value at $0$ is
+    $(-1)^m mu_1 dots.c mu_m$, not $1$. Since $A$ is invertible, no
+    eigenvalue is zero, so we may divide by this value and obtain
+    $ q(t) = (1 - t / mu_1)(1 - t / mu_2) dots.c (1 - t / mu_m). $
+    <nonum-eq>
+    It has degree $m$, satisfies $q(0) = 1$, and $q(lambda_i) = 0$ for
+    every eigenvalue $lambda_i$ of $A$. With this $q$ the right-hand
+    side of @eq:gmres-bound is $kappa(V) dot 0 = 0$. The residual norm
+    is nonnegative and at most $0$, so $A x_m = b$.
+  ]
+
+  This may look surprising: the method uses only $m$ products with
+  $A$, yet it returns the exact solution of a system of size $n$. The
+  reason is visible in the proof: for the polynomial $q$ above,
+  $q(A) = V q(D) V^(-1) = 0$. Expanding $q(A) b = 0$ writes $A^m b$
+  as a linear combination of $b, A b, dots, A^(m-1) b$, so the Krylov
+  subspaces stop growing at dimension $m$ at the latest, and $x^*$
+  already lies in $cal(K)_m (A, b)$ (@prop:kr-invariant).
 
   #figure(diagram(plot.plot(..fig-plot-style, x-label: $t$,
     y-label: $q(t)$, x-min: 0, x-max: 3.3, y-min: -0.4, y-max: 1.1, {
@@ -955,12 +1020,81 @@
     polynomials.
   ] <ex:kr-gmres-bound>
 
+  === Eigenvalue distribution and convergence
+
+  A general matrix has many distinct eigenvalues, so
+  @cor:gmres-distinct-eigenvalues rarely applies as it is. The bound
+  stays informative, however, when the eigenvalues are _clustered_,
+  that is, gathered in a few small regions. Suppose first that all
+  eigenvalues lie in an interval $[a, b]$ with $0 < a < b$. The
+  polynomial of degree one $q(t) = 1 - 2 t \/ (a + b)$ satisfies
+  $q(0) = 1$ and $abs(q(t)) <= (b - a) \/ (b + a)$ on $[a, b]$. This
+  is small when the interval is narrow compared with its distance
+  from the origin. A parabola does much better. For eigenvalues in
+  $[2, 3]$, the best line gives $0.2$, while the parabola
+  $q(t) = (2 (5 - 2 t)^2 - 1) \/ 49$ has $q(0) = 1$ and
+  $abs(q(t)) <= 1 \/ 49 approx 0.02$ on the whole interval
+  (@fig:kr-gmres-clusters). So after only two steps the relative
+  residual is at most $0.02 kappa(V)$, however large $n$ is. A few
+  tight clusters away from $0$ are also favorable: a product with one
+  factor $(1 - t \/ c_i)$ for each cluster center $c_i$ has low degree
+  and is small at every eigenvalue, because each eigenvalue is close
+  to the root of one of the factors.
+
+  The unfavorable case is a cluster of eigenvalues close to $0$. Now
+  the polynomial must equal $1$ at $t = 0$ and be nearly $0$ at points
+  very close to $0$, so it must drop from $1$ to almost $0$ over a
+  very short distance. Polynomials of low degree are smooth and cannot
+  change so fast. For eigenvalues in $[0.1, 0.4]$, the best line gives
+  only $0.6$ and the best parabola about $0.22$, ten times worse than
+  for $[2, 3]$ (@fig:kr-gmres-clusters). In such cases GMRES may
+  converge slowly. Note that the size of the eigenvalues alone does not
+  matter: multiplying $A$ by a nonzero constant leaves the Krylov
+  subspaces unchanged and scales all eigenvalues, so the interval
+  $[0.1, 0.4]$ is as hard as $[1, 4]$. What matters is the width of the
+  clusters compared with their distance from the origin.
+
+  #figure(diagram(plot.plot(..fig-plot-style, x-label: $t$,
+    y-label: $q(t)$, x-min: 0, x-max: 3.3, y-min: -0.4, y-max: 1.1, {
+      plot.add(((0, 0), (3.3, 0)),
+        style: (stroke: fig-colors.muted + 0.5pt))
+      plot.add(domain: (0, 3.3), samples: 100,
+        t => (2 * calc.pow(5 - 2 * t, 2) - 1) / 49,
+        style: (stroke: fig-colors.primary + 1pt))
+      plot.add(domain: (0, 0.5), samples: 100,
+        t => (2 * calc.pow((0.5 - 2 * t) / 0.3, 2) - 1) * 9 / 41,
+        style: (stroke: fig-colors.secondary + 1pt))
+      plot.add(((2, 0), (2.25, 0), (2.5, 0), (2.75, 0), (3, 0)),
+        mark: "o", mark-size: 0.12, style: (stroke: none),
+        mark-style: (fill: fig-colors.primary,
+          stroke: fig-colors.primary))
+      plot.add(((0.1, 0), (0.2, 0), (0.3, 0), (0.4, 0)),
+        mark: "o", mark-size: 0.12, style: (stroke: none),
+        mark-style: (fill: fig-colors.secondary,
+          stroke: fig-colors.secondary))
+    })), caption: [Two clusters of eigenvalues (dots) and a good
+    polynomial of degree two for each, with $q(0) = 1$. For the cluster
+    in $[2, 3]$, far from the origin, the polynomial decreases slowly
+    and stays below $1 \/ 49$ on the cluster. For the cluster in
+    $[0.1, 0.4]$, near the origin, the polynomial must drop very
+    steeply and still reaches values up to $9 \/ 41 approx 0.22$ on
+    the cluster.]) <fig:kr-gmres-clusters>
+
+  When the eigenvalues of $A$ are unfavorable, it is sometimes possible
+  to replace the system by an equivalent one, with the same solution
+  $x^*$, whose matrix has a better eigenvalue distribution: for
+  instance $M^(-1) A x = M^(-1) b$ for a suitable invertible matrix
+  $M$. This idea is called _preconditioning_.
+
   #important-box[
     For a diagonalizable $A = V D V^(-1)$, the relative GMRES residual
     after $k$ steps is at most $kappa(V)$ times the smallest possible
     maximum of $abs(q(lambda_i))$ over the eigenvalues, among the
     polynomials $q$ of degree at most $k$ with $q(0) = 1$. GMRES
     converges fast when $kappa(V)$ is moderate and such polynomials
-    can be small on the whole spectrum.
+    can be small on the whole spectrum: with $m$ distinct eigenvalues
+    it is exact after $m$ steps, and it is fast when the eigenvalues
+    form a few tight clusters far from $0$. Eigenvalues close to $0$
+    make convergence slow.
   ]
 ]
