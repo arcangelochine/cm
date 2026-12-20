@@ -78,21 +78,21 @@
   In other words, the ratio does not depend on the length of $v$, only
   on its direction, and it is enough to look at unit vectors. (The
   maximum exists because $v |-> norm(A v)$ is a continuous function and
-  the unit sphere is a closed and bounded set.)
+  the unit sphere is a closed and bounded set.)#extra
 
   An immediate consequence of the definition is that, for every vector
   $x$,
   $ norm(A x) <= norm(A) norm(x). $ <eq:norm-compatible>
   This inequality is the main reason why induced norms are useful: it
   bounds the size of the output of $A$ in terms of the size of the
-  input.
+  input.#extra
 
-  #proposition(title: "Induced norms are matrix norms")[
+  #proposition(title: "Induced norms are matrix norms", extra: true)[
     Every induced norm @eq:induced-norm satisfies the four properties of
     @def:matrix-norm. Moreover, $norm(I) = 1$.
   ] <prop:induced-norm>
 
-  #proof[
+  #proof(extra: true)[
     We check the properties one by one, using unit vectors $v$.
     Non-negativity: $norm(A)$ is a maximum of non-negative numbers. If
     $norm(A) = 0$, then $A v = 0$ for every $v$, in particular
@@ -114,7 +114,7 @@
     The induced norm of $A$ is the largest factor by which $A$ can
     stretch a vector: $norm(A) = max_(norm(v) = 1) norm(A v)$. It always
     satisfies $norm(A x) <= norm(A) norm(x)$ and
-    $norm(A B) <= norm(A) norm(B)$. Not every matrix norm is induced by a
+    $norm(A B) <= norm(A) norm(B)$.#extra Not every matrix norm is induced by a
     vector norm; the Frobenius norm of @sec:mn-frobenius is an example.
   ]
 
@@ -180,7 +180,7 @@
   the direction of the first right singular vector, which is sent to
   $A v_1 = sigma_1 u_1$.
 
-  #example(title: "Spectral norm of a 2 by 2 matrix")[
+  #example(title: "Spectral norm of a 2 by 2 matrix", extra: true)[
     For $A = mat(3, 0; 4, 5)$ of @ex:svd-2x2, $norm(A)_2 = sigma_1 =
     3 sqrt(5) approx 6.71$. The canonical basis vectors are stretched
     less: $norm(A e_1)_2 = norm([3, 4]^T)_2 = 5$ and
@@ -200,7 +200,7 @@
     $norm(Q_1 A Q_2)_2 = norm(A)_2$.
   ] <cor:spectral-unitary-invariance>
 
-  #proof[
+  #proof(extra: true)[
     If $A = U Sigma V^T$ is an SVD, then
     $Q_1 A Q_2 = (Q_1 U) Sigma (Q_2^T V)^T$. The matrices $Q_1 U$ and
     $Q_2^T V$ are orthogonal, as products of orthogonal matrices
@@ -215,10 +215,10 @@
   @thm:spectral-norm with earlier results. If $A in RR^(n times n)$ is
   invertible, then by @prop:svd-inverse the largest singular value of
   $A^(-1)$ is $1 \/ sigma_n$, so
-  $ norm(A^(-1))_2 = 1 / sigma_n. $ <eq:spectral-norm-inverse>
+  $ norm(A^(-1))_2 = 1 / sigma_n. #extra $ <eq:spectral-norm-inverse>
   If $A$ is symmetric, then by @prop:svd-symmetric
   $norm(A)_2 = max_i abs(lambda_i)$, the largest absolute value of an
-  eigenvalue.
+  eigenvalue.#extra
 
   #warning-box[
     The spectral norm is the largest _singular value_, not the largest
@@ -246,7 +246,7 @@
   the Euclidean norm of vectors. They are different. For example,
   $norm(I_n)_F = sqrt(n)$, while every induced norm gives $norm(I_n) =
   1$ (@prop:induced-norm). So for $n >= 2$ the Frobenius norm is not
-  induced by any vector norm.
+  induced by any vector norm.#extra
 
   Since the Frobenius norm is a Euclidean norm of the entries, it
   inherits non-negativity, homogeneity and the triangle inequality. It
@@ -259,7 +259,7 @@
   $ norm(A B)_F^2 <= (sum_(i=1)^m norm(r_i)_2^2)
     (sum_(j=1)^p norm(b_j)_2^2) = norm(A)_F^2 norm(B)_F^2. $ <nonum-eq>
   So the Frobenius norm is a matrix norm in the sense of
-  @def:matrix-norm.
+  @def:matrix-norm.#extra
 
   === The Frobenius norm and the trace
 
@@ -270,7 +270,7 @@
   Indeed, the diagonal entry $j$ of $A^T A$ is $a_j^T a_j =
   norm(a_j)_2^2$, where $a_j$ is the $j$-th column of $A$
   (@eq:gram-entries). Summing over $j$ adds up the squares of all the
-  entries of $A$, column by column.
+  entries of $A$, column by column.#extra
 
   To compute $tr(A^T A)$ from the SVD we need one property of the
   trace.
@@ -282,7 +282,7 @@
     $ tr(A B C) = tr(B C A) = tr(C A B). $ <nonum-eq>
   ] <prop:trace-cyclic>
 
-  #proof[
+  #proof(extra: true)[
     The diagonal entry $i$ of $X Y$ is $sum_(j=1)^n x_(i j) y_(j i)$, so
     $ tr(X Y) = sum_(i=1)^m sum_(j=1)^n x_(i j) y_(j i). $ <nonum-eq>
     The diagonal entry $j$ of $Y X$ is $sum_(i=1)^m y_(j i) x_(i j)$, and
@@ -324,7 +324,7 @@
   spectral norm, that the Frobenius norm is unitarily invariant:
   $norm(Q_1 A Q_2)_F = norm(A)_F$ for orthogonal $Q_1$ and $Q_2$,
   because $Q_1 A Q_2$ has the same singular values as $A$ (proof of
-  @cor:spectral-unitary-invariance).
+  @cor:spectral-unitary-invariance).#extra
 
   Comparing @eq:frobenius-svd with @thm:spectral-norm also shows how the
   two norms are related. Since $sigma_1^2 <= sigma_1^2 + dots.c +
@@ -332,9 +332,9 @@
   $ norm(A)_2 <= norm(A)_F <= sqrt(r) norm(A)_2, quad r = rank(A).
   $ <eq:spectral-frobenius>
   So the two norms are never very different for a matrix of small rank,
-  and they coincide for a matrix of rank one.
+  and they coincide for a matrix of rank one.#extra
 
-  #example(title: "Three ways to compute a Frobenius norm")[
+  #example(title: "Three ways to compute a Frobenius norm", extra: true)[
     For $A = mat(3, 0; 4, 5)$ of @ex:svd-2x2, the entries give
     $norm(A)_F = sqrt(9 + 0 + 16 + 25) = sqrt(50) approx 7.07$. The trace
     gives the same: $A^T A = mat(25, 20; 20, 25)$ has trace $50$. The
@@ -463,7 +463,7 @@
   is the largest of them, $sigma_(k+1)$, and by @thm:frobenius-svd its
   Frobenius norm is the square root of the sum of their squares.
 
-  #proof[
+  #proof(extra: true)[
     We prove optimality in the spectral norm. The idea is to find a
     unit vector $x$ that $B$ sends to zero but that $A$ stretches by at
     least $sigma_(k+1)$; then $(A - B) x = A x$ is long, and so
@@ -506,7 +506,7 @@
     unique, which is why we said that $A_k$ is _a_ solution. For
     example, if $sigma_k = sigma_(k+1)$, the singular vectors are not
     unique, and different choices give different matrices $A_k$ with
-    the same error.
+    the same error.#extra
   ]
 
   #example(title: "Best rank-one approximation of a 2 by 2 matrix")[
@@ -554,7 +554,7 @@
   $k (m + n + 1)$ numbers; whenever the image is needed, the factors
   are multiplied out. For an image of $600 times 402$ pixels, the
   original needs $241 thin 200$ numbers, while $A_30$ needs
-  $30 dot.op 1003 = 30 thin 090$, about 12.5% of the original.
+  $30 dot.op 1003 = 30 thin 090$, about 12.5% of the original.#extra
 
   This works because the singular values of a typical image are very
   large at first and then decay quickly. The choice of $k$ is a
@@ -670,9 +670,9 @@
   $hat(A)^T$, its largest singular value is $sigma_1$ and its first
   right singular vector is $u_1$. By @thm:spectral-norm, the maximum of
   $norm(hat(A)^T w)_2$ over unit vectors $w$ is $sigma_1$, attained at
-  $w = u_1$.
+  $w = u_1$.#extra
 
-  #proposition(title: "Principal components and variance")[
+  #proposition(title: "Principal components and variance", extra: true)[
     The first principal component $u_1$ is the unit direction along
     which the centered data have the largest variance, and this variance
     is $sigma_1^2 \/ (n - 1)$. More generally, $C = U (Sigma Sigma^T \/
@@ -681,7 +681,7 @@
     eigenvalue $sigma_i^2 \/ (n - 1)$.
   ] <prop:pca-variance>
 
-  #proof[
+  #proof(extra: true)[
     The first statement was proved just above. For the second, we
     substitute the SVD into @eq:covariance:
     $hat(A) hat(A)^T = U Sigma V^T V Sigma^T U^T = U Sigma Sigma^T U^T$,
@@ -701,13 +701,13 @@
   point by its $k$ coordinates $u_1^T hat(x)_i, dots, u_k^T hat(x)_i$
   instead of its $m$ original entries. The points rebuilt from these
   coordinates, $U_k U_k^T hat(x)_i$, form the matrix $U_k U_k^T hat(A)
-  = hat(A)_k$, the truncated SVD of $hat(A)$. So, by the Eckart--Young
+  = hat(A)_k$, the truncated SVD of $hat(A)$.#extra So, by the Eckart--Young
   theorem, the total squared error of this reduction, $norm(hat(A) -
   hat(A)_k)_F^2 = sigma_(k+1)^2 + dots.c + sigma_r^2$, is the smallest
   possible among all ways of representing the data in a $k$-dimensional
-  subspace through the origin.
+  subspace through the origin.#extra
 
-  #example(title: "PCA in the plane")[
+  #example(title: "PCA in the plane", extra: true)[
     Consider the four points $(1, 2)$, $(2, 3)$, $(3, 5)$ and $(4, 6)$ of
     $RR^2$. Their mean is $mu = (2.5, 4)$, and the centered data matrix
     is
