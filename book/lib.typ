@@ -8,6 +8,8 @@
 // =============================================================================
 
 #import "@preview/bookly:5.3.2": *
+#import "@preview/cetz:0.5.2"
+#import "@preview/cetz-plot:0.1.4": plot, chart
 
 // Course data: the single source of truth is /course.toml.
 #let course = toml("/course.toml")
@@ -120,3 +122,80 @@
 #let Im = math.op("Im")
 // Sign of a real number (Householder vectors use sign(0) = 1).
 #let sign = math.op("sign")
+
+// --- Figures (cetz) ------------------------------------------------------------
+//
+// Every figure uses the same look: draw with `diagram` (cetz canvas with the
+// house style) and the `fig-*` helpers, colors from `fig-colors`. Usage:
+//
+//   #figure(diagram({
+//     import cetz.draw: *
+//     fig-axes((-2, -2), (2, 2))
+//     fig-vector((0, 0), (1, 1), label: $v$)
+//   }), caption: [ ... ]) <fig:...>
+
+#let fig-colors = (
+  primary: primary-color,     // main objects (vectors, curves)
+  secondary: thm-color,       // the object being contrasted or transformed
+  tertiary: example-color,    // a third object
+  quaternary: algo-color,     // a fourth object
+  muted: luma(150),           // axes, grids, construction lines
+)
+#let fig-fill(c) = c.transparentize(85%)
+
+#let diagram(length: 1.5cm, body) = {
+  set text(size: 9pt)
+  align(center, cetz.canvas(length: length, {
+    import cetz.draw: *
+    set-style(
+      stroke: (thickness: 0.8pt, cap: "round", join: "round"),
+      mark: (fill: auto, scale: 0.7),
+      content: (padding: 3pt),
+    )
+    body
+  }))
+}
+
+// Cartesian axes from `lo` = (xmin, ymin) to `hi` = (xmax, ymax).
+#let fig-axes(lo, hi, labels: ($x_1$, $x_2$), ticks: false) = {
+  import cetz.draw: *
+  let (x0, y0) = lo
+  let (x1, y1) = hi
+  let st = (stroke: (paint: fig-colors.muted, thickness: 0.5pt), mark: (end: "stealth"))
+  line((x0, 0), (x1, 0), ..st)
+  line((0, y0), (0, y1), ..st)
+  content((x1, 0), labels.at(0), anchor: "west")
+  content((0, y1), labels.at(1), anchor: "south")
+  if ticks {
+    for x in range(int(calc.ceil(x0)), int(calc.floor(x1)) + 1) {
+      if x != 0 { line((x, -0.06), (x, 0.06), stroke: fig-colors.muted + 0.5pt) }
+    }
+    for y in range(int(calc.ceil(y0)), int(calc.floor(y1)) + 1) {
+      if y != 0 { line((-0.06, y), (0.06, y), stroke: fig-colors.muted + 0.5pt) }
+    }
+  }
+}
+
+// An arrow from `a` to `b`, with an optional label near the tip.
+#let fig-vector(a, b, label: none, color: fig-colors.primary, label-anchor: "south-west") = {
+  import cetz.draw: *
+  line(a, b, stroke: color + 1pt, mark: (end: "stealth", fill: color))
+  if label != none { content(b, text(fill: color, label), anchor: label-anchor) }
+}
+
+// A dot with an optional label.
+#let fig-point(p, label: none, color: black, label-anchor: "south-west") = {
+  import cetz.draw: *
+  circle(p, radius: 0.05, fill: color, stroke: none)
+  if label != none { content(p, label, anchor: label-anchor) }
+}
+
+// Defaults for cetz-plot, used inside `diagram`:
+//   #figure(diagram(plot.plot(..fig-plot-style, { plot.add(...) })), ...)
+#let fig-plot-style = (
+  size: (7, 4),
+  axis-style: "scientific",
+  x-tick-step: auto,
+  y-tick-step: auto,
+  legend: "inner-north-east",
+)

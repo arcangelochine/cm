@@ -205,8 +205,8 @@ read only those few lines.
 ### 6. Compile and commit (after every lecture)
 
 Run `make`. Fix every error and every warning your text caused, reading only
-the reported lines; re-run until clean. Do not render pages to images unless
-a layout problem can only be judged visually.
+the reported lines; re-run until clean. Do not render pages to images,
+except for the one-time check of each new figure (see *Figures*).
 
 Then commit, so that history has **one commit per chapter touched by the
 lecture**: for each chapter file changed, `git add` that file (plus its
@@ -299,7 +299,7 @@ in their own words after one careful reading?
   why each step is allowed ("we multiply both sides by $A^T$ because …").
   Begin each proof with one sentence on its strategy ("The idea is to …").
 - **Concrete anchors.** Use small numerical examples, geometric pictures
-  (described in words, plus a FIGURE SUGGESTION), and analogies when they are
+  (described in words and drawn as a figure), and analogies when they are
   accurate. Point out where intuition fails.
 - **Name the key point.** End each important passage or section with a short
   sentence that summarizes what to remember and why it matters.
@@ -348,9 +348,8 @@ in their own words after one careful reading?
   If the target language is installed (`octave --version`), run non-trivial
   snippets to check them.
 - **Abstract**: 100–150 words of prose per chapter, written last.
-- **Figures**: by default do not draw. Place a comment where a figure would
-  help: `// FIGURE SUGGESTION: <what it should show>`. Tables are fine to
-  write directly in Typst. Image assets go in `book/figures/<stem>/`.
+- **Figures**: draw them, with cetz, in the single house style (see
+  *Figures* below). Tables are written directly in Typst.
 - **Source formatting**: 2-space indentation inside `#chapter[...]`, lines
   wrapped at 80 columns, one blank line between paragraphs.
 
@@ -376,19 +375,79 @@ much as correctness.
    criteria.
 5. **Intuition**: geometric or practical interpretation of each main result,
    and when to prefer one method over another.
-6. **Examples**: at least one worked example per major concept, small enough
+6. **Figures**: is there a place where the reader must imagine a picture?
+   Then there is a figure (see *Figures*).
+7. **Examples**: at least one worked example per major concept, small enough
    to follow by hand. Verify any non-trivial numbers with a quick throwaway
    computation (e.g. `python3 -c` with numpy, if available) — never print
    unchecked arithmetic.
-7. **Correctness**: if the lecturer misspoke or made a mistake, the book has
+8. **Correctness**: if the lecturer misspoke or made a mistake, the book has
    the correct version and the ledger notes record the correction.
-8. **Clarity**: is every sentence easy to parse for a non-native reader? Is
+9. **Clarity**: is every sentence easy to parse for a non-native reader? Is
    every formula followed by its meaning in words? Is any formalism there only
    for show (remove it or explain it)? Would a student new to the topic
    follow each step without guessing?
-9. **Exam readiness**: could a student answer "define…", "state and prove…",
+10. **Exam readiness**: could a student answer "define…", "state and prove…",
    "compare…", "what is the cost of…", "why does … fail when …" from this
    text alone?
+
+### Figures
+
+A good figure makes an idea click at a glance: use one wherever the text
+asks the reader to imagine something — vectors and their geometry, unit
+balls, linear maps acting on a shape, projections and reflections, the SVD
+ellipse, sparsity patterns, convergence plots, the steps of an algorithm.
+Typically 1–4 per chapter; never decorative.
+
+- **One style, always.** Draw only with `diagram` (a cetz canvas preset with
+  the house style), the helpers `fig-axes`, `fig-vector`, `fig-point`, and
+  plots with `plot.plot(..fig-plot-style, …)` inside `diagram`. Colors only
+  from `fig-colors`, by role: `primary` the main object, `secondary` the
+  object it is compared with or transformed into, `tertiary`/`quaternary`
+  further objects, `muted` axes and construction lines; area fills only via
+  `fig-fill(color)`. Labels are math (`$v$`, `$A x$`), colored like their
+  object; no titles or captions inside the drawing. Do not import other
+  drawing packages and do not change sizes, fonts or stroke widths locally
+  unless the figure is unreadable otherwise.
+- **Correct, not sketched.** Coordinates come from the actual example in the
+  text (e.g. the exact vectors and matrix of the nearby `#example`); plotted
+  data are computed (Typst `calc` in the figure, or numbers checked with
+  numpy). Keep figures small and uncluttered: at most ~5 labelled objects.
+- **Caption explains.** A full sentence or two saying what to look at and
+  what it shows, in the clarity-first style. Label `<fig:…>`, referenced
+  from the text (`@fig:…`), recorded in the book map.
+- **Code placement.** Inline in the chapter, right after the paragraph that
+  needs it; if the code exceeds ~40 lines, define it in
+  `book/figures/<stem>/<name>.typ` and import it.
+- **Check it once visually.** Rendering pages is normally avoided, but every
+  new figure is checked once: copy the `#figure(...)` into a throwaway file
+  `_fig.typ` in the repository root (git-ignored) containing `#import "book/lib.typ": *`,
+  `#show: book-setup`, `#show: main-matter`, `#chapter(title: "T")[...]`;
+  run `typst compile --root . <file> <scratch>/fig-{p}.png --ppi 100`, look
+  only at the page with the figure, fix overlaps, then delete the file.
+- **When not to draw.** If a figure needs real-world data or images (e.g. a
+  photo compressed with the SVD) or would be too complex to be correct,
+  leave `// FIGURE SUGGESTION: <what it should show>` instead.
+
+The usage pattern:
+
+```typst
+#figure(diagram({
+  import cetz.draw: *
+  fig-axes((-2, -2), (2, 2))
+  fig-vector((0, 0), (1, 2), label: $v$)
+  fig-vector((0, 0), (2, -1), label: $A v$, color: fig-colors.secondary)
+}), caption: [The matrix $A$ maps $v$ to …]) <fig:…>
+
+#figure(diagram(plot.plot(..fig-plot-style, x-label: $k$, y-label: $sigma_k$, {
+  plot.add(range(1, 11).map(k => (k, calc.pow(0.5, k))), mark: "o")
+})), caption: […]) <fig:…>
+```
+
+Pitfalls: inside `import cetz.draw: *` the names `anchor`, `line`, `rect`,
+`circle`, `content`, `scale`, `rotate`, `translate`, `group` are cetz
+functions, so never use them as variable names there; the helpers take
+`label-anchor:` for label placement; points are arrays `(x, y)`.
 
 ### Typst toolkit (from `book/lib.typ`)
 
@@ -404,6 +463,7 @@ directly). Available:
 | Operators | `argmin`, `argmax`, `rank`, `tr`, `diag`, `span`, `cond`, `dom`, `fl`, `Im` (image; kernel: built-in `ker`), `sign` |
 | Course data | `course.course.title`, `course.course.prerequisites` (the only fields the book may print) |
 | Code blocks | ```` ```octave ```` is highlighted as MATLAB by `lib.typ` |
+| Figures | `diagram`, `fig-axes`, `fig-vector`, `fig-point`, `fig-colors`, `fig-fill`, `plot`, `fig-plot-style`, `cetz` |
 | Unnumbered display equation | `$ ... $ <nonum-eq>` |
 
 **Labels** are global, so make them unique and descriptive with a type prefix:
