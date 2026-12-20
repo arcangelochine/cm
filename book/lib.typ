@@ -48,6 +48,10 @@
   show figure.where(kind: "thm"): set block(breakable: true, width: 100%)
 
   set ref(supplement: auto)
+
+  // Octave code: Typst has no Octave grammar, so highlight it as MATLAB
+  // (compatible syntax) while sources keep the honest `octave` tag.
+  show raw.where(lang: "octave"): it => raw(it.text, lang: "matlab", block: it.block)
   set math.mat(delim: "[")
   set math.vec(delim: "[")
 
@@ -112,3 +116,5 @@
 #let cond = math.op("cond")
 #let dom = math.op("dom")
 #let fl = math.op("fl")
+// Image (range) of a matrix; the kernel uses Typst's built-in `ker`.
+#let Im = math.op("Im")

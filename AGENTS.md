@@ -337,8 +337,16 @@ in their own words after one careful reading?
   owner: put it in the ledger *Notes* and in your report, never in
   `book/`. The `course.toml` fields `degree`, `institution` and `exam` are
   for agents only and must not be printed in the book.
-- **Code**: keep meaningful code shown in the lectures as raw blocks
-  (```` ```python ````, ```` ```matlab ````…) with prose explaining it.
+- **Code**: keep meaningful code shown in the lectures as raw blocks with
+  prose explaining it, written in `book.code-language` from `course.toml`
+  and tagged with it (e.g. ```` ```octave ````). If the lecture uses another
+  language, translate the code, checking that every function exists in the
+  target language; in prose name the target language (say "Octave", not
+  "MATLAB"; a one-time remark that the code also runs in MATLAB is fine).
+  Never invent code the lecturer did not show; a minimal reconstruction of
+  code that was shown but not fully dictated is allowed and is reported.
+  If the target language is installed (`octave --version`), run non-trivial
+  snippets to check them.
 - **Abstract**: 100–150 words of prose per chapter, written last.
 - **Figures**: by default do not draw. Place a comment where a figure would
   help: `// FIGURE SUGGESTION: <what it should show>`. Tables are fine to
@@ -395,6 +403,7 @@ directly). Available:
 | Key-point highlight (no exam mentions) | `#important-box[...]` |
 | Operators | `argmin`, `argmax`, `rank`, `tr`, `diag`, `span`, `cond`, `dom`, `fl` |
 | Course data | `course.course.title`, `course.course.prerequisites` (the only fields the book may print) |
+| Code blocks | ```` ```octave ```` is highlighted as MATLAB by `lib.typ` |
 | Unnumbered display equation | `$ ... $ <nonum-eq>` |
 
 **Labels** are global, so make them unique and descriptive with a type prefix:

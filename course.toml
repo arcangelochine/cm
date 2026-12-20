@@ -21,6 +21,9 @@ author = ""
 series = "講義ノート"
 edition = "Draft"
 primary-color = "#377aaa"
+# Language of code examples in the book (raw-block tag). The lectures may use
+# another language (e.g. MATLAB): agents translate to this one.
+code-language = "octave"
 
 [owner]
 language = "it"                 # language agents use to report to the owner
