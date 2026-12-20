@@ -22,6 +22,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-13_transcript_raw.txt | — | CG polynomial bound (proof); sqrt(kappa) bound as worst case, spectra with same kappa; numerical examples GMRES/CG/GD; preconditioning (left, right, symmetric; Jacobi, triangular, ILU, incomplete Cholesky; Poisson); choosing a solver; eigenvalues not exactly computable; Schur decomposition; QR algorithm | 9-krylov-subspace-methods (notation), 10-the-conjugate-gradient-method (extended), 11-eigenvalue-algorithms (new) | 2026-12-20 |
 | algebra-14_transcript_raw.txt | — | QR algorithm recap; Hessenberg reduction, O(n^2) steps; shifts; Arnoldi for a few eigenvalues (Ritz values/vectors, residual check, cost); trusting results (QR of 1e16*randn); IEEE double, unit roundoff, machine epsilon; absolute/relative condition number, Jacobian; intrinsic error; forward and backward stability; conditioning of linear systems (perturb b, perturb A) | 11-eigenvalue-algorithms (extended), 12-conditioning-and-stability (new) | 2026-12-20 |
 | algebra-15_transcript_raw.txt | — | numerical examples of kappa for 2x2 systems; LS conditioning (angle theta); QR vs SVD vs normal equations on nearly dependent columns; kappa(A^T A) = kappa(A)^2; cost/stability table of LS methods; inner product forward/backward error analysis; matrix product error, multiplication by invertible / orthogonal matrix | 12-conditioning-and-stability (extended), 8-linear-least-squares-problems (small edits), 1-linear-algebra-essentials (remark) | 2026-12-20 |
+| opt-1_transcript_raw.txt | — | course introduction: mathematical models (analytic vs data-driven); examples: linear estimation, low-rank approximation, SVM (margin, lifting, duality), clustering (k-means objective, reformulation, alternating algorithm); convex vs non-convex, easy vs hard problems, heuristics; optimality conditions before algorithms; theory vs practice | 13-mathematical-models-and-optimization-problems (new) | 2026-12-20 |
 
 ## Notes
 
@@ -329,3 +330,20 @@ changes to the book (chapters split, merged or moved).
   lecture: announced next: backward stability of Householder QR and of LS via
   QR (needs backward stability of triangular solves): merge into ch. 12, do
   not redefine.
+- opt-1: created part "Optimization" (uncommented in main.typ) and chapter
+  13-mathematical-models-and-optimization-problems (prefix `mo`). The lecture
+  is the course's opening lecture (both lecturers): motivation and four
+  examples, almost no formal content. Book adds (marked extra): definitions of
+  optimization problem / feasible set / optimal value, local minimum, convex
+  set and function; prop. local = global for convex problems (proved); SVM
+  primal formulation, band width 2/||w|| (proved), worked 2-D SVM (checked
+  with scipy), lifting map phi(x) = (x1, x2, x1^2 + x2^2); lemma "mean
+  minimizes sum of squared distances", k-means termination (proved), 1-D and
+  rectangle k-means examples, cost per iteration; NP-hardness of k-means;
+  matrix completion remark; line-fit example (numbers checked with numpy).
+  Uncertain: k-means slide formula not read aloud (book uses squared Euclidean
+  objective); "fix the C variables" read the second time as fixing the
+  assignment z. Ignored as garbled: "you've got a 1D hash", "the real numbers
+  estimate the eigenvalues". Announced: dual of SVM / constrained optimization
+  later; order of Part II: calculus background, unconstrained theory, methods,
+  constrained theory, methods.

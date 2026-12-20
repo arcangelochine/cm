@@ -59,6 +59,8 @@ the chapters already written (note the change in `meta/ledger.md`).
 | Practical QR / Ritz | Hessenberg reduction $H = Q^T A Q$ with $P_k = \operatorname{diag}(I_k, H_{v_k})$; shifts $\mu_k$, $A_k - \mu_k I = Q_k R_k$, $A_{k+1} = R_k Q_k + \mu_k I$; Givens $G_i$ on rows $i, i+1$; Ritz pairs $(\theta_i, z_i = Q_k w_i)$, eigenpairs $(\theta_i, w_i)$ of $H_k$ (Arnoldi $Q_k$, $H_k$ in sec:eig-ritz), residual $\rho_i$, tolerance $\tau$ | `mu_k`, `theta_i`, `z_i`, `w_i`, `rho_i` |
 | Conditioning / stability | exact output $y = F(x)$; rounded input $\tilde x = \mathrm{fl}(x)$, $\tilde y = F(\tilde x)$; computed output $\hat y$; backward input $\hat x$; $\kappa_{\rm abs}(F, x)$, $\kappa_{\rm rel}(F, x)$; Jacobian $J_F(x)$; unit roundoff $u = 2^{-53}$, machine epsilon $\epsilon_{\rm mach} = 2u$; perturbed systems $A\tilde x^* = \tilde b$, $(A+E)\tilde x^* = b$; operation symbol $\star$ in fl$(x \star y)$ | `kappa_"abs" (F, x)`, `J_F (x)`, `hat(y)`, `epsilon_"mach"` |
 | LS conditioning / error analysis | $\kappa(A) = \sigma_1/\sigma_n$ also for rectangular $A$ with full column rank; angle $\theta$ with $\cos\theta = \lVert Ax^*\rVert/\lVert b\rVert$; $\kappa_{b \to x}$, $\kappa_{A \to x}$; componentwise absolute value $\lvert a\rvert$ (vector of $\lvert a_i\rvert$); rounding factors $1+\delta_i$, backward factors $1+\eta_k$; perturbed data $\hat b$, $\hat B$; matmul error $F = \hat C - AB$ | `kappa_(b -> x)`, `abs(a)^T abs(b)`, `eta_k` |
+| Optimization problems | $\min_{x \in X} f(x)$, variables $x \in \mathbb{R}^n$, objective $f$, feasible set $X$; optimal solution $x^*$, optimal value $f^*$; local minimum $\bar x$ | `min_(x in X) f(x)`, `overline(x)` |
+| Models / data (ch. 13) | observations $(t_i, y_i)$, $i = 1..m$, line $c_1 t + c_2$; data points $x_1..x_m \in \mathbb{R}^n$ with labels $y_i \in \{+1,-1\}$; hyperplane $\{x : w^T x = \gamma\}$; centroids $c_1..c_k$, assignment variables $z_{ij} \in \{0,1\}$; low-rank $M \approx A B$, $A$ $m\times k$, $B$ $k\times n$ | `z_(i j)`, `gamma`, `M approx A B` |
 | Submatrix indexing | $A(k{:}m, j)$ (Octave-style, rows $k..m$ of column $j$), used in algorithms | `A(k:m, j)` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
@@ -130,6 +132,11 @@ gradient descent). Record any term whose choice is non-obvious below.
 | floating-point number; double / single / half precision; unit roundoff $u$ (= "machine precision" in this book); machine epsilon $\epsilon_{\rm mach} = 2u$ | lecturer: "machine precision" for 2u | sec:cs-floating-point |
 | angle $\theta$ of a least squares problem; forward error / backward error (analysis); pairwise summation | | sec:cs-least-squares, sec:cs-products |
 | absolute / relative error; absolute / relative condition number; well / ill conditioned; intrinsic error; (forward) stable; backward stable | | ch. 12 |
+| optimization problem; objective (function); feasible set / feasible point; optimal solution = global minimum; optimal value; local minimum; constrained / unconstrained | optimum (informal only) | def:optimization-problem, def:local-minimum |
+| convex set / convex function; non-convex | | def:convex |
+| analytic / data-driven model; parameters fitted; loss function | | sec:mo-models |
+| hyperplane; band (margin); support vectors; support vector machine (SVM); dual problem; kernel trick | margin used as synonym of band only in passing | sec:mo-svm |
+| clustering; cluster; centroid; assignment variables; k-means algorithm; heuristic; reformulation | Lloyd's algorithm (not used) | sec:mo-kmeans |
 | similar matrices, similarity transformation, orthogonal similarity; Schur decomposition; real Schur form; QR algorithm (not "QR iteration"); companion matrix | Schur form (also used) | ch. 11 |
 
 ## Template note

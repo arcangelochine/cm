@@ -30,8 +30,8 @@
 #include "chapters/11-eigenvalue-algorithms.typ"
 #include "chapters/12-conditioning-and-stability.typ"
 
-// #part("Optimization")
-// #include "chapters/<slug>.typ"
+#part("Optimization")
+#include "chapters/13-mathematical-models-and-optimization-problems.typ"
 
 // Appendices (mathematical background the lectures take for granted).
 // #show: appendix
