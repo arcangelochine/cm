@@ -744,6 +744,17 @@
   So doubling the size of two square matrices multiplies the time of their
   product by about $2^3 = 8$.
 
+  #remark(title: "Faster matrix multiplication")[
+    The exponent $3$ is not the last word. Any algorithm must at least
+    read the $2 n^2$ entries of $A$ and $B$, so at least $n^2$
+    operations are needed. In 1969 Strassen found a recursive method
+    that multiplies two $n times n$ matrices with $O(n^(log_2 7))$
+    flops, about $O(n^(2.81))$, and later methods have lowered the
+    exponent further. These algorithms have large constants hidden in
+    the $O$ and are rarely used in practice, so in this book the cost
+    of a matrix--matrix product is always $2 n^3$.
+  ]
+
   #important-box[
     What matters most in a cost is how it grows with the size of the
     problem: an $O(n)$ method on twice the data takes about twice as long,
