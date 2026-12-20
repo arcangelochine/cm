@@ -10,6 +10,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-1_transcript_raw.txt | — | NLA motivation; vectors, norms, inner product, bases; matvec; linear maps; complexity of inner product | 1-linear-algebra-essentials (new) | 2026-12-20 |
 | algebra-2_transcript_raw.txt | — | norms recap; orthogonal vectors/matrices; orthonormal columns; eigenvalues, diagonalization, powers/polynomials; symmetric matrices, spectral theorem, quadratic-form bounds; SPD/SPSD; complex remark | 1-linear-algebra-essentials (extended), 2-orthogonality-and-eigenvalues (new) | 2026-12-20 |
 | algebra-3_transcript_raw.txt | — | recap orthogonal / orthonormal columns; eigenpairs, multiplicities, eigenspaces; eigenvalues of A+B, AB; A^k; spectral theorem; quadratic-form bounds and equality; SPD/SPSD examples; structure hierarchy; B^T B SPSD | 2-orthogonality-and-eigenvalues (extended) | 2026-12-20 |
+| algebra-4_transcript_raw.txt | — | plan of NLA part; SVD definition and shapes; rank-one expansion; existence (square invertible, general sketch); thin SVD, costs; rank and four fundamental subspaces; SVD of inverse, pseudo-inverse, A^2, rank-one | 3-the-singular-value-decomposition (new) | 2026-12-20 |
 
 ## Notes
 
@@ -52,3 +53,18 @@ changes to the book (chapters split, merged or moved).
   diag(20, 6)); sum counterexample B = diag(5, 1) inferred. Uncertain: "D can
   have two columns very close" read as nearly parallel eigenvectors of
   non-symmetric matrices.
+- algebra-4: created chapter 3-the-singular-value-decomposition; added
+  operator `Im` to lib.typ (kernel = built-in `ker`). Lecturer again wrote A
+  as n×m (n rows); book keeps m×n. Lecturer proved existence only for square
+  invertible A and sketched the general case; book gives a full general proof
+  too (u_j = A v_j / sigma_j, completion to orthonormal basis). Corrections:
+  A^T A is PSD (not PD) in general; outer-product sum heard "B1 B1^T + ...";
+  formula for u_j garbled. Costs given only as orders (full O(m^2 n), thin O(m
+  n^2), m >= n); no constants; book adds a numerical storage illustration.
+  Uncertain: "it does not give you the image though" read as: thin SVD still
+  gives the image. Exercise 4 (SVD of a symmetric matrix from its spectral
+  decomposition) left open, to be solved next lecture: merge into
+  sec:svd-related. Announced: plan of the NLA part = SVD, QR, linear systems
+  (direct and iterative), least squares, eigenvalue algorithms, conditioning
+  and stability (2–3 lectures); numerical examples full vs thin SVD and matrix
+  norms next. Pseudo-inverse only defined; announced for least squares.

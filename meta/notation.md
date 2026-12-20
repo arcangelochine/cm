@@ -34,10 +34,14 @@ the chapters already written (note the change in `meta/ledger.md`).
 | Eigenpairs | $(\lambda_i, v_i)$; $A = V D V^{-1}$, $D = \operatorname{diag}(\lambda_1,\dots,\lambda_n)$, rows of $V^{-1}$ = $w_i^T$; symmetric: $A = U D U^T$; extreme eigenvalues $\lambda_{\min}, \lambda_{\max}$ | `lambda_min`, `lambda_max` |
 | Orthonormal columns | $U = [u_1,\dots,u_k] \in \mathbb{R}^{n \times k}$ | `U`, `u_i` |
 | Outer product | $x y^T$ | `x y^T` |
+| SVD | $A = U \Sigma V^T$, $\sigma_1 \ge \dots \ge \sigma_p \ge 0$, $p = \min(m,n)$; $u_i$, $v_i$ left/right singular vectors; thin: $U_0 \Sigma_0 V^T$ ($m \ge n$); rank-$r$ thin: $U_r \Sigma_r V_r^T$; $r$ = number of nonzero $\sigma_i$ | `Sigma`, `sigma_i`, `U_0`, `U_r` |
+| Image / kernel | $\operatorname{Im}(A)$, $\ker(A)$ | `Im(A)`, `ker(A)` |
+| Pseudo-inverse | $A^\dagger = V \Sigma^\dagger U^T$ | `A^dagger` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
 Operators defined in `book/lib.typ`: `argmin`, `argmax`, `rank`, `tr`, `diag`,
-`span`, `cond`, `dom`, `fl`. Matrices and vectors render with square brackets.
+`span`, `cond`, `dom`, `fl`, `Im` (image of a matrix; the kernel uses Typst's
+built-in `ker`). Matrices and vectors render with square brackets.
 
 ## Terminology
 
@@ -62,6 +66,10 @@ gradient descent). Record any term whose choice is non-obvious below.
 | eigenspace; algebraic / geometric multiplicity | | def:multiplicity |
 | indefinite (symmetric matrix) | | eigenvalues of both signs |
 | conjugate transpose $A^*$; unitary; Hermitian | $A^H$ (mentioned once) | complex case |
+| singular value decomposition (SVD); singular values; left / right singular vectors | | def:svd |
+| full SVD / thin SVD | economy SVD (mentioned as synonym) | def:thin-svd |
+| image (range), kernel (null space); four fundamental subspaces | | sec:svd-subspaces |
+| pseudo-inverse | Moore–Penrose (not used yet) | def:pseudo-inverse |
 
 ## Template note
 

@@ -401,7 +401,7 @@ directly). Available:
 | Proof (unnumbered, ends with □) | `#proof[...]`, `#proof(title: [of @thm:x])[...]` |
 | Remark / side note | `#remark[...]`, `#remark(title: "…")[...]`, `#info-box`, `#tip-box`, `#warning-box` |
 | Key-point highlight (no exam mentions) | `#important-box[...]` |
-| Operators | `argmin`, `argmax`, `rank`, `tr`, `diag`, `span`, `cond`, `dom`, `fl` |
+| Operators | `argmin`, `argmax`, `rank`, `tr`, `diag`, `span`, `cond`, `dom`, `fl`, `Im` (image; kernel: built-in `ker`) |
 | Course data | `course.course.title`, `course.course.prerequisites` (the only fields the book may print) |
 | Code blocks | ```` ```octave ```` is highlighted as MATLAB by `lib.typ` |
 | Unnumbered display equation | `$ ... $ <nonum-eq>` |
