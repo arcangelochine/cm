@@ -60,6 +60,15 @@
   body
 }
 
+// --- Extra-content marker ----------------------------------------------------
+//
+// Material that was NOT presented in the lectures (proofs not given in class,
+// results, examples, sections or remarks added to make the book complete) is
+// flagged with a superscript infinity: `#extra` after a heading, a sentence or
+// a paragraph, or `extra: true` on an environment.
+
+#let extra = text(fill: primary-color, super(typographic: false)[∞])
+
 // --- Theorem-like environments -----------------------------------------------
 //
 // Usage:   #theorem(title: "Eckart–Young")[ ... ] <thm:eckart-young>
@@ -72,7 +81,7 @@
   numbering("1.1", ch, ..n.pos())
 }
 
-#let _env(supplement, color, icon) = (title: none, body) => figure(
+#let _env(supplement, color, icon) = (title: none, extra: false, body) => figure(
   kind: "thm",
   supplement: supplement,
   numbering: _thm-numbering,
@@ -82,6 +91,7 @@
       let n = counter(figure.where(kind: "thm")).get()
       [#supplement #_thm-numbering(..n)]
       if title != none [ (#title)]
+      if extra { super(typographic: false)[∞] }
     },
     icon: icon,
     color: color,
@@ -97,14 +107,19 @@
 #let algorithm = _env("Algorithm", algo-color, "code")
 
 // Unnumbered proof, closed by a square.
-#let proof(title: none, body) = custom-box(
-  title: if title == none [Proof] else [Proof (#title)],
+#let proof(title: none, extra: false, body) = custom-box(
+  title: {
+    if title == none [Proof] else [Proof (#title)]
+    if extra { super(typographic: false)[∞] }
+  },
   icon: "report",
   color: eastern,
 )[#body #h(1fr) $square.stroked$]
 
 // Unnumbered remark (same look as bookly's `info-box`, custom title).
-#let remark(title: "Remark", body) = custom-box(title: title)[#body]
+#let remark(title: "Remark", extra: false, body) = custom-box(
+  title: { title; if extra { super(typographic: false)[∞] } },
+)[#body]
 
 // --- Math operators missing from Typst ---------------------------------------
 // (Do not name anything `range`: it would shadow Typst's built-in function.)

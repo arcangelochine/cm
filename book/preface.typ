@@ -31,4 +31,11 @@
   text but are often useful in practice. Boxes marked _Important_ highlight
   the key points of each chapter: the results to remember and the mistakes
   to avoid.
+
+  Some material goes beyond the core of the subject as it is usually
+  taught: proofs of results that are often only stated, additional
+  examples, and background that makes the book self-contained. It is
+  flagged with a small infinity sign#extra after the title of the section
+  or box, or at the end of the paragraph. It is there to deepen
+  understanding, and can be skipped on a first reading.
 ]

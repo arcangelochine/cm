@@ -275,6 +275,39 @@ crystal clear** to a reader who is not a native speaker of the book's
 language and who does not yet master the subject. When rigor and clarity
 seem to conflict, keep the content rigorous and make the *wording* simpler.
 
+### Extra content: the ∞ marker
+
+The reader must always be able to tell what was taught in the lectures from
+what the book adds. Everything whose substance was **not presented in the
+lectures** is flagged with a superscript ∞:
+
+- proofs or proof steps not given in class (including a full proof where the
+  lecture only gave a special case or a sketch);
+- definitions, results, remarks, costs or constants not stated in class;
+- examples, numerical experiments and code invented for the book (not
+  reconstructions of ones shown in class);
+- whole sections or subsections not covered in class; background material.
+
+**Not extra:** the lecture's own content, even when reconstructed from a
+noisy transcript, corrected, reordered, rephrased or completed with obvious
+steps; numbers changed only to fix a mistake; connecting sentences,
+motivation and "in other words" explanations of lectured material;
+figures that illustrate lectured material. The digest is the reference:
+what cannot be traced to a digest is extra.
+
+**How to mark**, at the smallest unit that is entirely extra:
+
+| Extra unit | Markup |
+|------------|--------|
+| A whole section / subsection | `== Title#extra <sec:…>` (no space before `#extra`) |
+| An environment | `#theorem(title: "…", extra: true)[…]`; also `#definition`, `#lemma`, `#proposition`, `#corollary`, `#example`, `#algorithm`, `#proof`, `#remark` |
+| A paragraph or sentence | `#extra` right after its last word or final punctuation (`… is $O(n^3)$.#extra`) |
+| Other boxes (`#important-box`, …) | `#extra` after the first sentence inside the box |
+
+Do not mark a unit inside one that is already marked (an extra section does
+not need marked paragraphs). When a later lecture covers something marked as
+extra, remove the marker (and merge the lecture's version, see Additivity).
+
 ### Clarity first (Feynman-style explanation)
 
 Write as if explaining the topic to a smart friend from another field, then
@@ -317,7 +350,7 @@ in their own words after one careful reading?
 - **Self-contained.** Define every term at or before its first use. No
   references to "the professor", "the slides", "the lecture", "in class",
   "last time". Fill gaps the lecturer left implicit with correct standard
-  material, seamlessly (no special marking). Background beyond the
+  material, and flag it as *extra content* (see below). Background beyond the
   prerequisites goes in place if it takes a paragraph or two, otherwise in an
   appendix (`book/appendices/<letter>-<slug>.typ`, included after
   `#show: appendix`).
@@ -384,7 +417,8 @@ much as correctness.
    computation (e.g. `python3 -c` with numpy, if available) — never print
    unchecked arithmetic.
 8. **Correctness**: if the lecturer misspoke or made a mistake, the book has
-   the correct version and the ledger notes record the correction.
+   the correct version and the ledger notes record the correction. Is every
+   piece of extra content flagged with ∞, and nothing lectured flagged?
 9. **Clarity**: is every sentence easy to parse for a non-native reader? Is
    every formula followed by its meaning in words? Is any formalism there only
    for show (remove it or explain it)? Would a student new to the topic
@@ -461,6 +495,7 @@ directly). Available:
 | Numbered environments (shared counter, `<chapter>.<n>`) | `#definition`, `#theorem`, `#lemma`, `#proposition`, `#corollary`, `#example`, `#algorithm` — all take optional `title:` |
 | Proof (unnumbered, ends with □) | `#proof[...]`, `#proof(title: [of @thm:x])[...]` |
 | Remark / side note | `#remark[...]`, `#remark(title: "…")[...]`, `#info-box`, `#tip-box`, `#warning-box` |
+| Extra-content marker | `#extra`, `extra: true` (see *Extra content*) |
 | Key-point highlight (no exam mentions) | `#important-box[...]` |
 | Operators | `argmin`, `argmax`, `rank`, `tr`, `diag`, `span`, `cond`, `dom`, `fl`, `Im` (image; kernel: built-in `ker`), `sign` |
 | Course data | `course.course.title`, `course.course.prerequisites` (the only fields the book may print) |
