@@ -507,8 +507,9 @@
   since $U^(-1) = U^T$. Its strength lies in what it guarantees, none of
   which holds for general matrices: all $n$ eigenvalues are real; the
   eigenvectors can be taken real; and they can be chosen to form an
-  orthonormal basis of $RR^n$. The full proof is omitted, since it needs
-  tools beyond this chapter, but one key step is short. If
+  orthonormal basis of $RR^n$. The full proof needs the Schur
+  decomposition and is given in @cor:schur-symmetric; one key step,
+  however, is short. If
   $A v = lambda v$ and $A w = mu w$ with $lambda != mu$, then, using
   $A^T = A$,
   $ lambda thin v^T w = (A v)^T w = v^T A^T w = v^T A w = mu thin v^T w, $ <nonum-eq>
