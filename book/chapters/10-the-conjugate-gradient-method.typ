@@ -1,20 +1,21 @@
 #import "../lib.typ": *
+#import "../figures/7-sparse-linear-systems/patterns.typ": *
 
 #let chapter-abstract = [
-  The conjugate gradient method is the Krylov subspace method of choice
-  for linear systems with a symmetric positive definite matrix. We
-  introduce it as an optimization method. We define the energy norm of
-  an SPD matrix and show that solving $A x = b$ is the same as
-  minimizing a convex quadratic function, whose distance from its
-  minimum is measured exactly by the energy norm. Gradient descent with
-  exact line search solves this problem, but it zigzags, and its
-  convergence depends on the condition number of $A$. The conjugate
-  gradient method chooses search directions that are orthogonal in the
-  energy inner product, at the same cost of one matrix--vector product
-  per step. Its iterates lie in the Krylov subspaces and minimize the
-  energy norm of the error over them. This gives a polynomial
-  convergence bound, a bound in terms of the square root of the
-  condition number, and finite termination.
+  The conjugate gradient method (CG) is the Krylov subspace method of
+  choice for linear systems with a symmetric positive definite matrix.
+  We introduce it as an optimization method: solving $A x = b$ is the
+  same as minimizing a convex quadratic function, whose distance from
+  its minimum is measured by the energy norm. Gradient descent zigzags
+  toward the minimum, while CG uses search directions that are
+  orthogonal in the energy inner product, at the cost of one
+  matrix--vector product per step. Its iterates minimize the energy
+  norm of the error over the Krylov subspaces, which gives a polynomial
+  convergence bound and a bound in terms of the square root of the
+  condition number; experiments show that the latter is only a worst
+  case. When convergence is too slow, preconditioning, for instance
+  with incomplete factorizations, improves the eigenvalues. The chapter
+  ends with a guide to choosing a method for a linear system.
 ]
 
 #chapter(
@@ -290,6 +291,15 @@
   every step and approaches $x^*$ slowly. The conjugate gradient method
   makes the same first step, then goes straight to $x^*$ in the second
   one.]) <fig:cg-zigzag>
+
+  The picture gets worse quickly as $kappa(A)$ grows. For
+  $A = diag(1, 100)$ the level sets are ellipses ten times longer than
+  they are wide (the ratio of the axes is $sqrt(kappa(A))$). Gradient
+  descent then makes many short zigzag steps across the narrow valley,
+  and after $30$ steps it can still be far from $x^*$. The conjugate
+  gradient method, introduced next, still reaches $x^*$ in two steps,
+  as it does for every $2 times 2$ SPD system
+  (@cor:cg-finite-termination).
 
   == The Conjugate Gradient Algorithm <sec:cg-algorithm>
 
@@ -575,6 +585,129 @@
       energy norm of the error by a factor $10^(-6)$.],
   ) <tab:cg-iterations>
 
+  === The condition number bound is only a worst case
+
+  @thm:cg-kappa-bound is easy to remember, but it can mislead. The only
+  information about $A$ it uses is $kappa(A)$, that is, the largest
+  and the smallest eigenvalue. Everything in between is ignored, while
+  @thm:cg-polynomial-bound shows that CG depends on all the
+  eigenvalues. Consider three SPD matrices with the same extreme
+  eigenvalues $1$ and $1000$, so with the same $kappa = 1000$
+  (@fig:cg-spectra). In $A_1$ the eigenvalues are spread evenly over
+  $[1, 1000]$. In $A_2$ they form two tight groups, one near $1$ and one
+  near $1000$, with nothing in between. In $A_3$ they are spaced
+  logarithmically: many of them are close to $1$, the rest thin out
+  toward $1000$.
+
+  #figure(diagram({
+    import cetz.draw: *
+    let sx(l) = 7 * (l - 1) / 999
+    let rows = (
+      (array.range(20).map(i => 1 + 999 * i / 19), fig-colors.primary,
+        $A_1$),
+      (array.range(20).map(i => if i < 10 { 1 + i / 9 }
+        else { 990 + 10 * (i - 10) / 9 }), fig-colors.tertiary, $A_2$),
+      (array.range(20).map(i => calc.pow(10, 3 * i / 19)),
+        fig-colors.secondary, $A_3$),
+    )
+    for (k, (ls, c, name)) in rows.enumerate() {
+      let y = -0.6 * k
+      line((0, y), (7, y), stroke: fig-colors.muted + 0.5pt)
+      for l in ls { circle((sx(l), y), radius: 0.05, fill: c,
+        stroke: none) }
+      content((-0.1, y), text(fill: c, name), anchor: "east")
+    }
+    line((0, -1.45), (7, -1.45), stroke: fig-colors.muted + 0.5pt,
+      mark: (end: "stealth"))
+    for t in (1, 250, 500, 750, 1000) {
+      line((sx(t), -1.4), (sx(t), -1.5), stroke: fig-colors.muted + 0.5pt)
+      content((sx(t), -1.5), $#t$, anchor: "north")
+    }
+    content((7.1, -1.45), $lambda$, anchor: "west")
+  }), caption: [Twenty eigenvalues of three SPD matrices with the same
+  condition number $kappa = 1000$: spread evenly ($A_1$), in two tight
+  clusters at the ends of the interval ($A_2$), and spaced
+  logarithmically ($A_3$). The bound @eq:cg-kappa-bound is the same for
+  the three matrices, but CG is fastest on $A_2$ and slowest on
+  $A_3$.]) <fig:cg-spectra>
+
+  On which matrix does CG converge fastest? By @thm:cg-polynomial-bound
+  we need a polynomial $q$ with $q(0) = 1$ that is small at the
+  eigenvalues, and only there. For $A_2$ this is easy: $q$ must be small
+  near $1$ and near $1000$, but between the two clusters it may take any
+  value, even very large ones, because there are no eigenvalues there.
+  So CG converges fast on $A_2$, as in @fig:kr-gmres-clusters for GMRES.
+  For $A_1$, $q$ must be small on points spread over the whole
+  interval. For $A_3$ the task is hardest: $q$ must be small at many
+  eigenvalues close to the smallest one, so it must fall from $q(0) = 1$
+  to almost $0$ in a very short distance, and polynomials of low degree
+  cannot fall so steeply. The bound @eq:cg-kappa-bound is the same for
+  all three matrices.
+
+  @fig:cg-convergence shows an experiment with $n = 200$, the
+  eigenvalues of $A_1$ and $A_3$ chosen as above (200 of them),
+  $b = (1, dots, 1)$ and $x_0 = 0$. We use diagonal matrices: CG depends
+  only on the eigenvalues of $A$ and on the components of $b$ along
+  the eigenvectors, so this is no loss of generality. On both matrices
+  the error stays below the bound, as it must. On $A_3$ the bound
+  describes the behavior rather well. On $A_1$ CG is much faster than
+  predicted: it reduces the error by $10^(-6)$ after $77$ steps, while
+  the bound guarantees this only after $230$ steps
+  (@tab:cg-iterations). The convergence also accelerates as the
+  iterations proceed. A matrix of type $A_2$, with $100$ eigenvalues in
+  $[1, 2]$ and $100$ in $[990, 1000]$, needs only $19$ steps for the
+  same reduction. Gradient descent on $A_1$ has barely started
+  after $100$ steps: its error is still about $0.57$ times the initial
+  one. GMRES applied to the same two matrices shows the same ranking:
+  after $80$ steps its relative residual is about $2 dot 10^(-7)$ for
+  $A_1$ and about $10^(-3)$ for $A_3$. For an SPD matrix, however, CG is
+  the right choice, because it needs only a few vectors and constant
+  work per step, while the cost and storage of GMRES grow with the
+  number of steps (@prop:gmres-cost).
+
+  #figure(diagram(plot.plot(..fig-plot-style,
+    legend: "inner-south-west",
+    x-label: $j$, y-label: $log_(10) e_j$,
+    x-min: 0, x-max: 100, y-min: -8.5, y-max: 0.5, {
+    plot.add(((0, 0.00), (4, -0.11), (8, -0.17), (12, -0.22),
+      (16, -0.28), (20, -0.36), (24, -0.47), (28, -0.62), (32, -0.83),
+      (36, -1.09), (40, -1.39), (44, -1.74), (48, -2.12), (52, -2.55),
+      (56, -3.01), (60, -3.51), (64, -4.06), (68, -4.64), (72, -5.27),
+      (76, -5.93), (80, -6.64), (84, -7.39), (88, -8.18)),
+      style: (stroke: fig-colors.primary + 1pt), label: [CG, $A_1$])
+    plot.add(((0, 0.00), (4, -0.07), (8, -0.16), (12, -0.26),
+      (16, -0.37), (20, -0.48), (24, -0.59), (28, -0.71), (32, -0.83),
+      (36, -0.96), (40, -1.09), (44, -1.22), (48, -1.37), (52, -1.49),
+      (56, -1.62), (60, -1.75), (64, -1.89), (68, -2.03), (72, -2.17),
+      (76, -2.31), (80, -2.47), (84, -2.60), (88, -2.74), (92, -2.90),
+      (96, -3.03), (100, -3.16)),
+      style: (stroke: fig-colors.secondary + 1pt), label: [CG, $A_3$])
+    plot.add(domain: (0, 100), samples: 50, j => calc.log(2 * calc.pow(
+      (calc.sqrt(1000) - 1) / (calc.sqrt(1000) + 1), j)),
+      style: (stroke: (paint: fig-colors.muted, thickness: 1pt,
+        dash: "dashed")), label: [bound])
+    plot.add(((0, 0.00), (4, -0.08), (8, -0.11), (12, -0.12),
+      (16, -0.13), (20, -0.14), (24, -0.15), (28, -0.16), (32, -0.16),
+      (36, -0.17), (40, -0.18), (44, -0.18), (48, -0.19), (52, -0.19),
+      (56, -0.20), (60, -0.20), (64, -0.21), (68, -0.21), (72, -0.22),
+      (76, -0.22), (80, -0.22), (84, -0.23), (88, -0.23), (92, -0.24),
+      (96, -0.24), (100, -0.24)),
+      style: (stroke: fig-colors.tertiary + 1pt), label: [GD, $A_1$])
+  })), caption: [Relative error
+  $e_j = norm(x_j - x^*)_A \/ norm(x_0 - x^*)_A$ (logarithmic scale)
+  for $n = 200$ and $kappa = 1000$: CG on the evenly spread spectrum
+  $A_1$ and on the logarithmic spectrum $A_3$ of @fig:cg-spectra, the
+  bound @eq:cg-kappa-bound (dashed, the same for both), and gradient
+  descent on $A_1$. Both CG curves stay below the bound; on $A_1$ CG
+  is far faster than the bound predicts, while gradient descent hardly
+  moves.]) <fig:cg-convergence>
+
+  The lesson is practical. A large condition number is a warning sign,
+  and in general it does make CG slower, but the bound
+  @eq:cg-kappa-bound describes the worst case over all matrices with
+  that condition number. On a given problem CG may converge much
+  faster, so it is always worth trying.
+
   #important-box[
     For an SPD matrix, CG minimizes the energy norm of the error over
     the Krylov subspace $cal(K)_j (A, b)$, at the cost of one
@@ -582,7 +715,239 @@
     Its error after $j$ steps is bounded by the best polynomial
     $q in cal(P)_j$ with $q(0) = 1$ on the eigenvalues, and by
     $2 ((sqrt(kappa) - 1) \/ (sqrt(kappa) + 1))^j$, against
-    $((kappa - 1) \/ (kappa + 1))^j$ for gradient descent. For an SPD
-    linear system, use CG; never use plain gradient descent.
+    $((kappa - 1) \/ (kappa + 1))^j$ for gradient descent. The bound
+    with $kappa$ is a worst case: the actual speed depends on all the
+    eigenvalues, and clustered eigenvalues give fast convergence. For
+    an SPD linear system, use CG; never use plain gradient descent.
   ]
+
+  == Preconditioning <sec:cg-preconditioning>
+
+  The previous sections showed that Krylov methods are fast when the
+  eigenvalues of the matrix are favorable (a few clusters, far from
+  $0$) and slow when they are not (many eigenvalues close to $0$, or a
+  large condition number). When CG, MINRES or GMRES converge too
+  slowly, we cannot change the method's polynomial machinery, but we can
+  change the problem: we replace $A x = b$ by an equivalent system, with
+  the same solution $x^*$, whose matrix has better eigenvalues. This is
+  called _preconditioning_.
+
+  Let $A in RR^(n times n)$ be invertible, not necessarily symmetric,
+  and let $P in RR^(n times n)$ be invertible. Multiplying both sides of
+  $A x = b$ by $P$ gives
+  $ P A x = P b, $ <eq:left-preconditioning>
+  which has exactly the same solutions as $A x = b$, because $P$ can be
+  undone by multiplying by $P^(-1)$. We may therefore run GMRES on the
+  matrix $tilde(A) = P A$ and the vector $tilde(b) = P b$ instead of on
+  $A$ and $b$. In exact arithmetic the solution is the same, but if
+  $P A$ has better eigenvalues than $A$ (moved away from $0$, more
+  concentrated, clustered), GMRES converges in fewer steps. The matrix
+  $P$ is called a _preconditioner_, and since it acts from the left,
+  @eq:left-preconditioning is _left preconditioning_. In
+  _right preconditioning_ $P$ acts on the unknown:
+  $ A P y = b, quad x = P y. $ <eq:right-preconditioning>
+  We first solve for $y$ with GMRES, then recover $x = P y$; indeed
+  $A (P y) = b$. The two versions lead to the same eigenvalues, because
+  $A P = P^(-1) (P A) P$ is similar to $P A$; they differ in which
+  residual GMRES minimizes.
+
+  === What makes a good preconditioner
+
+  The two obvious choices are both bad, and they show what we want.
+  With $P = I$ nothing changes. With $P = A^(-1)$ we get $P A = I$,
+  whose condition number is $1$, the best possible, and GMRES would
+  converge in one step. But every step of GMRES multiplies a vector by
+  $tilde(A) = P A$, so it must apply $A^(-1)$ to a vector: this is
+  solving a linear system with $A$, the problem we started from, and at
+  every step. Note that the condition number of $P$ itself plays no
+  role; what matters is the eigenvalue distribution of $P A$. A good
+  preconditioner balances two requirements. First, applying $P$ to a
+  vector must be cheap, much cheaper than solving $A x = b$; usually
+  $P^(-1)$ is the matrix we know, and applying $P$ means solving a
+  simple linear system with $P^(-1)$. Second, the preconditioned matrix
+  ($P A$, $A P$, or $P A P^T$ below) must have favorable eigenvalues: a
+  few clusters, away from $0$, a small condition number.
+
+  In other words, $P^(-1)$ should be an approximation of $A$ that is
+  easy to invert. There is no universal recipe. For some classes of
+  problems it is known which preconditioners work; for others, finding
+  one is an open research problem. Simple choices take for $P^(-1)$ a
+  part of $A$ that leads to easy systems: its diagonal,
+  $P^(-1) = diag(a_(1 1), dots, a_(n n))$ (the _Jacobi
+  preconditioner_), or its upper (or lower) triangular part, which is
+  applied by a backward (or forward) substitution (@sec:ls-easy).
+
+  === Incomplete factorizations
+
+  A more powerful idea, for sparse matrices, starts from the LU
+  factorization. A factorization $A = L U$ would solve the problem
+  completely, with one forward and one backward substitution. For a
+  sparse matrix, however, the factors suffer from fill-in
+  (@def:fill-in): they can have far more nonzeros than $A$, too many to
+  store or to compute with. An _incomplete LU factorization_ (ILU) runs
+  Gaussian elimination but keeps only some of the entries of the
+  factors and discards the others. Two common rules are: keep only the
+  entries in positions where $A$ itself is nonzero (a very aggressive
+  rule, called ILU(0)); or keep all entries except those whose absolute
+  value is below a tolerance such as $10^(-3)$. The result is a pair
+  $tilde(L)$, $tilde(U)$ of sparse triangular matrices with
+  $ A approx tilde(L) tilde(U). $ <nonum-eq>
+  This is not a factorization of $A$: the approximation can be good or
+  bad, depending on the matrix. We then use
+  $P = tilde(U)^(-1) tilde(L)^(-1)$, so that $P^(-1) = tilde(L)
+  tilde(U) approx A$ and $P A approx I$.
+
+  #warning-box[
+    Never form the preconditioner $P$ explicitly. GMRES only needs
+    products of $tilde(A) = P A$ with vectors. Even when $tilde(L)$ and
+    $tilde(U)$ are very sparse, their inverses are in general dense, so
+    computing $P = tilde(U)^(-1) tilde(L)^(-1)$ would cost $O(n^3)$
+    flops and $n^2$ memory. To compute $z = P v$, solve
+    $tilde(L) w = v$ by forward substitution and then $tilde(U) z = w$
+    by backward substitution; this costs about
+    $2 op("nnz")(tilde(L)) + 2 op("nnz")(tilde(U))$ flops
+    (@prop:sp-triangular-solve).
+  ]
+
+  === Symmetric preconditioning for CG
+
+  For CG there is a difficulty. CG requires an SPD matrix, but if $A$
+  is SPD, $P A$ is in general not even symmetric, also when $P$ is SPD.
+  We want to keep the structure, so we precondition symmetrically:
+  $ P A P^T y = P b, quad x = P^T y. $ <eq:symmetric-preconditioning>
+  Indeed, multiplying the first equation by $P^(-1)$ gives
+  $A (P^T y) = b$. The matrix $P A P^T$ is symmetric, and it is
+  positive definite: for $y != 0$ we have $P^T y != 0$ ($P$ is
+  invertible), so $y^T P A P^T y = (P^T y)^T A (P^T y) > 0$. So we can
+  apply CG to the matrix $P A P^T$ and the vector $P b$, and recover
+  $x = P^T y$ at the end. Its eigenvalues are those of
+  $P^T P A = P^T (P A P^T) P^(-T)$, so the goal is now
+  $P^T P approx A^(-1)$.
+
+  The common choice is the _incomplete Cholesky factorization_: the
+  Cholesky algorithm (@thm:cholesky) run with the same dropping rules
+  as ILU, which gives a sparse lower triangular $tilde(L)$ with
+  $A approx tilde(L) tilde(L)^T$. (For some SPD matrices the dropping
+  can produce a nonpositive pivot, and the incomplete factorization
+  breaks down; for matrices such as the one of @ex:cg-poisson this does
+  not happen.) Then $P = tilde(L)^(-1)$ and
+  $ P A P^T = tilde(L)^(-1) A tilde(L)^(-T) approx I, quad
+    P^T P = (tilde(L) tilde(L)^T)^(-1) approx A^(-1). $ <nonum-eq>
+  As before, $P$ is never formed. Each CG step computes
+  $P A P^T d$ as follows: solve $tilde(L)^T u = d$ (backward
+  substitution), compute $w = A u$, solve $tilde(L) z = w$ (forward
+  substitution). This adds about $4 op("nnz")(tilde(L))$ flops to the
+  cost of a step of CG.
+
+  #example(title: "The two-dimensional Poisson matrix")[
+    The discretization of the Poisson equation on a square grid of
+    $m times m$ points gives an SPD matrix of order $n = m^2$ with
+    entries $4$ on the diagonal and $-1$ for each pair of neighboring
+    grid points:
+    $ A = mat(T, -I, , ; -I, T, dots.down, ; , dots.down, dots.down,
+      -I; , , -I, T), quad
+      T = mat(4, -1, , ; -1, 4, dots.down, ; , dots.down, dots.down,
+      -1; , , -1, 4) in RR^(m times m). $ <nonum-eq>
+    So $A$ is banded, with bandwidth $m$, and has at most five nonzeros
+    per row. Its Cholesky factor fills the whole band (@thm:sp-banded-lu,
+    @fig:cg-poisson-pattern). The matrix has many eigenvalues close to
+    $0$ compared with the largest one, so plain CG is slow. For $m = 30$
+    ($n = 900$) the eigenvalues lie in $[0.0205, 7.98]$, so
+    $kappa(A) approx 389$, and CG with $x_0 = 0$ and
+    $b = (1, dots, 1)$ needs $55$ steps to reduce the relative residual
+    below $10^(-8)$. The Jacobi preconditioner does nothing here: the
+    diagonal of $A$ is $4 I$, and scaling by a constant does not change
+    the iterates. Incomplete Cholesky with the pattern of $A$ keeps
+    $2640$ nonzeros in $tilde(L)$, against $26986$ in the exact Cholesky
+    factor. With it, the preconditioned matrix has
+    $kappa(P A P^T) approx 35$, and CG needs $28$ steps. Each step costs
+    about $1.5$ times a step of plain CG, so the total work still
+    decreases; incomplete factorizations that drop fewer entries give
+    larger gains at a higher cost per step.
+  ] <ex:cg-poisson>
+
+  #figure(diagram(length: 1cm, {
+    import cetz.draw: *
+    let low = ((1, 1), (2, 1), (2, 2), (3, 2), (3, 3), (4, 1), (4, 4),
+      (5, 2), (5, 4), (5, 5), (6, 3), (6, 5), (6, 6), (7, 4), (7, 7),
+      (8, 5), (8, 7), (8, 8), (9, 6), (9, 8), (9, 9))
+    let fill = ((4, 2), (4, 3), (5, 3), (6, 4), (7, 5), (7, 6), (8, 6),
+      (9, 7))
+    fig-spy(9, origin: (0, 0), cell: 0.3,
+      layers: ((fig-colors.primary, low),), label: $tilde(L)$)
+    fig-spy(9, origin: (4, 0), cell: 0.3,
+      layers: ((fig-colors.primary, low), (fig-colors.secondary, fill)),
+      label: $L$)
+  }), caption: [Sparsity patterns for the Poisson matrix with $m = 3$
+  ($n = 9$). Left: the incomplete Cholesky factor $tilde(L)$ with the
+  pattern of $A$, that is, the $21$ nonzeros of the lower triangle of
+  $A$. Right: the exact Cholesky factor $L$, which also has $8$ fill-in
+  entries (second color) and fills the band. For larger $m$ the
+  difference grows: about $m^3$ nonzeros against $3 m^2$.])
+  <fig:cg-poisson-pattern>
+
+  #important-box[
+    Preconditioning replaces $A x = b$ by an equivalent system with
+    better eigenvalues: $P A x = P b$ (left), $A P y = b$ with
+    $x = P y$ (right), or, for CG, $P A P^T y = P b$ with $x = P^T y$,
+    which keeps the matrix SPD. A good preconditioner is cheap to apply
+    and makes the eigenvalues of the preconditioned matrix favorable;
+    $P = A^(-1)$ is perfect for the second requirement and useless for
+    the first. Incomplete LU and incomplete Cholesky factorizations are
+    standard choices for sparse matrices. The matrix $P$ is never
+    formed: it is applied to vectors by triangular solves.
+  ]
+
+  == Choosing a Method for a Linear System <sec:cg-choosing-method>
+
+  We have now seen the main methods for a square linear system
+  $A x = b$ with $A$ invertible. Which one should we use? Two questions
+  decide: how large is $A$, and what structure does it have (symmetric,
+  SPD, sparse)? One rule holds in all cases: never compute $A^(-1)$
+  (@sec:ls-linear-systems). @tab:cg-choosing-method summarizes the
+  choice.
+
+  #figure(
+    table(
+      columns: 3,
+      align: (left, left, left),
+      table.header([Structure of $A$], [small or dense], [large and
+        sparse]),
+      [general], [LU with partial pivoting], [GMRES],
+      [symmetric], [$L D L^T$ (with symmetric pivoting)], [MINRES],
+      [SPD], [Cholesky], [CG],
+    ),
+    caption: [Default choice of method for $A x = b$. For large sparse
+      matrices, a direct method is also fine when the factors stay
+      sparse after a reordering; an iterative method that converges too
+      slowly needs a preconditioner.],
+  ) <tab:cg-choosing-method>
+
+  For a matrix of moderate size, a direct method is the natural choice
+  (@sec:ls-direct-iterative). Without special structure, use the LU
+  factorization with partial pivoting (@sec:ls-pivoting). For a
+  symmetric matrix use the $L D L^T$ factorization, and for an SPD
+  matrix the Cholesky factorization (@sec:ls-symmetric), which is half
+  as expensive as LU and stable without pivoting. The QR factorization
+  also solves square systems (@prop:ls-solve-qr) and is sometimes chosen
+  for its stability, but LU gives the same solution at about half the
+  cost (@tab:ls-factorization-costs). This is why general-purpose
+  solvers, such as the backslash operator of Octave, use LU.
+
+  For a large matrix, a dense factorization is out of reach
+  (@sec:kr-iterative), and we use a Krylov method chosen by structure:
+  GMRES in general (@sec:kr-gmres), MINRES for symmetric matrices
+  (@sec:kr-lanczos), CG for SPD matrices. There is one important
+  exception. If $A$ is very sparse and its LU or Cholesky factors stay
+  sparse, possibly after a reordering with approximate minimum degree or
+  reverse Cuthill--McKee (@sec:sp-orderings), a sparse direct method is
+  fast and gives the solution to full accuracy. In practice one runs
+  the reordering and looks at the resulting pattern: if the nonzeros are
+  concentrated in a narrow band or envelope, the factor stays inside it
+  (@thm:sp-envelope); if many nonzeros remain far from the diagonal,
+  the factor will be nearly dense and an iterative method is the better
+  choice. Finding the best ordering is NP-hard, and for some matrices no
+  ordering avoids heavy fill-in. Finally, when the Krylov method chosen
+  converges too slowly, the remedy is a preconditioner
+  (@sec:cg-preconditioning).
 ]
