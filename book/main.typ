@@ -11,13 +11,13 @@
 #tableofcontents
 
 // -----------------------------------------------------------------------------
-// Book structure. Chapter ORDER lives only here: chapter files are named by
-// slug (no numeric prefix), so reordering never requires renaming files.
+// Book structure. Chapter files are named <N>-<slug>.typ, where N is the
+// printed chapter number; keep the include order and the numbers in sync.
 // Add a `#part(...)` only when its first chapter exists.
 // -----------------------------------------------------------------------------
 
-// #part("Numerical Linear Algebra")
-// #include "chapters/<slug>.typ"
+#part("Numerical Linear Algebra")
+#include "chapters/1-linear-algebra-essentials.typ"
 
 // #part("Optimization")
 // #include "chapters/<slug>.typ"
