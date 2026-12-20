@@ -9,9 +9,12 @@
 
 #import "@preview/bookly:5.3.2": *
 
+// Course data: the single source of truth is /course.toml.
+#let course = toml("/course.toml")
+
 // --- Palette -----------------------------------------------------------------
 
-#let primary-color = rgb(55, 122, 170)
+#let primary-color = rgb(course.book.primary-color)
 #let thm-color = rgb(170, 55, 75)
 #let example-color = rgb(0, 140, 90)
 #let algo-color = rgb(120, 80, 170)
@@ -20,16 +23,16 @@
 
 #let book-setup(body) = {
   show: bookly.with(
-    title: "Computational Mathematics for Learning and Data Analysis",
-    author: "",
-    lang: "en",
+    title: course.course.title,
+    author: course.book.author,
+    lang: course.book.language,
     theme: orly,
     colors: (primary: primary-color),
     title-page: book-title-page(
-      series: emph("講義ノート"),
+      series: emph(course.book.series),
       subtitle: none,
       institution: none,
-      edition: "Draft",
+      edition: course.book.edition,
     ),
   )
 

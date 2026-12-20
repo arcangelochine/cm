@@ -12,5 +12,5 @@ If arguments are given, process only these lecture files: $ARGUMENTS
 Otherwise process every lecture in `lectures/` that is not yet listed in
 `meta/ledger.md`.
 
-Finish with `make`, fix any error, and give the owner a short report in
-Italian.
+Finish with `make`, fix any error, and give the owner a short report in the
+`owner.language` set in `course.toml`.

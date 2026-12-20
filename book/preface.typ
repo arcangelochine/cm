@@ -3,18 +3,14 @@
 #chapter-nonum[
   = Preface
 
-  These notes accompany the course _Computational Mathematics for Learning
-  and Data Analysis_ and are meant to be studied from on their own, without
+  These notes accompany the course _#course.course.title;_ and are meant to be studied from on their own, without
   going back to the recordings or the slides. They grow lecture by lecture:
   every chapter is a coherent development of one topic, built by merging,
   reordering and completing what was said in class, so that the text reads as
   a book rather than as a transcript.
 
-  The reader is assumed to hold a bachelor's degree in computer science. That
-  means familiarity with basic linear algebra (vectors, matrices, linear
-  systems, determinants), single-variable calculus and elementary
-  programming, but no prior exposure to numerical analysis or to continuous
-  optimization. Whenever a lecture takes for granted something beyond that
+  The reader is assumed to have #course.course.prerequisites, but no prior
+  exposure to numerical analysis or to continuous optimization. Whenever a lecture takes for granted something beyond that
   baseline, the missing background is supplied either in place or in the
   appendices.
 

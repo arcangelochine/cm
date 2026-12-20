@@ -1,0 +1,26 @@
+# =============================================================================
+# course.toml — the single source of course-specific data.
+#
+# Read by the Typst book (book/lib.typ, book/preface.typ), by the Makefile
+# (PDF name) and by agents (AGENTS.md). To start notes for another course
+# from this repository, edit this file first; then replace the course content
+# proper: book/preface.typ prose, meta/syllabus.md, meta/notation.md and the
+# README description.
+# =============================================================================
+
+[course]
+title = "Computational Mathematics for Learning and Data Analysis"
+short = "cmlda"                 # used for the PDF name: build/<short>.pdf
+# Background the reader is assumed to have; the book must be stand-alone
+# on top of it.
+prerequisites = "a bachelor's degree in computer science: basic linear algebra (vectors, matrices, linear systems, determinants), single-variable calculus and elementary programming"
+
+[book]
+language = "en"                 # language of the book (transcripts may differ)
+author = ""
+series = "講義ノート"
+edition = "Draft"
+primary-color = "#377aaa"
+
+[owner]
+language = "it"                 # language agents use to report to the owner

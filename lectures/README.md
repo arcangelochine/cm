@@ -16,7 +16,7 @@ a sortable prefix, preferably the date:
 ```
 
 The optional suffix after the date is free text. Plain text (`.txt`) or
-Markdown (`.md`) work best; the transcript may be in English or Italian.
+Markdown (`.md`) work best; the transcript may be in any language.
 
 **Workflow.** Drop new files here, then ask the agent to update the book
 (`/update-book` in Claude Code, or "aggiorna il libro"). Processed lectures are

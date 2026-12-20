@@ -19,7 +19,7 @@ Requires Typst (tested with 0.15.1); the bookly package is downloaded automatica
 first compile.
 
 ```sh
-make          # → build/cmlda.pdf
+make          # → build/<short>.pdf (short name from course.toml)
 make watch    # recompile on every change
 ```
 
@@ -43,6 +43,7 @@ The rules the agent follows (procedure, house style, Typst conventions) are in
 book/          Typst sources (main.typ, lib.typ, chapters/, appendices/, figures/)
 lectures/      raw transcripts (local only, git-ignored for privacy)
 meta/          agent memory: ledger, book map, notation, tentative syllabus
+course.toml    course data (title, exam, prerequisites, languages, look)
 AGENTS.md      instructions for agents (CLAUDE.md just imports it)
 ```
 

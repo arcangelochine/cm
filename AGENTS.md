@@ -6,15 +6,20 @@ generic "lecture transcript → chapter" skill or habit you may have.
 
 ## What this repository is
 
-A study book, written in **English** in **Typst**, for the MSc exam
-*Computational Mathematics for Learning and Data Analysis* (CMLDA). It is built
-**incrementally** from lecture transcripts that the owner drops into
-`lectures/`. Its goal is to be **stand-alone**: a reader with a bachelor's in
-computer science (basic linear algebra, calculus, programming) must be able to
-learn the whole subject from the book alone and pass the exam (written project
-+ oral), without the recordings or slides.
+A study book, written in **Typst**, for a university course. All
+course-specific data — course title, degree, exam format, assumed
+prerequisites, book language, the language for reporting to the owner — is in
+**`course.toml`**: read it at the start of every task and never hard-code
+those values elsewhere (Typst reads them via `course` from `book/lib.typ`).
+
+The book is built **incrementally** from lecture transcripts that the owner
+drops into `lectures/`. Its goal is to be **stand-alone**: a reader with the
+prerequisites in `course.toml` must be able to learn the whole subject from
+the book alone and pass the exam, without the recordings or slides. The book
+is written in `book.language`, whatever the language of the transcripts.
 
 ```
+course.toml          course data (single source of truth)
 lectures/            raw transcripts (input, never edited by agents)
 book/main.typ        entry point: part/chapter ORDER lives only here
 book/lib.typ         the only template layer (bookly + environments + operators)
@@ -28,12 +33,14 @@ meta/notation.md     notation and terminology decisions
 meta/syllabus.md     tentative course outline (placement hint only)
 ```
 
-Build: `make` (→ `build/cmlda.pdf`), or
-`typst compile --root book book/main.typ build/cmlda.pdf`.
+Build: `make` (→ `build/<course.short>.pdf`), or
+`typst compile --root . book/main.typ build/<short>.pdf` (the root must be the
+repository, so that `book/lib.typ` can read `/course.toml`).
 
 ## The update procedure
 
-Triggered when the owner says so (e.g. "aggiorna il libro", `/update-book`).
+Triggered when the owner says so (e.g. `/update-book`, "update the book" in
+any language).
 The update is **additive and iterative**, and must be **token-frugal**.
 
 1. **Find pending lectures.** `ls lectures/` and compare with
@@ -47,7 +54,7 @@ The update is **additive and iterative**, and must be **token-frugal**.
    order), because later lectures build on earlier ones. For each lecture:
    1. Read the transcript **once, in full**. Transcripts are automatic and
       noisy: math terms, symbols and names are often mangled ("eigen values",
-      "the norm two of x", Italian/English mix). Reconstruct the intended
+      "the norm two of x", mixed languages). Reconstruct the intended
       mathematics from context and standard knowledge.
    2. Make a coverage checklist (privately, not in a file): every definition,
       theorem, proof, algorithm, example, intuition, application and aside
@@ -69,7 +76,7 @@ The update is **additive and iterative**, and must be **token-frugal**.
 4. **Compile once at the end** (`make`) and fix every error and warning you
    introduced. Do not render pages to images unless a layout problem needs to
    be seen.
-5. **Report briefly to the owner** (in Italian, which is the owner's language):
+5. **Report briefly to the owner** (in `owner.language` from `course.toml`):
    lectures processed, chapters created or extended, anything uncertain
    (unintelligible passages, statements you corrected, placement choices
    worth reviewing).
@@ -125,7 +132,7 @@ The book must read as a real textbook, not as slides.
   and the computational meaning (cost in flops, stability, convergence rate,
   when to use what). If the lecturer said something wrong, write the correct
   version and record it in the ledger notes.
-- **Code**: when the lectures show MATLAB/Python snippets, keep the meaningful
+- **Code**: when the lectures show code snippets, keep the meaningful
   ones as `raw` blocks (```` ```matlab ````/```` ```python ````) with prose around them.
 - **Emphasis**: `_italic_` for a key term at its definition; no bold in prose.
   Use `---` for em-dashes.
