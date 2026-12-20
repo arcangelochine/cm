@@ -457,8 +457,9 @@
     computed value of $1 + epsilon^2$ is exactly $1$, and the computed
     $A^T A$ is the singular matrix with all entries equal to $1$. The
     Cholesky factorization then breaks down. A precise analysis needs
-    the notion of conditioning; the QR method of the next section
-    avoids forming $A^T A$ and is the standard choice.
+    the notion of conditioning (@sec:cs-least-squares); the QR method
+    of the next section avoids forming $A^T A$ and is the standard
+    choice.
   ]
 
   == Least Squares via the QR Factorization <sec:lsq-qr>
@@ -1173,7 +1174,7 @@
       [Thin QR (@alg:lsq-qr)], [full column rank],
       [$2 m n^2 - 2/3 n^3$], [the standard choice],
       [Thin SVD (@thm:lsq-min-norm)], [any $A$],
-      [$O(m n^2)$, larger constant],
+      [$2 m n^2 + 11 n^3$],
       [minimum-norm solution; shows the numerical rank],
       [Tikhonov, via QR (@eq:tikhonov-augmented)], [$alpha > 0$],
       [$2 (m + n) n^2 - 2/3 n^3$],
