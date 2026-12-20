@@ -23,6 +23,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-14_transcript_raw.txt | — | QR algorithm recap; Hessenberg reduction, O(n^2) steps; shifts; Arnoldi for a few eigenvalues (Ritz values/vectors, residual check, cost); trusting results (QR of 1e16*randn); IEEE double, unit roundoff, machine epsilon; absolute/relative condition number, Jacobian; intrinsic error; forward and backward stability; conditioning of linear systems (perturb b, perturb A) | 11-eigenvalue-algorithms (extended), 12-conditioning-and-stability (new) | 2026-12-20 |
 | algebra-15_transcript_raw.txt | — | numerical examples of kappa for 2x2 systems; LS conditioning (angle theta); QR vs SVD vs normal equations on nearly dependent columns; kappa(A^T A) = kappa(A)^2; cost/stability table of LS methods; inner product forward/backward error analysis; matrix product error, multiplication by invertible / orthogonal matrix | 12-conditioning-and-stability (extended), 8-linear-least-squares-problems (small edits), 1-linear-algebra-essentials (remark) | 2026-12-20 |
 | opt-1_transcript_raw.txt | — | course introduction: mathematical models (analytic vs data-driven); examples: linear estimation, low-rank approximation, SVM (margin, lifting, duality), clustering (k-means objective, reformulation, alternating algorithm); convex vs non-convex, easy vs hard problems, heuristics; optimality conditions before algorithms; theory vs practice | 13-mathematical-models-and-optimization-problems (new) | 2026-12-20 |
+| opt-2_transcript_raw.txt | — | optimization terminology: graph, image, level sets, optimal value/solution, argmin; reformulations (max/min, constants, scaling); constraints, feasible region, g_i(x) <= 0, bounds/boxes; nonexistence (unbounded, infimum); finite precision, epsilon-optimality, absolute/relative gap; adversarial functions; 1-D linear and quadratic functions on boxes; change of variables | 13-mathematical-models-and-optimization-problems (extended), 14-linear-and-quadratic-functions (new) | 2026-12-20 |
 
 ## Notes
 
@@ -347,3 +348,23 @@ changes to the book (chapters split, merged or moved).
   estimate the eigenvalues". Announced: dual of SVM / constrained optimization
   later; order of Part II: calculus background, unconstrained theory, methods,
   constrained theory, methods.
+- opt-2: extended 13-mathematical-models-and-optimization-problems
+  (sec:mo-optimization-problems rewritten around the lectured definitions:
+  def:level-set, def:optimization-problem now unmarked, optimal set X*,
+  argmin, === Simple reformulations, === Constraints, === When the minimum
+  does not exist, === Local minima (still extra); new sec:mo-approximate
+  before sec:mo-easy-hard: finite precision, def:epsilon-optimal,
+  absolute/relative gap, adversarial functions; abstract rewritten). Created
+  chapter 14-linear-and-quadratic-functions (prefix `lq`): 1-D linear and
+  quadratic functions, boxes, change of variables; expected to grow with
+  multivariate quadratics (opt-3). Corrections: shift x-bar = b/a and x* =
+  -b/a said in class (correct: b/(2a), -b/(2a)); "optimal value with
+  constraints >= ... with the constraints" (meant without). Shift written s,
+  not x-bar (x-bar = local minimum). Book adds (marked extra): proof of the
+  linear-box proposition, R^n boxes componentwise, f* = +inf for infeasible
+  problems, a < 0 case of the completed square, box solution of the
+  non-homogeneous quadratic (closest point to the vertex). Uncertain: "x minus
+  plus 10 to the minus 16" (open interval; book says "smallest double larger
+  than x_-"); student question on shrinking intervals garbled. Figures
+  (fig:mo-optimal-set, fig:mo-adversarial, fig:lq-linear,
+  fig:lq-quadratic-box) not yet rendered/checked. No code shown.

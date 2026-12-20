@@ -61,6 +61,9 @@ the chapters already written (note the change in `meta/ledger.md`).
 | LS conditioning / error analysis | $\kappa(A) = \sigma_1/\sigma_n$ also for rectangular $A$ with full column rank; angle $\theta$ with $\cos\theta = \lVert Ax^*\rVert/\lVert b\rVert$; $\kappa_{b \to x}$, $\kappa_{A \to x}$; componentwise absolute value $\lvert a\rvert$ (vector of $\lvert a_i\rvert$); rounding factors $1+\delta_i$, backward factors $1+\eta_k$; perturbed data $\hat b$, $\hat B$; matmul error $F = \hat C - AB$ | `kappa_(b -> x)`, `abs(a)^T abs(b)`, `eta_k` |
 | Optimization problems | $\min_{x \in X} f(x)$, variables $x \in \mathbb{R}^n$, objective $f$, feasible set $X$; optimal solution $x^*$, optimal value $f^*$; local minimum $\bar x$ | `min_(x in X) f(x)`, `overline(x)` |
 | Models / data (ch. 13) | observations $(t_i, y_i)$, $i = 1..m$, line $c_1 t + c_2$; data points $x_1..x_m \in \mathbb{R}^n$ with labels $y_i \in \{+1,-1\}$; hyperplane $\{x : w^T x = \gamma\}$; centroids $c_1..c_k$, assignment variables $z_{ij} \in \{0,1\}$; low-rank $M \approx A B$, $A$ $m\times k$, $B$ $k\times n$ | `z_(i j)`, `gamma`, `M approx A B` |
+| Level sets / optimal set (ch. 13) | level set $L(f,v) = \{x : f(x) = v\}$, sublevel set $S(f,v) = \{x : f(x) \le v\}$; optimal set $X^* = L(f, f^*) \cap X$, $x^* \in \operatorname{argmin}$; constraints $g_i(x) \le 0$, $i = 1..m$ (equality $g(x) = 0$); infimum $\inf_{x \in X} f(x)$ | `L(f, v)`, `S(f, v)`, `X^*`, `g_i (x)`, `inf_(x in X)` |
+| Boxes / approximate solutions | box $[x_-, x_+]$ (endpoints may be $\pm\infty$; always closed); absolute gap $f(x) - f^*$, relative gap $(f(x) - f^*)/\lvert f^*\rvert$; $\epsilon$-optimal | `x_(-)`, `x_(+)` (parenthesized subscripts), `epsilon` |
+| 1-D linear / quadratic (ch. 14) | $f(x) = b x$ ($b$ slope = linear coefficient); $f(x) = a x^2 + b x$ (+ constant $d$), $a$ curvature = quadratic coefficient; translation $z = x + s$, $s = b/(2a)$ (not $\bar x$: reserved for local minima) | `b x`, `a x^2 + b x + d`, `z = x + s` |
 | Submatrix indexing | $A(k{:}m, j)$ (Octave-style, rows $k..m$ of column $j$), used in algorithms | `A(k:m, j)` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
@@ -137,6 +140,9 @@ gradient descent). Record any term whose choice is non-obvious below.
 | analytic / data-driven model; parameters fitted; loss function | | sec:mo-models |
 | hyperplane; band (margin); support vectors; support vector machine (SVM); dual problem; kernel trick | margin used as synonym of band only in passing | sec:mo-svm |
 | clustering; cluster; centroid; assignment variables; k-means algorithm; heuristic; reformulation | Lloyd's algorithm (not used) | sec:mo-kmeans |
+| level set, sublevel set; feasible set (feasible region as synonym); feasible / infeasible point; reformulation; equality / inequality constraint; bound, box constraint; unbounded below; infimum; extended real numbers | "unfeasible" (lecturer) | sec:mo-optimization-problems |
+| epsilon-optimal solution; absolute gap / relative gap; oracle (black box); adversarial function | epsilon-optimum (informal) | sec:mo-approximate |
+| linear coefficient (slope); quadratic coefficient (curvature); homogeneous / non-homogeneous quadratic function; degenerate box; change of variables | | ch. 14 |
 | similar matrices, similarity transformation, orthogonal similarity; Schur decomposition; real Schur form; QR algorithm (not "QR iteration"); companion matrix | Schur form (also used) | ch. 11 |
 
 ## Template note
