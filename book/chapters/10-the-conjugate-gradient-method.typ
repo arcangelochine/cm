@@ -58,7 +58,7 @@
   symmetric because $A = A^T$, and $x^T A x > 0$ for $x != 0$ because
   $A$ is positive definite. So @eq:energy-norm is the norm associated
   with this inner product, exactly as $norm(x)_2 = sqrt(x^T x)$, and it
-  satisfies the norm axioms.
+  satisfies the norm axioms.#extra
 
   How different is the energy norm from the 2-norm? Not very, up to
   constants that depend on the eigenvalues of $A$.
@@ -70,7 +70,7 @@
     $ sqrt(lambda_min) norm(x)_2 <= norm(x)_A
       <= sqrt(lambda_max) norm(x)_2. $ <eq:energy-norm-equivalence>
     Both constants are the best possible: equality holds when $x$ is
-    an eigenvector for $lambda_min$ or for $lambda_max$, respectively.
+    an eigenvector for $lambda_min$ or for $lambda_max$, respectively.#extra
   ] <prop:energy-norm-equivalence>
 
   #proof[
@@ -85,7 +85,7 @@
     $lambda_max sum_i y_i^2$. All three quantities are nonnegative, so
     taking square roots keeps the inequalities. If $A x = lambda x$,
     then $x^T A x = lambda norm(x)_2^2$, which gives the equality
-    cases.
+    cases.#extra
   ]
 
   The positivity of $A$ is essential. If $A$ is symmetric and
@@ -94,7 +94,7 @@
   < 0$: the square root in @eq:energy-norm is not even defined, so
   $norm(dot.op)_A$ is not a norm.
 
-  #example(title: "Energy norm of a diagonal matrix")[
+  #example(title: "Energy norm of a diagonal matrix", extra: true)[
     Let $A = diag(1, 4)$, so $lambda_min = 1$, $lambda_max = 4$, and
     $norm(x)_A = sqrt(x_1^2 + 4 x_2^2)$. For $x = (2, 1)$ we get
     $norm(x)_2 = sqrt(5) approx 2.24$ and
@@ -108,7 +108,7 @@
   The unit ball of the energy norm is an ellipsoid, squeezed between two
   Euclidean balls, as @fig:cg-energy-ball shows. A-orthogonal vectors
   look orthogonal if we stretch the plane so that this ellipse becomes
-  a circle.
+  a circle.#extra
 
   #figure(diagram(length: 2.2cm, {
     import cetz.draw: *
@@ -127,7 +127,7 @@
   $A = diag(1, 4)$ (shaded ellipse) lies between the Euclidean balls of
   radius $1 \/ sqrt(lambda_max) = 1 \/ 2$ and
   $1 \/ sqrt(lambda_min) = 1$ (dashed), as
-  @prop:energy-norm-equivalence predicts. The vectors
+  @prop:energy-norm-equivalence predicts.#extra The vectors
   $u = (2, 1) \/ sqrt(8)$ and $w = (2, -1) \/ sqrt(8)$ of
   @ex:cg-energy-norm have energy norm $1$ and are A-orthogonal, although
   the angle between them is not a right angle.]) <fig:cg-energy-ball>
@@ -144,12 +144,12 @@
     Let $A in RR^(n times n)$ be SPD and $f$ as in @eq:cg-quadratic.
     Then $nabla f(x) = A x - b$ and $nabla^2 f(x) = A$, so $f$ is
     strictly convex. Moreover, for every $x in RR^n$,
-    $ f(x) - f(x^*) = 1/2 norm(x - x^*)_A^2. $ <eq:cg-energy-identity>
+    $ f(x) - f(x^*) = 1/2 norm(x - x^*)_A^2. #extra $ <eq:cg-energy-identity>
     In particular, $x^* = A^(-1) b$ is the unique minimizer of $f$:
     minimizing $f$ is equivalent to solving $A x = b$.
   ] <prop:cg-quadratic>
 
-  #proof[
+  #proof(extra: true)[
     The gradient and the Hessian follow by differentiating
     $f(x) = 1/2 sum_(i, j) a_(i j) x_i x_j - sum_i b_i x_i$: the
     partial derivative with respect to $x_k$ is
@@ -172,7 +172,7 @@
   height above the bottom is exactly half the squared energy norm of
   the error $x - x^*$. So any method that decreases $f$ brings the
   iterates closer to $x^*$ in the energy norm, even though $x^*$ is
-  unknown. We call
+  unknown.#extra We call
   $ r(x) = A x - b = nabla f(x) $ <nonum-eq>
   the _residual_ of $x$, with the same sign as in least squares
   (@def:least-squares): for this problem the residual is the gradient.
@@ -183,7 +183,7 @@
   methods differ in the choice of the directions. For a quadratic
   function the best step along a line has a formula.
 
-  #proposition(title: "Exact line search")[
+  #proposition(title: "Exact line search", extra: true)[
     Let $f$ be as in @eq:cg-quadratic, $x in RR^n$ with residual
     $r = A x - b$, and $d != 0$. The function
     $phi(alpha) = f(x + alpha d)$ is minimized by
@@ -192,7 +192,7 @@
     $d$.
   ] <prop:cg-line-search>
 
-  #proof[
+  #proof(extra: true)[
     Expanding,
     $phi(alpha) = f(x) + alpha d^T (A x - b) + 1/2 alpha^2 d^T A d$,
     a parabola in $alpha$ with positive leading coefficient, because
@@ -204,7 +204,7 @@
 
   Geometrically, the new point is where the line touches a level set
   of $f$ tangentially: moving further along $d$ would climb the bowl
-  again.
+  again.#extra
 
   == Gradient Descent <sec:cg-gradient-descent>
 
@@ -229,9 +229,9 @@
 
   The step $alpha_j$ is @eq:cg-line-search with $d = -r_(j-1)$. Each
   iteration costs one product with $A$, two inner products and two
-  vector updates, about $2 op("nnz")(A) + 8 n$ flops. By
+  vector updates, about $2 op("nnz")(A) + 8 n$ flops.#extra By
   @prop:cg-line-search, each new residual is orthogonal to the previous
-  one: consecutive steps are at right angles. When the level sets are
+  one: consecutive steps are at right angles.#extra When the level sets are
   elongated ellipses, this makes the iterates zigzag across the valley,
   as @fig:cg-zigzag shows. The convergence speed depends on how
   elongated the ellipses are, that is, on the condition number
@@ -312,15 +312,15 @@
 
   The next example shows that the bound cannot be improved: there are starting
   points for which every step reduces the error by exactly the factor
-  in @eq:gd-bound. Since $kappa(A) >= 1$, the factor
+  in @eq:gd-bound.#extra Since $kappa(A) >= 1$, the factor
   $(kappa - 1) \/ (kappa + 1)$ is smaller than $1$, so gradient descent
   always converges. But when $kappa(A)$ is large the factor is very
   close to $1$, and the number of iterations needed is roughly
   proportional to $kappa(A)$: for $kappa(A) = 100$ the factor is about
   $0.98$, and reducing the bound by $10^(-6)$ takes about $690$
-  iterations.
+  iterations.#extra
 
-  #example(title: "Gradient descent zigzags")[
+  #example(title: "Gradient descent zigzags", extra: true)[
     Let $A = diag(1, 4)$, $b = (4, 4)$, so $x^* = (4, 1)$ and
     $kappa(A) = 4$; start from $x_0 = 0$, with $r_0 = -b$. Then
     $alpha_1 = 32 \/ 80 = 0.4$, $x_1 = (1.6, 1.6)$ and
@@ -402,10 +402,10 @@
   $-d_(j-1)^T r_(j-1) \/ (d_(j-1)^T A d_(j-1))$, and since
   $d_(j-1) = -r_(j-1) + beta_(j-1) d_(j-2)$ with $r_(j-1)$ orthogonal
   to $d_(j-2)$ (@prop:cg-line-search), the numerator equals
-  $r_(j-1)^T r_(j-1)$. The coefficient $beta_j$ is the one that makes
+  $r_(j-1)^T r_(j-1)$.#extra The coefficient $beta_j$ is the one that makes
   $d_j$ A-orthogonal to $d_(j-1)$; the expression in @alg:cg is a
   simplified form of $r_j^T A d_(j-1) \/ (d_(j-1)^T A d_(j-1))$, valid
-  thanks to the orthogonality relations among the residuals. The
+  thanks to the orthogonality relations among the residuals.#extra The
   remarkable fact is that A-orthogonality to $d_(j-1)$ alone implies
   A-orthogonality to all older directions, so that
   @eq:cg-conjugate-directions holds with no extra work. This is proved
@@ -474,7 +474,7 @@
   previous one, and the short recurrences take care of all the others.
   This is why the method stores only a few vectors.#extra
 
-  #example(title: "CG on a small system")[
+  #example(title: "CG on a small system", extra: true)[
     Take again $A = diag(1, 4)$, $b = (4, 4)$, $x_0 = 0$. Then
     $r_0 = (-4, -4)$, $d_0 = (4, 4)$, $alpha_1 = 32 \/ 80 = 0.4$,
     $x_1 = (1.6, 1.6)$ and $r_1 = (-2.4, 2.4)$, exactly as for gradient
@@ -495,7 +495,7 @@
     $2 op("nnz")(A) + 10 n$ flops. So $k$ iterations cost
     $O(k op("nnz")(A) + k n)$ flops (plus one product with $A$ for
     $r_0$ if $x_0 != 0$), and the method stores only four vectors of
-    length $n$ besides $A$: $x_j$, $r_j$, $d_j$ and $w$.
+    length $n$ besides $A$: $x_j$, $r_j$, $d_j$ and $w$.#extra
   ] <prop:cg-cost>
 
   #proof[
@@ -513,7 +513,7 @@
   attractive for sparse matrices. Compared with GMRES, which needs
   $O(n k^2)$ flops and $k + 1$ stored vectors for $k$ steps
   (@prop:gmres-cost), CG has constant cost and memory per iteration,
-  like the Lanczos algorithm (@sec:kr-lanczos). Gradient descent costs
+  like the Lanczos algorithm (@sec:kr-lanczos).#extra Gradient descent costs
   about the same per iteration, but converges much more slowly, as we
   show next.
 
@@ -529,7 +529,7 @@
     $ d_(j-1), quad r_(j-1), quad x_j in cal(K)_j (A, b). $ <nonum-eq>
   ] <prop:cg-krylov>
 
-  #proof[
+  #proof(extra: true)[
     We use induction on $j$ and the fact that
     $A cal(K)_j (A, b) subset.eq cal(K)_(j+1) (A, b)$, since $A$ maps
     $A^i b$ to $A^(i+1) b$. For $j = 1$: $r_0 = -b$, $d_0 = b$ and
@@ -547,17 +547,17 @@
   energy norm. This is surprising at first, because the algorithm does
   not know $x^*$. The explanation is @eq:cg-energy-identity: minimizing
   $norm(x - x^*)_A$ is the same as minimizing $f(x)$, which the
-  algorithm can evaluate. We first characterize the minimizer over a
+  algorithm can evaluate.#extra We first characterize the minimizer over a
   subspace.
 
-  #lemma(title: "Best approximation in the energy norm")[
+  #lemma(title: "Best approximation in the energy norm", extra: true)[
     Let $A in RR^(n times n)$ be SPD, $S subset.eq RR^n$ a subspace and
     $hat(x) in S$. Then $hat(x)$ minimizes $norm(x - x^*)_A$ over
     $x in S$ if and only if its residual $A hat(x) - b$ is orthogonal
     to $S$.
   ] <lem:cg-galerkin>
 
-  #proof[
+  #proof(extra: true)[
     The idea is to expand the error around $hat(x)$, as in the proof of
     @prop:cg-quadratic. Every $x in S$ can be written $x = hat(x) + h$
     with $h in S$, and
@@ -580,7 +580,7 @@
       = argmin_(x in cal(K)_j (A, b)) f(x). $ <eq:cg-optimality>
   ] <thm:cg-optimality>
 
-  #proof[
+  #proof(extra: true)[
     The two minimization problems have the same solution by
     @eq:cg-energy-identity. By @prop:cg-orthogonality the residuals
     are mutually orthogonal: $r_j^T r_i = 0$ for $i < j$. The residuals
@@ -598,14 +598,14 @@
   $j$-dimensional Krylov subspace for the quadratic function $f$, and
   it did so with short recurrences that store only a few vectors.
   Gradient descent produces iterates in the same Krylov subspaces (the
-  same induction applies), but it does not choose the best one.
+  same induction applies), but it does not choose the best one.#extra
 
   #corollary(title: "Finite termination")[
     In exact arithmetic, CG with $x_0 = 0$ finds $x^*$ in at most $n$
     steps.
   ] <cor:cg-finite-termination>
 
-  #proof[
+  #proof(extra: true)[
     The nonzero residuals $r_0, r_1, dots$ are mutually orthogonal
     vectors of $RR^n$, and there can be at most $n$ of them. So
     $r_j = 0$, that is $x_j = x^*$, for some $j <= n$.
@@ -616,7 +616,7 @@
   more than the $1/3 n^3$ of the Cholesky factorization
   (@sec:ls-symmetric). In floating point arithmetic the orthogonality
   of the residuals is gradually lost, as for the Lanczos algorithm, and
-  exact termination does not occur. CG is useful because it usually
+  exact termination does not occur.#extra CG is useful because it usually
   reaches the required accuracy in far fewer than $n$ steps.
 
   == Convergence of the Conjugate Gradient Method <sec:cg-convergence>
@@ -729,11 +729,11 @@
   $kappa >= 1$, the factor $(sqrt(kappa) - 1) \/ (sqrt(kappa) + 1)$ is
   always smaller than $(kappa - 1) \/ (kappa + 1)$, and the number of
   iterations grows like $sqrt(kappa)$ instead of $kappa$.
-  @tab:cg-iterations shows how large the difference is. For the matrix
+  @tab:cg-iterations shows how large the difference is.#extra For the matrix
   of @ex:cg-small, $kappa = 4$: the polynomial $q(t) = 1 - 2 t \/ 5$
   takes the values $0.6$ and $-0.6$ at the eigenvalues $1$ and $4$, so
   the bound of @thm:cg-polynomial-bound for $j = 1$ is $0.6$, exactly
-  the observed reduction; for $j = 2$ the bound is $0$.
+  the observed reduction; for $j = 2$ the bound is $0$.#extra
 
   #figure(
     table(
@@ -746,7 +746,7 @@
     ),
     caption: [Number of iterations after which the bounds
       @eq:gd-bound and @eq:cg-kappa-bound guarantee a reduction of the
-      energy norm of the error by a factor $10^(-6)$.],
+      energy norm of the error by a factor $10^(-6)$.#extra],
   ) <tab:cg-iterations>
 
   === The condition number bound is only a worst case
@@ -820,7 +820,7 @@
   (@tab:cg-iterations). The convergence also accelerates as the
   iterations proceed. A matrix of type $A_2$, with $100$ eigenvalues in
   $[1, 2]$ and $100$ in $[990, 1000]$, needs only $19$ steps for the
-  same reduction. Gradient descent on $A_1$ has barely started
+  same reduction.#extra Gradient descent on $A_1$ has barely started
   after $100$ steps: its error is still about $0.57$ times the initial
   one. GMRES applied to the same two matrices shows the same ranking:
   after $80$ steps its relative residual is about $2 dot 10^(-7)$ for
@@ -913,7 +913,7 @@
   We first solve for $y$ with GMRES, then recover $x = P y$; indeed
   $A (P y) = b$. The two versions lead to the same eigenvalues, because
   $A P = P^(-1) (P A) P$ is similar to $P A$; they differ in which
-  residual GMRES minimizes.
+  residual GMRES minimizes.#extra
 
   === What makes a good preconditioner
 
@@ -982,11 +982,11 @@
   Indeed, multiplying the first equation by $P^(-1)$ gives
   $A (P^T y) = b$. The matrix $P A P^T$ is symmetric, and it is
   positive definite: for $y != 0$ we have $P^T y != 0$ ($P$ is
-  invertible), so $y^T P A P^T y = (P^T y)^T A (P^T y) > 0$. So we can
+  invertible), so $y^T P A P^T y = (P^T y)^T A (P^T y) > 0$.#extra So we can
   apply CG to the matrix $P A P^T$ and the vector $P b$, and recover
   $x = P^T y$ at the end. Its eigenvalues are those of
   $P^T P A = P^T (P A P^T) P^(-T)$, so the goal is now
-  $P^T P approx A^(-1)$.
+  $P^T P approx A^(-1)$.#extra
 
   The common choice is the _incomplete Cholesky factorization_: the
   Cholesky algorithm (@thm:cholesky) run with the same dropping rules
@@ -994,14 +994,14 @@
   $A approx tilde(L) tilde(L)^T$. (For some SPD matrices the dropping
   can produce a nonpositive pivot, and the incomplete factorization
   breaks down; for matrices such as the one of @ex:cg-poisson this does
-  not happen.) Then $P = tilde(L)^(-1)$ and
+  not happen.)#extra Then $P = tilde(L)^(-1)$ and
   $ P A P^T = tilde(L)^(-1) A tilde(L)^(-T) approx I, quad
     P^T P = (tilde(L) tilde(L)^T)^(-1) approx A^(-1). $ <nonum-eq>
   As before, $P$ is never formed. Each CG step computes
   $P A P^T d$ as follows: solve $tilde(L)^T u = d$ (backward
   substitution), compute $w = A u$, solve $tilde(L) z = w$ (forward
   substitution). This adds about $4 op("nnz")(tilde(L))$ flops to the
-  cost of a step of CG.
+  cost of a step of CG.#extra
 
   #example(title: "The two-dimensional Poisson matrix")[
     The discretization of the Poisson equation on a square grid of
@@ -1019,15 +1019,15 @@
     ($n = 900$) the eigenvalues lie in $[0.0205, 7.98]$, so
     $kappa(A) approx 389$, and CG with $x_0 = 0$ and
     $b = (1, dots, 1)$ needs $55$ steps to reduce the relative residual
-    below $10^(-8)$. The Jacobi preconditioner does nothing here: the
+    below $10^(-8)$.#extra The Jacobi preconditioner does nothing here: the
     diagonal of $A$ is $4 I$, and scaling by a constant does not change
-    the iterates. Incomplete Cholesky with the pattern of $A$ keeps
+    the iterates.#extra Incomplete Cholesky with the pattern of $A$ keeps
     $2640$ nonzeros in $tilde(L)$, against $26986$ in the exact Cholesky
-    factor. With it, the preconditioned matrix has
-    $kappa(P A P^T) approx 35$, and CG needs $28$ steps. Each step costs
+    factor.#extra With it, the preconditioned matrix has
+    $kappa(P A P^T) approx 35$, and CG needs $28$ steps.#extra Each step costs
     about $1.5$ times a step of plain CG, so the total work still
     decreases; incomplete factorizations that drop fewer entries give
-    larger gains at a higher cost per step.
+    larger gains at a higher cost per step.#extra
   ] <ex:cg-poisson>
 
   #figure(diagram(length: 1cm, {
