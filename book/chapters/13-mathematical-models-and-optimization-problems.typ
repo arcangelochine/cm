@@ -2,19 +2,20 @@
 
 #let chapter-abstract = [
   This chapter opens the optimization part of the book. It explains
-  why we build mathematical models, how analytic and data-driven
-  models differ, and why fitting a model to data leads to an
-  optimization problem. Four examples show the range of problems we
-  meet: linear estimation, which is a least squares problem;
-  low-rank approximation, solved by the truncated SVD; support vector
-  machines, a constrained problem with a convex objective and linear
-  constraints; and clustering, a hard non-convex problem that the
-  $k$-means algorithm solves only approximately. The examples
-  introduce the vocabulary of optimization (objective, feasible set,
-  global and local minima, convexity) and the main themes of what
-  follows: some problems are easy and others are hard, size makes
-  efficiency essential, and before designing an algorithm we must
-  know how to recognize an optimal solution.
+  why we build mathematical models and why fitting a model to data
+  leads to an optimization problem. It fixes the vocabulary: level
+  sets, objective, feasible set and constraints, optimal value and
+  optimal solutions, simple reformulations, and the ways in which a
+  minimum can fail to exist. Since computers work in finite
+  precision, and since no algorithm can minimize an adversarial
+  function, we look for $epsilon$-optimal solutions, measured by an
+  absolute or relative gap. Four examples show the range of problems
+  we meet: linear estimation, low-rank approximation, support vector
+  machines and clustering, the last one a hard non-convex problem
+  solved only approximately by $k$-means. The chapter ends with the
+  main themes of what follows: convex problems are easy and others
+  hard, size makes efficiency essential, and an algorithm needs a way
+  to recognize an optimal solution.
 ]
 
 #chapter(
@@ -79,29 +80,231 @@
   All the examples of this chapter end with the same kind of question:
   among many possible choices, which one is the best? This is an
   optimization problem. To discuss the examples precisely, we fix the
-  vocabulary now.
+  vocabulary now. The definitions may look obvious, but everything
+  that follows builds on them, and they let us say exactly what it
+  means to solve a problem.
 
-  #definition(title: "Optimization problem", extra: true)[
+  We start from a function $f: RR^n -> RR$. Its _graph_ is the set of
+  all pairs $(x, f(x))$, and its _image_ is the set of all the values
+  $f(x)$ that it takes, without caring which input produced them. In
+  pictures we use $n = 1$, so that the graph is a curve in the plane;
+  the definitions are the same for every $n$. One more notion will be
+  used again and again.
+
+  #definition(title: "Level set, sublevel set")[
+    Let $f: RR^n -> RR$ and $v in RR$. The _level set_ and the
+    _sublevel set_ of $f$ at $v$ are
+    $ L(f, v) = {x in RR^n : f(x) = v}, quad
+      S(f, v) = {x in RR^n : f(x) <= v}. $ <nonum-eq>
+  ] <def:level-set>
+
+  For $n = 1$ the level set is easy to find: draw the horizontal line
+  at height $v$, and take the points where it meets the graph
+  (@fig:mo-optimal-set). The level set at $v = 0$ is the set of the
+  _roots_ of $f$.
+
+  #definition(title: "Optimization problem")[
     An _optimization problem_ asks to find
-    $ min_(x in X) f(x), $ <eq:mo-problem>
+    $ f^* = min_(x in X) f(x), $ <eq:mo-problem>
     where $x in RR^n$ is the vector of _variables_, the function
     $f: RR^n -> RR$ is the _objective function_ and the set
-    $X subset.eq RR^n$ is the _feasible set_; its points are called
-    _feasible_. A feasible point $x^*$ such that $f(x^*) <= f(x)$ for
-    every $x in X$ is an _optimal solution_ (or _global minimum_), and
-    $f^* = f(x^*)$ is the _optimal value_. The problem is
+    $X subset.eq RR^n$ is the _feasible set_ (or _feasible region_);
+    its points are called _feasible_, and the points outside $X$
+    _infeasible_. A feasible point $x^*$ such that $f(x^*) <= f(x)$
+    for every $x in X$ is an _optimal solution_ (or _global minimum_),
+    and $f^* = f(x^*)$ is the _optimal value_. The problem is
     _unconstrained_ if $X = RR^n$ and _constrained_ otherwise; in the
     constrained case, $X$ is usually described by _constraints_, that
     is, equations and inequalities that $x$ must satisfy.
   ] <def:optimization-problem>
 
-  A problem may have no optimal solution at all: $f(x) = e^x$ on
-  $X = RR$ takes values as close to $0$ as we like, but never the value
-  $0$. In this case the optimal value is still defined as the largest
-  number that is below every $f(x)$ (the _infimum_), here $f^* = 0$.
-  Maximization problems need no separate theory, because maximizing
-  $f$ is the same as minimizing $-f$: the optimal solutions are the
-  same and $max_(x in X) f(x) = -min_(x in X) (-f(x))$.#extra
+  The optimal value can be read from the picture. Imagine a horizontal
+  line that starts very high and moves down. As long as it meets the
+  graph of $f$ above some feasible point, the level set at its height
+  contains feasible points. The last height at which this happens is
+  $f^*$. In other words, the optimal value is the smallest element of
+  the image $f(X) = {f(x) : x in X}$, or the smallest $v$ for which
+  $L(f, v) inter X$ is not empty.
+
+  Two facts about this definition matter. First, the optimal value is
+  a single real number, and it is unique if it exists (we discuss
+  below when it does not exist). Second, optimal solutions need not be
+  unique. The set of all optimal solutions,
+  $ X^* = {x in X : f(x) = f^*} = L(f, f^*) inter X, $ <nonum-eq>
+  may contain one point, several points or infinitely many, as in
+  @fig:mo-optimal-set. This is why we write
+  $ x^* in argmin_(x in X) f(x) $ <nonum-eq>
+  with the symbol $in$ and not $=$: the notation $argmin$ (the
+  _argument_ that gives the minimum) denotes the whole set $X^*$.
+
+  #let mo-fopt(x) = if x <= 2 * calc.pi { (1 - calc.cos(x)) / 2 } else if (
+    x <= 2 * calc.pi + 1.5) { 0 } else { (1 - calc.cos(x - 1.5)) / 2 }
+  #figure(diagram(plot.plot(..fig-plot-style, x-label: $x$,
+    y-label: $f(x)$, x-min: -2, x-max: 10.4, y-min: -0.15, y-max: 1.6,
+    legend: "inner-north", {
+      plot.add(domain: (-2, 10.38), samples: 200, mo-fopt,
+        style: (stroke: fig-colors.primary + 1pt), label: $f$)
+      plot.add(((-2, 0.75), (10.38, 0.75)),
+        style: (stroke: (paint: fig-colors.muted, dash: "dashed")))
+      plot.add(((2.0944, 0.75), (4.1888, 0.75), (9.8776, 0.75)),
+        mark: "o", mark-size: 0.12, style: (stroke: none),
+        mark-style: (fill: fig-colors.secondary,
+          stroke: fig-colors.secondary), label: $L(f, 0.75)$)
+      plot.add(((7.7832, 0), (6.2832, 0)),
+        style: (stroke: fig-colors.tertiary + 2pt))
+      plot.add(((0, 0),), mark: "o", mark-size: 0.12,
+        style: (stroke: none), mark-style: (fill: fig-colors.tertiary,
+          stroke: fig-colors.tertiary), label: $X^*$)
+    })), caption: [A function with optimal value $f^* = 0$. The dashed
+    line at height $v = 0.75$ meets the graph in three points: they
+    form the level set $L(f, 0.75)$. The optimal set $X^*$ consists of
+    the isolated point $x = 0$ and of the whole flat segment
+    $[2 pi, 2 pi + 1.5]$: every point of $X^*$ is an optimal
+    solution.]) <fig:mo-optimal-set>
+
+  So "find the optimal solution" is an ambiguous request: which one?
+  We remove the ambiguity in the simplest way. _Solving_ an
+  optimization problem means finding the optimal value $f^*$ and _one_
+  optimal solution, any of them. There is no reason to prefer one
+  optimal solution to another: the objective function was designed by
+  someone who wants it minimized, and we have no other information
+  that could help us choose.
+
+  #important-box[
+    The optimal value $f^*$ of a problem is unique, if it exists; the
+    optimal solutions may be many. Solving a problem means finding
+    $f^*$ and one element of $X^* = argmin_(x in X) f(x)$, it does not
+    matter which.
+  ]
+
+  === Simple reformulations
+
+  The same problem can be written in many ways. Transforming a problem
+  into a different one that has the same solutions, or solutions from
+  which the original ones are easily recovered, is called a
+  _reformulation_. It is one of the most powerful ideas of
+  optimization; @sec:mo-kmeans uses a non-trivial one. Three
+  reformulations are so simple that we will use them without comment.
+
+  First, maximization needs no separate theory. Maximizing $f$ is the
+  same as minimizing $-f$: the points where $-f$ is smallest are
+  exactly the points where $f$ is largest. Only the optimal value
+  changes sign, so
+  $ max_(x in X) f(x) = -min_(x in X) (-f(x)), quad
+    argmax_(x in X) f(x) = argmin_(x in X) (-f(x)). $ <eq:mo-max-min>
+  Two sign changes are needed: one on the function and one on the
+  optimal value. Because of @eq:mo-max-min, we always write our
+  problems as minimization problems. This does not mean that
+  minimizing $f$ and maximizing the same $f$ are the same thing: they
+  are completely different problems.
+
+  #example(title: "Two sign changes")[
+    Let $f(x) = x^2 + 1$ on $RR$. Its minimum is at $x^* = 0$, with
+    optimal value $f^* = 1$. The function $-f(x) = -x^2 - 1$ has its
+    maximum at the same point $x = 0$, but the maximum value is $-1$.
+    To recover $f^* = 1$ we must change the sign once more:
+    $min f = -max(-f) = -(-1) = 1$.
+  ] <ex:mo-max-min>
+
+  Second, adding a constant $d$ to the objective moves its graph up or
+  down by $d$. The optimal solutions do not move, and the optimal value
+  becomes $f^* + d$. So we may drop constants from the objective while
+  we look for $x^*$. Third, multiplying the objective by a constant
+  $c > 0$ stretches or compresses its graph vertically. Again the
+  optimal solutions do not move, and the optimal value becomes
+  $c f^*$. (A negative factor first flips the graph upside down, which
+  turns minima into maxima, and then scales it.) In formulas, for every
+  $c > 0$ and $d in RR$,
+  $ argmin_(x in X) (c f(x) + d) = argmin_(x in X) f(x). $ <nonum-eq>
+
+  === Constraints
+
+  In an unconstrained problem every point of $RR^n$ is allowed. In a
+  constrained problem we may look at $f$ only on the feasible set $X$:
+  the points outside $X$ do not count, even where $f$ is smaller.
+  Since $f(X)$ is a subset of the whole image of $f$, its smallest
+  element cannot be smaller: the optimal value of a constrained
+  problem is never smaller, and usually larger, than the optimal value
+  of the same objective without constraints.
+
+  Sometimes constraints change nothing. If $X$ contains at least one
+  optimal solution of the unconstrained problem, the constrained and
+  the unconstrained problems have the same optimal value, and every
+  unconstrained optimal solution that lies in $X$ solves the
+  constrained problem. The constraints may remove some optimal
+  solutions, but since any optimal solution is as good as any other,
+  the two problems are the same for us as long as one optimal solution
+  survives. Constrained problems are much harder than unconstrained
+  ones. For this reason most of this part of the book is about
+  unconstrained problems, and general constraints return only in its
+  last chapters.
+
+  How do we describe $X$? A general subset of $RR^n$ can be extremely
+  complicated: think of a fractal, where moving a tiny bit from a
+  point of the set may lead out of it. We keep sets simple by defining
+  them through simple functions. Given $g: RR^n -> RR$, an _equality
+  constraint_ $g(x) = 0$ asks $x$ to lie in the level set $L(g, 0)$,
+  and an _inequality constraint_ $g(x) <= 0$ asks $x$ to lie in the
+  sublevel set $S(g, 0)$. The right-hand side $0$ is no restriction: a
+  constraint $g(x) <= v$ is the same as $g(x) - v <= 0$, and a
+  constraint $g(x) >= 0$ is the same as $-g(x) <= 0$. One simple
+  function is rarely enough to describe a useful set, so the feasible
+  set is usually the intersection of several constraints,
+  $ X = {x in RR^n : g_i (x) <= 0, quad i = 1, dots, m}, $
+    <eq:mo-constraints>
+  possibly together with some equality constraints. Inequality
+  constraints are usually easier to work with. A level set tends to be
+  thin (for $n = 1$, often a few isolated points, as in
+  @fig:mo-optimal-set), while a sublevel set tends to be a thick region
+  in which an algorithm can move.
+
+  The simplest constraints involve the variables directly. For
+  $n = 1$, the constraint $x - x_(+) <= 0$ is the _bound_ $x <= x_(+)$, and
+  similarly $x_(-) - x <= 0$ is the bound $x >= x_(-)$. The two bounds
+  together form a _box constraint_ $x_(-) <= x <= x_(+)$, that is,
+  $x in [x_(-), x_(+)]$. In $RR^n$ the bounds $x_(-), x_(+) in RR^n$ apply to
+  each component.#extra Boxes are the only constraints that we will use
+  before the chapters on constrained optimization
+  (@sec:lq-linear).
+
+  === When the minimum does not exist
+
+  An optimization problem may have no optimal solution, for two
+  different reasons. The first is that $f$ is _unbounded below_ on
+  $X$: its values decrease without limit. For $f(x) = x$ on $RR$,
+  whatever value we name, say $-10^24$, the point $x = -10^24 - 1$
+  does better. We then write $f^* = -infinity$. In applications this
+  usually means that the model is wrong, since nothing in reality is
+  infinite; mathematically, however, it is a legitimate answer. So
+  the answer to an optimization problem is of one of two kinds: either
+  "here is an optimal solution", or "there is none, because there are
+  feasible points as good as we like". In machine learning the
+  objective is usually a loss function, which is bounded below by $0$:
+  a model that fits the data perfectly has loss $0$, and the terms
+  added to the loss are usually nonnegative. Unless we say otherwise,
+  we will assume that our problems are bounded below.
+
+  The second reason is subtler: $f$ is bounded below, but no feasible
+  point attains the bound. The function $f(x) = e^x$ on $RR$ takes
+  values as close to $0$ as we like, but never the value $0$. A
+  discontinuous function can do the same at a finite point: the
+  function equal to $abs(x - 1)$ for $x != 1$ and to $1$ at $x = 1$
+  approaches $0$ as $x$ approaches $1$, but jumps away exactly there.
+  In both cases the largest number that is below every value $f(x)$,
+  $x in X$, is $0$. It is called the _infimum_ of $f$ over $X$ and is
+  written $inf_(x in X) f(x)$. The infimum always exists if we allow
+  the values $-infinity$ and $+infinity$ (the _extended real numbers_
+  $RR union {-infinity, +infinity}$; by convention, the infimum over
+  the empty set is $+infinity$ and the supremum over it is
+  $-infinity$). So an infeasible problem, one with $X$ empty, has
+  $f^* = +infinity$.#extra The minimum exists only when the infimum is
+  attained at some feasible point. When it is not attained, we still
+  call the infimum the optimal value $f^*$, but there is no optimal
+  solution. We will not insist on the difference between infimum and
+  minimum: on a computer it disappears, as @sec:mo-approximate
+  explains.
+
+  === Local minima
 
   Finding a global minimum can be very hard, because an algorithm
   usually only sees what happens near its current point. A point that
@@ -630,6 +833,117 @@
   they find one that is good enough, fast enough to be practical, and
   the resulting networks, including today's large language models,
   work very well.
+
+  == Approximate Solutions <sec:mo-approximate>
+
+  The definitions of @sec:mo-optimization-problems are about real
+  numbers. A computer does not work with real numbers but with
+  floating-point numbers (@sec:cs-floating-point), usually doubles,
+  with 64 bits and about 16 significant decimal digits. In machine
+  learning even fewer bits are common: single precision, 8-bit
+  numbers, and on some hardware accelerators 4-bit numbers, which can
+  represent only 16 different values. Two real numbers that agree in
+  their first 16 digits become the same double.
+
+  Exact computation is possible in principle. A computer algebra
+  system can keep $sqrt(2)$ as a symbol instead of a rounded number,
+  and compute with expressions such as $(sqrt(2) + 1) sqrt(3)$
+  exactly; optimization algorithms can even be written in exact
+  arithmetic. The price is speed. A double always takes 64 bits,
+  whatever operations produced it, while an exact expression becomes
+  longer with every operation, and the computation becomes extremely
+  slow. Practical optimization, and machine learning in particular,
+  goes the other way, towards fewer bits.
+
+  So we can never tell an optimal solution from a point that is very
+  close to optimal. If $f^* = 1$ and $f(x) = 1 + 10^(-20)$, the
+  difference is in the twentieth digit, and for us $x$ is optimal. We
+  therefore look for approximate solutions.
+
+  #definition(title: [$epsilon$-optimal solution])[
+    Let $epsilon > 0$ and let @eq:mo-problem have a finite optimal
+    value $f^*$. The _absolute gap_ of a feasible point $x$ is
+    $f(x) - f^*$, and, if $f^* != 0$, its _relative gap_ is
+    $ (f(x) - f^*) / abs(f^*). $ <nonum-eq>
+    The point $x$ is an _$epsilon$-optimal solution_ (in the absolute
+    or in the relative sense) if its absolute or relative gap is at
+    most $epsilon$.
+  ] <def:epsilon-optimal>
+
+  This definition also settles the problems whose infimum is not
+  attained. For $f(x) = e^x$ on $RR$ there is no optimal solution, but
+  every $x <= ln epsilon$ is $epsilon$-optimal in the absolute sense. A
+  mathematician would say that the problem has no solution; for a
+  computation it has as many good solutions as we want.
+
+  Which gap should we use? A request such as "accuracy $10^(-5)$" is
+  ambiguous. If $f^* = 1$, an absolute gap of $10^(-5)$ means five
+  correct digits, and a value of $1.00001$ is acceptable. If
+  $f^* = 10^20$, an absolute gap of $10^(-5)$ would require 25 correct
+  digits, but a double has only about 16: the request cannot be met.
+  The relative gap removes the problem because it scales with $f^*$. A
+  relative gap of $10^(-5)$ means that the first five digits of $f^*$
+  are correct, whatever its size; for $f^* = 10^20$ it allows an
+  absolute error of $10^15$. This is also how floating-point accuracy
+  is measured, in correct digits. So the relative gap is the right
+  measure, and "accuracy $10^(-k)$" means $k$ correct digits. In the
+  analysis of algorithms, however, the absolute gap is easier to work
+  with, and we will often use it. The two gaps differ only by the
+  factor $abs(f^*)$, but this factor is not known in advance: $f^*$ is
+  exactly what we are trying to compute.
+
+  === Why general functions cannot be minimized
+
+  Suppose that we know a function $f: RR -> RR$ only through an
+  _oracle_: a black box that returns $f(x)$ for any $x$ we give it, and
+  nothing else. Can an algorithm find the minimum of $f$ in a finite
+  number of steps? In general it cannot. Let $f$ be constant except on
+  a very narrow interval, where it has a deep downward spike
+  (@fig:mo-adversarial). An algorithm queries finitely many points, and
+  the spike can always lie between two of them, so that every query
+  returns the same constant value. The oracle may even decide where
+  the spike is only after seeing the queries, like a player of
+  battleship who answers "miss" to every shot. Continuity does not
+  help: the spike can be continuous, only narrow. Restricting $x$ to a
+  bounded interval does not help either: the interval still contains
+  infinitely many points, and the spike can be narrower than the gap
+  between any two queries. And the error is not small: the spike can
+  be as deep as we like, so the best value found may be $10^12$ when
+  $f^* = 0$.
+
+  #figure(diagram(plot.plot(..fig-plot-style, x-label: $x$,
+    y-label: $f(x)$, x-min: 0, x-max: 1, y-min: -3.5, y-max: 2,
+    legend: "inner-south-west", {
+      plot.add(((0, 1), (0.615, 1), (0.63, -3), (0.645, 1), (1, 1)),
+        style: (stroke: fig-colors.primary + 1pt), label: $f$)
+      plot.add(range(11).map(k => (k / 10, 1)), mark: "o",
+        mark-size: 0.12, style: (stroke: none),
+        mark-style: (fill: fig-colors.secondary,
+          stroke: fig-colors.secondary), label: [queries])
+      plot.add(((0.63, -3),), mark: "o", mark-size: 0.12,
+        style: (stroke: none), mark-style: (fill: fig-colors.tertiary,
+          stroke: fig-colors.tertiary), label: [minimum])
+    })), caption: [An adversarial function. All the queried points
+    $x = 0, 0.1, dots, 1$ return the value $1$, while the minimum is at
+    the bottom of a narrow spike between two of them. Whatever finite
+    set of points an algorithm queries, the spike can be placed where
+    no query falls, and it can be made as deep as we like.])
+    <fig:mo-adversarial>
+
+  A function built in this way to defeat every algorithm is called an
+  _adversarial_ function. So no algorithm can minimize all functions.
+  To have any hope, we must assume properties of $f$ that exclude
+  adversarial behavior; finding such assumptions, and the algorithms
+  that they make possible, is much of what follows. Even then, finite
+  precision means that we look only for $epsilon$-optimal solutions.
+
+  #important-box[
+    Except for very simple problems, an optimization algorithm
+    computes an $epsilon$-optimal solution for a given $epsilon$, and
+    its cost depends on $epsilon$. Asking for accuracy $10^(-10)$
+    instead of $10^(-5)$ can cost far more than twice as much: the work
+    may grow very quickly as the required accuracy increases.
+  ]
 
   == Easy and Hard Problems <sec:mo-easy-hard>
 
