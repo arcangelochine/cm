@@ -394,15 +394,48 @@
   ] <def:truncated-svd>
 
   In words, $A_k$ keeps the first $k$ columns of $U$, the leading
-  $k times k$ block of $Sigma$ and the first $k$ rows of $V^T$. It is a
+  $k times k$ block of $Sigma$ and the first $k$ rows of $V^T$
+  (@fig:truncated-svd). It is a
   thin SVD in the sense of @eq:svd-compact, so $A_k$ has exactly $k$
   nonzero singular values and $rank(A_k) = k$ by @thm:svd-subspaces. Be
   careful with the two indices: the full sum for $A$ goes up to the rank
   $r$ of $A$, the truncated sum up to the target rank $k$.
 
-  // FIGURE SUGGESTION: block picture of A_k = U_k Sigma_k V_k^T, with the
-  // first k columns of U, the leading k x k block of Sigma and the first
-  // k rows of V^T highlighted inside the full SVD.
+  #figure(diagram(length: 0.4cm, {
+    import cetz.draw: *
+    let (m, n, k) = (6, 4, 2)
+    let dash = (paint: black, dash: "dashed", thickness: 0.5pt)
+    let solid = black + 0.8pt
+    content((-0.4, -m / 2), $A_k =$, anchor: "east")
+    // U: m x m, first k columns kept.
+    rect((0, 0), (m, -m), stroke: dash)
+    rect((0, 0), (k, -m), fill: fig-fill(fig-colors.primary),
+      stroke: solid)
+    content((k / 2, 0), $U_k$, anchor: "south")
+    // Sigma: m x n, leading k x k block kept, zero part shaded.
+    let x = m + 0.6
+    rect((x, -n), (x + n, -m), fill: fig-fill(fig-colors.muted),
+      stroke: none)
+    rect((x, 0), (x + n, -m), stroke: dash)
+    line((x + k, -k), (x + n - 0.2, -n + 0.2),
+      stroke: fig-colors.muted + 1.5pt)
+    rect((x, 0), (x + k, -k), fill: fig-fill(fig-colors.secondary),
+      stroke: solid)
+    line((x + 0.2, -0.2), (x + k - 0.2, -k + 0.2),
+      stroke: fig-colors.secondary + 1.5pt)
+    content((x + k / 2, 0), $Sigma_k$, anchor: "south")
+    // V^T: n x n, first k rows kept.
+    let x = x + n + 0.6
+    rect((x, 0), (x + n, -n), stroke: dash)
+    rect((x, 0), (x + n, -k), fill: fig-fill(fig-colors.tertiary),
+      stroke: solid)
+    content((x + n / 2, 0), $V_k^T$, anchor: "south")
+  }), caption: [The truncated SVD inside the full SVD of a $6 times 4$
+    matrix, for $k = 2$. Only the solid blocks are kept: the first $k$
+    columns of $U$, the leading $k times k$ block of $Sigma$ and the
+    first $k$ rows of $V^T$. Everything inside the dashed outlines is
+    dropped, including $sigma_3, sigma_4$ (gray diagonal).])
+    <fig:truncated-svd>
 
   #theorem(title: "Eckart--Young")[
     Let $A in RR^(m times n)$ have rank $r$ and singular values
@@ -689,12 +722,41 @@
     component alone accounts for about 99.6% of it. In practice, these
     points lie almost on a line through $mu$ with direction $u_1$, and
     one coordinate per point, $u_1^T hat(x)_i approx -2.50, -1.10,
-    1.10, 2.50$, describes them almost perfectly.
+    1.10, 2.50$, describes them almost perfectly (@fig:pca-plane).
   ] <ex:pca-plane>
 
-  // FIGURE SUGGESTION: the four points of ex:pca-plane, their mean, and
-  // the two principal directions u_1 (long) and u_2 (short) drawn from
-  // the mean.
+  #figure(diagram(length: 0.75cm, {
+    import cetz.draw: *
+    let c = (2.5, 4) // the mean mu
+    let u1 = (0.576, 0.817)
+    let u2 = (-0.817, 0.576)
+    let at(t, u) = (c.at(0) + t * u.at(0), c.at(1) + t * u.at(1))
+    fig-axes((-0.3, -0.3), (5.2, 7.2), ticks: true)
+    line(at(-3.3, u1), at(3.6, u1),
+      stroke: (paint: fig-colors.muted, dash: "dashed"))
+    // Ellipse with semi-axes sigma_i / sqrt(3) along u_1, u_2.
+    group({
+      translate(c)
+      rotate(calc.atan2(u1.at(0), u1.at(1)))
+      circle((0, 0), radius: (2.231, 0.149), stroke: none,
+        fill: fig-fill(fig-colors.secondary))
+    })
+    for p in ((1, 2), (2, 3), (3, 5), (4, 6)) {
+      fig-point(p, color: fig-colors.primary)
+    }
+    fig-vector(c, at(1, u1), color: fig-colors.secondary)
+    let q = at(0.6, u1)
+    content((q.at(0) + 0.4, q.at(1) - 0.3),
+      text(fill: fig-colors.secondary, $u_1$))
+    fig-vector(c, at(1, u2), label: $u_2$, color: fig-colors.tertiary,
+      label-anchor: "south-east")
+    fig-point(c, label: $mu$, label-anchor: "north-west")
+  }), caption: [The four points of @ex:pca-plane, their mean $mu$ and
+    the principal components $u_1, u_2$ drawn from $mu$. The points lie
+    almost on the dashed line through $mu$ along $u_1$; the shaded
+    ellipse has semi-axes of length $sigma_1 \/ sqrt(3) approx 2.23$
+    along $u_1$ and $sigma_2 \/ sqrt(3) approx 0.15$ along $u_2$ (the
+    standard deviations).]) <fig:pca-plane>
 
   #important-box[
     Principal component analysis is the SVD of the centered data matrix
