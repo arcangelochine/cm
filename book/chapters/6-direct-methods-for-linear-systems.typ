@@ -224,12 +224,28 @@
   The identity $1 + 3 + 5 + dots.c + (2 n - 1) = n^2$ has a pleasant
   picture: start with one dot, add an L-shaped layer of three dots to
   make a $2 times 2$ square, then a layer of five dots to make a
-  $3 times 3$ square, and so on. The cost $n^2$ cannot be improved by
-  much: the matrix has about $n^2 \/ 2$ entries that may be nonzero,
-  and any method must at least read them.
+  $3 times 3$ square, and so on (@fig:odd-squares). The cost $n^2$
+  cannot be improved by much: the matrix has about $n^2 \/ 2$ entries
+  that may be nonzero, and any method must at least read them.
 
-  // FIGURE SUGGESTION: dots arranged in nested L-shaped layers of 1, 3,
-  // 5, 7 dots forming squares of side 1, 2, 3, 4.
+  #figure(diagram(length: 0.7cm, {
+    import cetz.draw: *
+    let cols = (fig-colors.primary, fig-colors.secondary,
+      fig-colors.tertiary, fig-colors.quaternary)
+    for k in range(1, 5) {
+      let c = cols.at(k - 1)
+      // Layer k: the dots with max(i, j) = k, an L-shaped path.
+      if k > 1 { line((k, 1), (k, k), (1, k), stroke: c + 0.5pt) }
+      for i in range(1, k + 1) {
+        circle((k, i), radius: 0.12, fill: c, stroke: none)
+        circle((i, k), radius: 0.12, fill: c, stroke: none)
+      }
+      content((k + 0.25, k + 0.25), text(fill: c, $#(2 * k - 1)$),
+        anchor: "south-west")
+    }
+  }), caption: [Why $1 + 3 + 5 + 7 = 4^2$: each L-shaped layer of
+    $2 k - 1$ dots turns a $(k - 1) times (k - 1)$ square into a
+    $k times k$ square.]) <fig:odd-squares>
 
   === Upper triangular matrices: backward substitution
 
