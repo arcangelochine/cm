@@ -71,7 +71,7 @@
     If $w in ker(A)$, then $A (x + w) = A x + A w = b + 0 = b$, so
     $x + w$ is a solution. Conversely, if $A tilde(x) = b$, then
     $w = tilde(x) - x$ satisfies $A w = b - b = 0$, so $w in ker(A)$
-    and $tilde(x) = x + w$.
+    and $tilde(x) = x + w$.#extra
   ]
 
   In @ex:ls-solution-cases the kernel of $A$ contains $w = (1, 2,
@@ -96,7 +96,7 @@
     solution, namely $x = A^(-1) b$.
   ] <prop:ls-invertible>
 
-  #proof[
+  #proof(extra: true)[
     By @def:rank the rank is the dimension of the span of the columns,
     so (ii) and (iii) are the same statement: $n$ vectors span a space
     of dimension $n$ exactly when they are independent. A dependence
@@ -166,7 +166,7 @@
   equal to $1$. (Upper triangular matrices were defined in
   @def:upper-triangular.) The determinant of a triangular matrix is the
   product of its diagonal entries, so a triangular matrix is invertible
-  if and only if all its diagonal entries are nonzero.
+  if and only if all its diagonal entries are nonzero.#extra
 
   Let $L in RR^(n times n)$ be lower triangular and invertible. Written
   as equations, the system $L x = b$ reads
@@ -197,7 +197,7 @@
     + Return $x$.
   ] <alg:forward-substitution>
 
-  #example(title: "Forward substitution")[
+  #example(title: "Forward substitution", extra: true)[
     Solve
     $ mat(2, 0, 0; 1, 3, 0; -1, 2, 4) x = vec(2, 7, 11). $ <nonum-eq>
     The first equation gives $x_1 = 2 \/ 2 = 1$. The second gives
@@ -333,7 +333,7 @@
   (Requiring $L$ to have ones on the diagonal fixes a scaling freedom:
   otherwise we could multiply a column of $L$ by $2$ and divide the
   corresponding row of $U$ by $2$. Gaussian elimination, described
-  next, produces exactly this form.)
+  next, produces exactly this form.)#extra
 
   Suppose an LU factorization of $A$ is known, and we want to solve
   $A x = b$. Then $L U x = b$. If we give the vector $U x$ a name,
@@ -419,7 +419,7 @@
     diagonal contains the entries of $ell_k$.
   ] <prop:gauss-matrix-inverse>
 
-  #proof[
+  #proof(extra: true)[
     The key fact is that $e_j^T ell_k = 0$ whenever $j <= k$, because
     $e_j^T ell_k$ is entry $j$ of $ell_k$, and the first $k$ entries of
     $ell_k$ are zero.
@@ -451,7 +451,7 @@
     E_1^(-1) E_2^(-1) = mat(1, 0, 0; 1/2, 1, 0; -2, -10, 1) = L. $
   <nonum-eq>
   (The product in the other order, $E_2^(-1) E_1^(-1)$, has the entry
-  $-7$ instead of $-2$ in position $(3, 1)$, so it is not $L$.)
+  $-7$ instead of $-2$ in position $(3, 1)$, so it is not $L$.)#extra
 
   === The general algorithm
 
@@ -490,7 +490,7 @@
     @alg:lu costs $2/3 n^3 + O(n^2)$ flops.
   ] <prop:lu-cost>
 
-  #proof[
+  #proof(extra: true)[
     At step $k$ there are $n - k$ rows below the pivot. For each of
     them the algorithm computes one multiplier (one division) and
     updates $n - k$ entries, with one multiplication and one
@@ -546,7 +546,7 @@
   $ P = mat(0, 1, 0; 1, 0, 0; 0, 0, 1) $ <nonum-eq>
   exchanges the first two rows: $P A$ is the matrix of the reordered
   system above. The columns of $P$ are orthonormal, so every permutation
-  matrix is orthogonal and $P^(-1) = P^T$.
+  matrix is orthogonal and $P^(-1) = P^T$.#extra
 
   #theorem(title: "LU factorization with row exchanges")[
     For every invertible $A in RR^(n times n)$ there exist a permutation
@@ -555,7 +555,7 @@
     $ P A = L U. $ <eq:plu>
   ] <thm:plu-existence>
 
-  #proof[
+  #proof(extra: true)[
     We give a sketch. The main point is that, for an invertible matrix,
     a nonzero pivot can always be found by a row exchange. Suppose that
     $k - 1$ elimination steps (with exchanges) have been done, and call
@@ -629,9 +629,9 @@
   the factors are inaccurate. Indeed, if we take $b = A (1, 1, 1)^T$ and
   solve $A x = b$ in double precision with this LU factorization, the
   computed solution has errors of about $10^(-6)$ to $10^(-5)$ in each
-  entry, instead of about $10^(-16)$. With $10^(-20)$ in place of
+  entry, instead of about $10^(-16)$.#extra With $10^(-20)$ in place of
   $10^(-10)$, the computed $U$ even has $u_(3 3) = 0$ and the method
-  fails completely. The goal is therefore clear: the factors $L$ and
+  fails completely.#extra The goal is therefore clear: the factors $L$ and
   $U$ should not have large entries.
 
   === Partial pivoting
@@ -642,7 +642,7 @@
   current column has the largest absolute value, and exchange it with
   the current row. Then every multiplier satisfies $abs(ell_(i k)) <= 1$,
   because it is an entry of the column divided by the largest entry
-  (in absolute value) of the same column. In the small-pivot example
+  (in absolute value) of the same column.#extra In the small-pivot example
   the first pivot would be $6$, not $10^(-10)$.
 
   #algorithm(title: "LU factorization with partial pivoting")[
@@ -699,7 +699,7 @@
     for the largest entry in the whole remaining submatrix and exchange
     both rows and columns to bring it to the pivot position. This gives
     $P A Q = L U$ with two permutation matrices, at the price of a much
-    more expensive search ($O(n^3)$ comparisons in total).
+    more expensive search ($O(n^3)$ comparisons in total).#extra
   ]
 
   #remark(title: "Singular matrices")[
@@ -827,7 +827,7 @@
     $U = D L^T$.
   ] <thm:ldlt>
 
-  #proof[
+  #proof(extra: true)[
     The idea is to follow the elimination and to show that the column
     operations only clean the pivot row, without changing anything
     else. Write $E_1 = I - ell_1 e_1^T$ with
@@ -872,7 +872,7 @@
     $1/3 n^3 + O(n^2)$ flops, half the cost of the LU factorization.
   ] <prop:ldlt-cost>
 
-  #proof[
+  #proof(extra: true)[
     By the proof of @thm:ldlt, every trailing block $S_k$ is symmetric.
     So the algorithm only needs to compute the entries on and below its
     diagonal; the entries above are known by symmetry. At step $k$
@@ -883,7 +883,7 @@
     $sum_(j=1)^(n-1) (j^2 + 2 j) = 1/3 n^3 + O(n^2)$.
   ]
 
-  #remark(title: "Symmetric matrices that are not definite")[
+  #remark(title: "Symmetric matrices that are not definite", extra: true)[
     @thm:ldlt assumes that no zero pivot occurs. For a symmetric
     matrix that is not definite this can fail: $A = mat(0, 1; 1, 0)$
     is symmetric and invertible but has no LDL#super[T] factorization,
@@ -909,10 +909,10 @@
       D^(1/2) = diag(sqrt(d_1), dots, sqrt(d_n)), $ <eq:cholesky>
     where $tilde(L)$ is lower triangular with positive diagonal
     entries. Conversely, if $A = G G^T$ with $G$ lower triangular and
-    invertible, then $A$ is SPD.
+    invertible, then $A$ is SPD.#extra
   ] <thm:cholesky>
 
-  #proof[
+  #proof(extra: true)[
     The idea is to show that each step of elimination keeps the
     trailing block SPD. The first pivot is
     $a_(1 1) = e_1^T A e_1 > 0$ by @prop:spd-quadratic-form. With the
@@ -942,11 +942,11 @@
   (When the unit lower triangular factor of $A = L D L^T$ is in the
   same discussion, we write the Cholesky factor as $tilde(L)$, as in
   @eq:cholesky, to keep the two apart.) With positive diagonal entries
-  the Cholesky factor is unique; we omit the short proof. The theorem
+  the Cholesky factor is unique; we omit the short proof.#extra The theorem
   also gives a practical test: a symmetric matrix is SPD if and only if
   its Cholesky factorization can be computed, that is, if and only if
   no pivot is zero or negative. This is much cheaper than computing
-  the eigenvalues.
+  the eigenvalues.#extra
 
   The Cholesky factorization costs $1/3 n^3 + O(n^2)$ flops, like
   LDL#super[T], plus $n$ square roots. A system $A x = b$ is then
@@ -954,7 +954,7 @@
   with $L^T$, in $2 n^2$ flops.
 
   #example(title: [$L D L^T$ and Cholesky factorizations of a
-    $3 times 3$ matrix])[
+    $3 times 3$ matrix], extra: true)[
     Let
     $ A = mat(4, 2, -2; 2, 5, 1; -2, 1, 6). $ <nonum-eq>
     The first pivot is $4$ and the multipliers are $ell_(2 1) = 1/2$
@@ -979,11 +979,11 @@
     small pivots do no harm. Indeed, the diagonal of $A = L L^T$ gives
     $a_(i i) = sum_(j <= i) ell_(i j)^2$, so every entry of row $i$ of
     $L$ satisfies $abs(ell_(i j)) <= sqrt(a_(i i))$: the factor cannot
-    have large entries. More precisely, $norm(L)_2^2 = norm(A)_2$
+    have large entries.#extra More precisely, $norm(L)_2^2 = norm(A)_2$
     (the singular values of $L$ are the square roots of the eigenvalues
     of $L L^T = A$), so in the bound @eq:lu-backward-error the product
     $norm(L)_2 norm(L^T)_2$ equals $norm(A)_2$ and the computed
-    factorization is always accurate. One may still pivot, but it is
+    factorization is always accurate.#extra One may still pivot, but it is
     not necessary.
   ]
 
