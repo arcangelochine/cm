@@ -69,10 +69,38 @@
   and $R$ is a wide matrix that is upper triangular in the sense of
   @def:upper-triangular. If $A$ is tall ($m > n$), then $Q$ is a large
   square matrix and $R$ is tall: an $n times n$ upper triangular block
-  on top of $m - n$ rows of zeros.
+  on top of $m - n$ rows of zeros. @fig:qr-shapes shows the three
+  cases.
 
-  // FIGURE SUGGESTION: block shapes of A = Q R in the square, wide and
-  // tall cases, with the zero part of R shaded.
+  #figure(diagram(length: 0.4cm, {
+    import cetz.draw: *
+    let blk(x, y, w, h, c, lab) = {
+      rect((x, y), (x + w, y - h), fill: c)
+      content((x + w / 2, y - h), lab, anchor: "north")
+    }
+    // R: w x h cells, zeros below the diagonal shaded.
+    let tri(x, y, w, h) = {
+      let p = calc.min(w, h)
+      line((x, y), (x + p, y - p), (x + p, y - h), (x, y - h),
+        close: true, fill: fig-fill(fig-colors.muted), stroke: none)
+      line((x, y), (x + p, y - p), stroke: fig-colors.muted + 0.5pt)
+      blk(x, y, w, h, none, $R$)
+    }
+    // A row A = Q R for an m x n matrix, starting at x = 0.
+    let row(m, n) = {
+      blk(0, 0, n, m, none, $A$)
+      content((n + 0.7, -m / 2), $=$)
+      blk(n + 1.4, 0, m, m, fig-fill(fig-colors.primary), $Q$)
+      tri(n + m + 1.8, 0, n, m)
+    }
+    row(3, 3)
+    group({ translate((12.8, 0)); row(2, 4) })
+    group({ translate((7.4, -5)); row(4, 2) })
+  }), caption: [The shapes of $A = Q R$ for a square ($3 times 3$, top
+    left), a wide ($2 times 4$, top right) and a tall ($4 times 2$,
+    bottom) matrix. $Q$ is always square and $R$ has the shape of $A$;
+    the shaded part of $R$, below its diagonal, is zero.])
+    <fig:qr-shapes>
 
   #important-box[
     Every matrix has a QR factorization $A = Q R$, with $Q$ square
@@ -223,10 +251,27 @@
   $\{ z in RR^n : v^T z = 0 \}$, which has dimension $n - 1$. In
   @sec:la-linear-maps we saw that orthogonal matrices act as rotations,
   reflections, or combinations of them; Householder reflectors are the
-  reflections.
+  reflections. @fig:householder shows an example in $RR^2$.
 
-  // FIGURE SUGGESTION: a vector v, the hyperplane (line in 2D)
-  // orthogonal to v, a vector x and its mirror image H_v x.
+  #figure(diagram(length: 0.8cm, {
+    import cetz.draw: *
+    fig-axes((-2.4, -2.4), (2.6, 2.4))
+    line((-2.2, 2.2), (2.2, -2.2),
+      stroke: (paint: fig-colors.muted, dash: "dashed"))
+    content((-2.2, 2.2), text(fill: fig-colors.muted, $v^T z = 0$),
+      anchor: "south-east")
+    line((2, 0.5), (-0.5, -2),
+      stroke: (paint: fig-colors.muted, dash: "dotted"))
+    fig-vector((0, 0), (1, 1), label: $v$, color: fig-colors.tertiary,
+      label-anchor: "south-east")
+    fig-vector((0, 0), (2, 0.5), label: $x$, label-anchor: "west")
+    fig-vector((0, 0), (-0.5, -2), label: $H_v x$,
+      color: fig-colors.secondary, label-anchor: "east")
+  }), caption: [The Householder reflector $H_v$ for $v = [1, 1]^T$ maps
+    $x = [2, 0.5]^T$ to its mirror image $H_v x = [-0.5, -2]^T$ across
+    the line $v^T z = 0$ (dashed). The segment from $x$ to $H_v x$
+    (dotted) is parallel to $v$ and is cut in half by the mirror.])
+    <fig:householder>
 
   #proposition(title: "Properties of Householder reflectors")[
     Let $v in RR^n$, $v != 0$. Then:
@@ -287,10 +332,24 @@
   send any vector to any other vector of the same length. Geometrically,
   if $x$ and $y$ have the same norm, the mirror that exchanges them must
   be the hyperplane that bisects the angle between them, and this is
-  the hyperplane orthogonal to $x - y$.
+  the hyperplane orthogonal to $x - y$ (@fig:householder-map).
 
-  // FIGURE SUGGESTION: two vectors x and y of equal length, their
-  // difference x - y, and the mirror line orthogonal to x - y.
+  #figure(diagram(length: 0.55cm, {
+    import cetz.draw: *
+    fig-axes((-1, -1.5), (6.2, 5))
+    line((-1.6, -0.8), (6, 3),
+      stroke: (paint: fig-colors.muted, dash: "dashed"))
+    fig-vector((0, 0), (3, 4), label: $x$, label-anchor: "south-east")
+    fig-vector((0, 0), (5, 0), label: $y$, color: fig-colors.secondary,
+      label-anchor: "north")
+    fig-vector((5, 0), (3, 4), color: fig-colors.tertiary)
+    content((4.5, 1.1), text(fill: fig-colors.tertiary, $x - y$),
+      anchor: "west")
+  }), caption: [Two vectors of the same length, $x = [3, 4]^T$ and
+    $y = [5, 0]^T$. The mirror (dashed) is the line orthogonal to
+    $x - y = [-2, 4]^T$; it bisects the angle between $x$ and $y$, so
+    the reflection across it exchanges $x$ and $y$.])
+    <fig:householder-map>
 
   #lemma[
     Let $x, y in RR^n$ with $norm(x)_2 = norm(y)_2$ and $x != y$, and let
