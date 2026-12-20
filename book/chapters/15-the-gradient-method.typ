@@ -115,10 +115,10 @@
     Along a sequence of iterates we write $g_k = g(x_k)$.
   ] <def:gm-gradient>
 
-  For now "gradient" is only a name for this vector. Later we will
-  see that it is the vector of partial derivatives of $f$, as computed
-  in @prop:cg-quadratic for the same function with $A = Q$ and
-  $b = -q$.#extra
+  For now "gradient" is only a name for this vector. In
+  @sec:mv-partial we will see that it is the vector of partial
+  derivatives of $f$, as computed in @prop:cg-quadratic for the same
+  function with $A = Q$ and $b = -q$.
 
   In floating-point arithmetic we cannot expect $g_k$ to be exactly
   zero, because the linear system is never solved exactly. So we
