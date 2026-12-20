@@ -6,7 +6,9 @@
   leads to an optimization problem. It fixes the vocabulary: level
   sets, objective, feasible set and constraints, optimal value and
   optimal solutions, simple reformulations, and the ways in which a
-  minimum can fail to exist. Since computers work in finite
+  minimum can fail to exist. It explains why an objective must return
+  a single number, and how problems with several conflicting
+  objectives are reduced to one. Since computers work in finite
   precision, and since no algorithm can minimize an adversarial
   function, we look for $epsilon$-optimal solutions, measured by an
   absolute or relative gap. Four examples show the range of problems
@@ -339,6 +341,164 @@
     local minimum at $x approx 1.13$, with $f approx -1.07$. Near the
     local minimum every point is higher, so a method that only goes
     downhill cannot leave it.]) <fig:mo-local-global>
+
+  == Problems with Several Objectives <sec:mo-multi-objective>
+
+  In @def:optimization-problem the objective function has many inputs
+  but only one output: a single real number. This may look like a
+  strong limitation. Many models, neural networks for instance, produce
+  several outputs, so why not allow an objective with several outputs
+  too? The answer comes from the role of the objective. Its only job is
+  to compare candidate solutions: given two points $x'$ and $x''$, it
+  must tell us which one is better. It does so by attaching a number
+  to each point and comparing the two numbers.
+
+  This works because the real numbers are _totally ordered_: for any
+  two real numbers, one is smaller than or equal to the other. Vectors
+  of $RR^k$ with $k > 1$ have no such order. Take two vectors of
+  quality measures, one for each candidate. If the first vector is
+  better in every component, the first candidate is clearly better. But
+  very often the first vector is better in some components and worse in
+  others, and then the two candidates cannot be compared. This is not a
+  mathematical accident; it is a fact of life. When you buy a car, you
+  look at its price, its number of seats, its fuel consumption and how
+  much you like it, and the car that is best in one respect is rarely
+  the best in all the others. In machine learning, we want a model that
+  fits the data well and, at the same time, is simple; the two goals
+  pull in opposite directions, and a compromise is needed.
+
+  #example(title: "Portfolio selection")[
+    An investor can divide a sum of money among several financial
+    instruments, such as government bonds, shares and cryptocurrencies;
+    a particular division is called a _portfolio_. Each portfolio comes
+    with two numbers. The first is its _expected return_: how much
+    money it is expected to earn over a given time horizon, which we
+    want to maximize. The second is its _risk_: roughly, how likely it
+    is that the actual return is much lower than expected, which we
+    want to minimize. (There are several precise ways of measuring
+    risk; we do not need them here.) The two goals conflict. Stable
+    government bonds give an almost certain but small return, for
+    example slightly more than 1% over three years; a volatile
+    cryptocurrency may multiply the investment by thirty in a year, or
+    lose almost all of it. As a rule, the instruments with the highest
+    return are also those with the highest risk.
+  ] <ex:mo-portfolio>
+
+  Picture each available portfolio as a point in the plane, with its
+  risk on the horizontal axis and its return on the vertical axis, as
+  in @fig:mo-pareto. We cannot say which portfolio the investor should
+  choose. We can only say which ones they should _not_ choose: those
+  for which another portfolio has a smaller (or equal) risk and a
+  larger (or equal) return.
+
+  #definition(title: "Dominance, Pareto frontier")[
+    Consider $k >= 2$ objectives $f_1, dots, f_k: RR^n -> RR$, all to be
+    minimized over a feasible set $X$. A point $y in X$ _dominates_ a
+    point $x in X$ if $f_i (y) <= f_i (x)$ for every $i$, with strict
+    inequality for at least one $i$. A feasible point that is not
+    dominated by any other feasible point is _Pareto optimal_, and the
+    set of the values $(f_1 (x), dots, f_k (x))$ of all Pareto optimal
+    points is the _Pareto frontier_.
+  ] <def:pareto>
+
+  To fit portfolio selection into this definition, we minimize
+  $f_1 = $ risk and $f_2 = -$return, using the reformulation
+  $max f = -min(-f)$ of @sec:mo-optimization-problems.
+
+  #figure(diagram(length: 1.1cm, {
+    import cetz.draw: *
+    let nd = ((0.5, 1.0), (1.0, 2.2), (1.6, 3.2), (2.4, 4.0),
+      (3.3, 4.6), (4.2, 4.9))
+    let dom = ((1.4, 1.6), (2.2, 2.5), (3.8, 2.8), (2.8, 1.7),
+      (4.0, 4.0), (1.9, 1.2), (3.5, 4.2))
+    rect((0, 3.4), (3.0, 5.4), fill: fig-fill(fig-colors.tertiary),
+      stroke: none)
+    fig-axes((0, 0), (5, 5.6), labels: ([risk], [return]))
+    line(..nd, stroke: (paint: fig-colors.primary, dash: "dashed"))
+    for p in nd { fig-point(p, color: fig-colors.primary) }
+    for p in dom { fig-point(p, color: fig-colors.secondary) }
+    fig-point((3.0, 3.4), color: fig-colors.secondary,
+      label: text(fill: fig-colors.secondary, $x$),
+      label-anchor: "north-west")
+    fig-point((2.4, 4.0), color: fig-colors.primary,
+      label: text(fill: fig-colors.primary, $y$),
+      label-anchor: "south-east")
+  }), caption: [Each dot is a portfolio, placed by its risk and its
+  return. The portfolio $y$ has a smaller risk and a larger return than
+  $x$, so it dominates $x$: every portfolio in the shaded region would
+  dominate $x$. The dominated portfolios are drawn in the second color.
+  The non-dominated ones, joined by the dashed line, form the Pareto
+  frontier: moving along it, more return always costs more
+  risk.]) <fig:mo-pareto>
+
+  Which Pareto optimal portfolio to choose depends on the investor's
+  attitude to risk. A young person investing a small amount of money
+  that they will not need for many years may accept a high risk in
+  exchange for a high expected return. A person close to retirement,
+  who will live on that money, prefers a small but nearly certain
+  return. Both choices are reasonable, and no mathematical argument can
+  decide between them. (For this reason, financial advisers are usually
+  required to ask their clients about their attitude to risk.)
+
+  For optimization this is a real problem: we want to compute _the_
+  answer, and a multi-objective problem does not have one. The standard
+  way out is to let the person who owns the problem make the choice
+  first, and turn the problem into one with a single objective. There
+  are two common ways to do this, for two objectives $f_1$ and $f_2$ to
+  be minimized.
+
+  The first is _scalarization_. We choose a weight $alpha > 0$ and
+  minimize the single objective
+  $ min_(x in X) f_1 (x) + alpha f_2 (x). $ <eq:mo-scalarization>
+  The weight converts the unit of measure of $f_2$ into that of $f_1$:
+  it says how much one unit of $f_2$ is worth in units of $f_1$, like
+  an exchange rate between pears and bananas. In finance, this is the
+  idea behind a _risk-adjusted return_.
+
+  The second is _budgeting_. We choose a budget $beta$ for one of the
+  objectives, turn it into a constraint, and minimize the other:
+  $ min_(x in X) {f_1 (x) : f_2 (x) <= beta_2}
+    quad "or" quad
+    min_(x in X) {f_2 (x) : f_1 (x) <= beta_1}. $ <eq:mo-budgeting>
+  For the investor, the first form means "the smallest risk with at
+  least a given return", and the second "the largest return with at
+  most a given risk".
+
+  By sweeping the weight $alpha$, or the budget $beta_1$ or $beta_2$,
+  over all possible values, we move along the Pareto frontier: each
+  value gives one point of the frontier, and, roughly speaking, all the
+  points of the frontier are obtained in this way. Making this precise
+  needs some care. One direction is easy: if $x^*$ minimizes
+  @eq:mo-scalarization with $alpha > 0$, then $x^*$ is Pareto optimal.
+  Indeed, if some feasible $y$ dominated $x^*$, then $f_1 (y) <= f_1
+  (x^*)$ and $f_2 (y) <= f_2 (x^*)$ with at least one strict
+  inequality, so $f_1 (y) + alpha f_2 (y) < f_1 (x^*) + alpha f_2
+  (x^*)$, which contradicts the optimality of $x^*$.#extra The converse
+  fails in general: when the frontier is not convex, some of its points
+  are not the minimum of @eq:mo-scalarization for any $alpha$, while
+  budgeting can still reach them.#extra
+
+  The same compromise appears throughout machine learning. A training
+  problem typically minimizes a loss, which measures how badly the
+  model fits the data, plus a parameter $lambda > 0$ times a measure of
+  the complexity of the model: this is a scalarization of two
+  objectives. Tikhonov regularization (@def:tikhonov) is an example,
+  with the residual $norm(A x - b)_2^2$ and the size $norm(x)_2^2$ as
+  the two objectives.#extra Choosing $lambda$ is hard, and in practice
+  it is done by trying many values and comparing the results, for
+  instance with $k$-fold cross-validation and a grid search over
+  $lambda$. Part of the difficulty is precisely that it is a choice
+  between two incomparable goals.
+
+  #important-box[
+    An objective function must return a single real number, because
+    only real numbers can always be compared. A problem with several
+    conflicting objectives has no single best solution, only a Pareto
+    frontier of non-dominated ones. Before optimizing, it must be turned
+    into a single-objective problem, by scalarization (a weighted sum)
+    or by budgeting (all objectives but one become constraints). From
+    now on, every objective function returns one real number.
+  ]
 
   == Linear Estimation <sec:mo-linear-estimation>
 
