@@ -1114,10 +1114,10 @@
   objective is nicer than one with a non-convex objective, and _linear_
   constraints are nicer than nonlinear ones.
 
-  #definition(title: "Convex set, convex function", extra: true)[
+  #definition(title: "Convex set, convex function")[
     A set $X subset.eq RR^n$ is _convex_ if, for any two points
     $x, y in X$, the whole segment between them lies in $X$:
-    $theta x + (1 - theta) y in X$ for every $theta in [0, 1]$. A
+    $theta x + (1 - theta) y in X$ for every $theta in [0, 1]$.#extra A
     function $f: RR^n -> RR$ is _convex_ if, for all $x, y in RR^n$ and
     $theta in [0, 1]$,
     $ f(theta x + (1 - theta) y) <= theta f(x) + (1 - theta) f(y). $
