@@ -21,6 +21,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-12_transcript_raw.txt | — | GMRES bound unpacked (polynomial reformulation, diagonal spectral norm); few distinct eigenvalues, clusters far from / near 0; preconditioning announced; CG for SPD: energy norm, equivalence with 2-norm; quadratic f, gradient, Hessian; gradient descent, exact step, kappa bound; CG algorithm, cost; CG iterates in Krylov subspaces, A-norm optimality; CG polynomial and sqrt(kappa) bounds; termination in n steps | 9-krylov-subspace-methods (extended), 10-the-conjugate-gradient-method (new) | 2026-12-20 |
 | algebra-13_transcript_raw.txt | — | CG polynomial bound (proof); sqrt(kappa) bound as worst case, spectra with same kappa; numerical examples GMRES/CG/GD; preconditioning (left, right, symmetric; Jacobi, triangular, ILU, incomplete Cholesky; Poisson); choosing a solver; eigenvalues not exactly computable; Schur decomposition; QR algorithm | 9-krylov-subspace-methods (notation), 10-the-conjugate-gradient-method (extended), 11-eigenvalue-algorithms (new) | 2026-12-20 |
 | algebra-14_transcript_raw.txt | — | QR algorithm recap; Hessenberg reduction, O(n^2) steps; shifts; Arnoldi for a few eigenvalues (Ritz values/vectors, residual check, cost); trusting results (QR of 1e16*randn); IEEE double, unit roundoff, machine epsilon; absolute/relative condition number, Jacobian; intrinsic error; forward and backward stability; conditioning of linear systems (perturb b, perturb A) | 11-eigenvalue-algorithms (extended), 12-conditioning-and-stability (new) | 2026-12-20 |
+| algebra-15_transcript_raw.txt | — | numerical examples of kappa for 2x2 systems; LS conditioning (angle theta); QR vs SVD vs normal equations on nearly dependent columns; kappa(A^T A) = kappa(A)^2; cost/stability table of LS methods; inner product forward/backward error analysis; matrix product error, multiplication by invertible / orthogonal matrix | 12-conditioning-and-stability (extended), 8-linear-least-squares-problems (small edits), 1-linear-algebra-essentials (remark) | 2026-12-20 |
 
 ## Notes
 
@@ -302,3 +303,29 @@ changes to the book (chapters split, merged or moved).
   stability of the algorithms (next lecture; merge into ch. 12, do not
   redefine). Ch. 8 open thread (normal equations vs QR stability) still to be
   closed there.
+- algebra-15: extended 12-conditioning-and-stability (ex:cs-bound-at-work at
+  the end of sec:cs-linear-systems; new sec:cs-least-squares with
+  fig:cs-lsq-angle, LS conditioning theorem, three-methods experiment,
+  kappa(A^T A) = kappa(A)^2, tables tab:cs-lsq-experiment and
+  tab:cs-lsq-comparison; new sec:cs-products: inner product forward and
+  backward error, matrix product, multiplication by invertible and orthogonal
+  matrices; abstract rewritten). Ch. 8: pointer to sec:cs-least-squares in the
+  normal-equations warning box; SVD cost in tab:lsq-methods set to 2mn^2 +
+  11n^3. Ch. 1: remark on fast matrix multiplication (Strassen). The lecture
+  opened with news that the matrix-multiplication exponent had been settled at
+  9/4: unverified, left out of the book. LS conditioning was stated without
+  proof; book gives a first-order proof (b-part via the Jacobian). Book adds:
+  rectangular kappa(A) = sigma_1/sigma_n, Pythagoras for theta, general-n
+  inner product bounds, exact backward vector (1+eta_k), Frobenius/2-norm
+  bounds of the matrix product via Cauchy-Schwarz, 2mn^2 + 11n^3 SVD cost
+  (standard count, not derived; lecturer said "13 n^3" for m = n and "fine"
+  for m >> n). Corrections: inner-product backward bound said "3 sqrt(3) u" (u
+  vs u^2 slip; correct 3u); LS condition "10^7" once (kappa(A) ~ 1.8e9).
+  Uncertain: variant perturbation heard "10 to the 4" (read 1e-4, consistent
+  with 11 digits); inner-product demo output heard "2e-7" (book uses numpy:
+  2.3e-10, bound 6.7e-9). All numbers re-computed with numpy (Octave not
+  installed); Octave snippets are minimal reconstructions of code typed in
+  class (A\b, cond, qr(A,0), svd(A,0), normal equations). Not the last NLA
+  lecture: announced next: backward stability of Householder QR and of LS via
+  QR (needs backward stability of triangular solves): merge into ch. 12, do
+  not redefine.

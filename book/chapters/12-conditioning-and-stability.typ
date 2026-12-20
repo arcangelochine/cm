@@ -2,18 +2,19 @@
 
 #let chapter-abstract = [
   A computer stores real numbers with a fixed number of bits, so almost
-  every number, and every result, carries a small relative error. This
-  chapter asks when computed results can be trusted. We describe
-  floating-point numbers and prove that rounding causes a relative
-  error of at most the unit roundoff $u approx 10^(-16)$. We then
-  separate two questions. The condition number of a problem measures
-  how much the exact answer changes when the data change a little: it
-  belongs to the problem, and no algorithm can improve it. Stability,
-  forward and backward, says whether an algorithm adds more error than
-  the problem itself forces. Finally we show that for a linear system
-  the relative change of the solution is bounded by the condition
-  number $kappa(A)$ times the relative change of the right-hand side or
-  of the matrix, and we read this geometrically.
+  every result carries a small relative error. This chapter asks when
+  computed results can be trusted. We show that rounding causes a
+  relative error of at most the unit roundoff $u approx 10^(-16)$, and
+  then separate two questions. The condition number of a problem
+  measures how much the exact answer changes when the data change a
+  little; no algorithm can improve it. Stability, forward and backward,
+  says whether an algorithm adds more error than the problem forces.
+  For linear systems and least squares problems the sensitivity is
+  governed by $kappa(A)$: this explains why QR and the SVD solve
+  ill-conditioned least squares problems as well as the data allow,
+  while the normal equations square the condition number. Finally we
+  follow rounding errors through inner and matrix products and show
+  that multiplication by an orthogonal matrix is backward stable.
 ]
 
 #chapter(
@@ -622,6 +623,47 @@
   $c != 0$, so multiplying $A$ by $10^16$ as in @ex:cs-qr-scaled
   changes nothing.
 
+  A small experiment shows that the bound @eq:cs-perturb-rhs is not
+  only an upper limit but also a realistic prediction.
+
+  #example(title: "The bound at work")[
+    We solve two $2 times 2$ systems with the same right-hand side
+    $b = (1, 1)^T$ and perturb its second entry by $10^(-6)$, so that
+    $norm(tilde(b) - b) \/ norm(b) = 10^(-6) \/ sqrt(2)
+    approx 7.1 dot 10^(-7)$. In Octave, with `cond(A)` computing
+    $kappa(A)$ in the 2-norm:
+
+    ```octave
+    A = [2 1; 1 1];  b = [1; 1];  bt = b + [0; 1e-6];
+    x = A \ b;  xt = A \ bt;
+    norm(xt - x) / norm(x)             % relative change of the solution
+    cond(A) * norm(bt - b) / norm(b)   % bound of the theorem
+    ```
+
+    For $A = mat(2, 1; 1, 1)$ we get $x^* = (0, 1)^T$, a relative
+    change of the solution of about $2.2 dot 10^(-6)$, and
+    $kappa(A) approx 6.85$, so the bound is about $4.8 dot 10^(-6)$:
+    only a factor of two above the actual change. The matrix is well
+    conditioned, and a change of order $10^(-6)$ in the data gives a
+    change of the same order in the solution.
+
+    Now take $A = mat(1, 1; 1, 1 + 10^(-5))$, whose columns are
+    almost parallel, and run the same code. The exact solutions are
+    $x^* = (1, 0)^T$ and $tilde(x)^* = (0.9, 0.1)^T$: subtracting the
+    first equation from the second gives $10^(-5) tilde(x)_2 =
+    10^(-6)$. The relative change of the solution is
+    $norm((-0.1, 0.1)) \/ norm((1, 0)) approx 0.14$, five orders of
+    magnitude larger than the change of $b$. Here
+    $kappa(A) approx 4.0 dot 10^5$, and the bound is about $0.28$,
+    again only a factor of two above the actual change.
+  ] <ex:cs-bound-at-work>
+
+  In the second case the algorithm is not to blame: backslash computes
+  both solutions with a relative error of about $10^(-11)$, of the
+  order of $kappa(A) u$ as expected. The large change comes from the
+  problem itself, which turns a tiny change of the input into a large
+  change of the output.
+
   #important-box[
     For an invertible $A$, the relative change of the solution of
     $A x = b$ is at most $kappa(A) = norm(A) norm(A^(-1)) =
@@ -631,5 +673,573 @@
     $log_10 kappa(A)$ of the sixteen digits are lost. A large
     $kappa(A)$ is a property of the problem, not a failure of the
     method.
+  ]
+
+  == Conditioning of Least Squares Problems <sec:cs-least-squares>
+
+  We now ask the same question for the least squares problem of
+  @def:least-squares: given $A in RR^(m times n)$ with $m >= n$ and
+  full column rank, and $b in RR^m$, find
+  $x^* = argmin_x norm(A x - b)_2$. Again the data are $A$ and $b$, and
+  we want to know how much $x^*$ changes when they change a little.
+  All norms in this section are 2-norms.
+
+  For a rectangular matrix with full column rank we use the same
+  condition number as for a square one,
+  $ kappa(A) = (sigma_1 (A)) / (sigma_n (A)), $ <nonum-eq>
+  the ratio between its largest and smallest singular value. Since
+  $sigma_n > 0$ when $A$ has full column rank, $kappa(A)$ is finite,
+  and for a square invertible matrix it is the condition number of
+  @def:condition-number. It is large when the columns of $A$ are
+  nearly linearly dependent, that is, when $A$ is close to a matrix of
+  lower rank.
+
+  One new ingredient appears. In a linear system, $b$ is always in the
+  image of $A$; in a least squares problem it usually is not, and the
+  sensitivity of $x^*$ depends on how far $b$ is from $Im(A)$. Recall
+  from @prop:lsq-projection that $A x^*$ is the orthogonal projection
+  of $b$ onto $Im(A)$ and that the residual $r^* = A x^* - b$ is
+  orthogonal to $Im(A)$. We measure the distance of $b$ from $Im(A)$
+  by the angle $theta in [0, pi \/ 2]$ between $b$ and its projection
+  $A x^*$ (@fig:cs-lsq-angle):
+  $ cos theta = norm(A x^*) / norm(b). $ <eq:cs-lsq-angle>
+  By Pythagoras, part (iii) of @prop:lsq-projection with $z = 0$,
+  $norm(b)^2 = norm(A x^*)^2 + norm(r^*)^2$, so also
+  $sin theta = norm(r^*) \/ norm(b)$ and
+  $tan theta = norm(r^*) \/ norm(A x^*)$. The angle is $0$ when $b$ is
+  in $Im(A)$ and the residual vanishes; it is close to $pi \/ 2$ when
+  $b$ is almost orthogonal to $Im(A)$, so that its projection, and
+  with it $x^*$, is tiny compared with $b$. We assume
+  $theta < pi \/ 2$, that is, $A x^* != 0$; otherwise $x^* = 0$ and a
+  relative change of $x^*$ makes no sense.
+
+  #figure(diagram(length: 1.5cm, {
+    import cetz.draw: *
+    line((-0.6, 0), (3.6, 0), stroke: fig-colors.muted + 1pt)
+    content((3.6, 0), text(fill: fig-colors.muted, $Im(A)$),
+      anchor: "west")
+    line((2.6, 0), (2.6, 1.3), stroke: (paint: fig-colors.tertiary,
+      dash: "dashed", thickness: 1pt))
+    content((2.6, 0.65), text(fill: fig-colors.tertiary, $r^*$),
+      anchor: "west")
+    line((2.45, 0), (2.45, 0.15), (2.6, 0.15),
+      stroke: fig-colors.muted + 0.5pt)
+    arc((0.8, 0), start: 0deg, stop: 26.57deg, radius: 0.8,
+      stroke: fig-colors.muted + 0.6pt)
+    content((1.05, 0.24), $theta$)
+    fig-vector((0, 0), (2.6, 1.3), label: $b$,
+      label-anchor: "south-east")
+    fig-vector((0, 0), (2.6, 0), label: $A x^*$,
+      color: fig-colors.secondary, label-anchor: "north")
+  }), caption: [The angle $theta$ of a least squares problem. The
+  vector $A x^*$ is the orthogonal projection of $b$ onto $Im(A)$
+  (drawn as a line) and the residual $r^*$ is perpendicular to it.
+  Then $cos theta = norm(A x^*) \/ norm(b)$ and
+  $tan theta = norm(r^*) \/ norm(A x^*)$; $theta = 0$ means zero
+  residual.]) <fig:cs-lsq-angle>
+
+  The problem has two inputs, so it has two condition numbers: one for
+  changes of $b$ with $A$ fixed, and one for changes of $A$ with $b$
+  fixed. Both are relative condition numbers in the sense of
+  @def:cs-relative-condition; for the input $A$ the size of a
+  perturbation $E$ is measured by $norm(E) \/ norm(A)$, with the
+  spectral norm.
+
+  #theorem(title: "Conditioning of least squares")[
+    Let $A in RR^(m times n)$, $m >= n$, have full column rank, let
+    $b in RR^m$, let $x^*$ be the least squares solution and let
+    $theta < pi \/ 2$ be defined by @eq:cs-lsq-angle. Then the relative
+    condition numbers of the maps $b |-> x^*$ and $A |-> x^*$ satisfy
+    $ kappa_(b -> x) <= kappa(A) / (cos theta), quad
+      kappa_(A -> x) <= kappa(A) + kappa(A)^2 tan theta. $
+    <eq:cs-lsq-conditioning>
+  ] <thm:cs-lsq-conditioning>
+
+  #proof[
+    The idea is to write $x^*$ with the normal equations,
+    $x^* = (A^T A)^(-1) A^T b$ (@thm:normal-equations), and to bound
+    the change of this formula as in @sec:cs-linear-systems. We need
+    three facts. With a thin SVD $A = U_0 Sigma_0 V^T$,
+    $A^T A = V Sigma_0^2 V^T$, so
+    $(A^T A)^(-1) A^T = V Sigma_0^(-1) U_0^T$ and
+    $(A^T A)^(-1) = V Sigma_0^(-2) V^T$. Since $V$ is orthogonal and
+    $U_0$ has orthonormal columns, the 2-norm of each of these matrices
+    is the largest entry of its diagonal factor, so
+    $norm((A^T A)^(-1) A^T) = 1 \/ sigma_n$ and
+    $norm((A^T A)^(-1)) = 1 \/ sigma_n^2$ (@thm:spectral-norm). Finally,
+    $norm(A x^*) <= sigma_1 norm(x^*)$ and @eq:cs-lsq-angle give the
+    lower bound $norm(x^*) >= norm(b) cos theta \/ sigma_1$.
+
+    _Changes of $b$._ The map $b |-> x^* = (A^T A)^(-1) A^T b$ is
+    linear, with Jacobian $(A^T A)^(-1) A^T$. By
+    @prop:cs-condition-jacobian and the facts above,
+    $ kappa_(b -> x)
+      = norm((A^T A)^(-1) A^T) norm(b) / norm(x^*)
+      <= 1 / sigma_n dot (norm(b) sigma_1) / (norm(b) cos theta)
+      = kappa(A) / (cos theta). $ <nonum-eq>
+
+    _Changes of $A$._ Let $A + E$ be the perturbed matrix and
+    $x^* + delta$ the perturbed solution. It satisfies the normal
+    equations $(A + E)^T (A + E)(x^* + delta) = (A + E)^T b$. We expand
+    both sides and drop the terms that contain two small factors
+    ($E^T E$, $E delta$, $E^T delta$ and so on), which are of second
+    order:
+    $ A^T A x^* + A^T A delta + A^T E x^* + E^T A x^*
+      approx A^T b + E^T b. $ <nonum-eq>
+    Since $A^T A x^* = A^T b$, these two terms cancel, and
+    $E^T A x^* - E^T b = E^T r^*$. What remains is
+    $A^T A delta approx -A^T E x^* - E^T r^*$, that is,
+    $ delta approx -(A^T A)^(-1) A^T E x^* - (A^T A)^(-1) E^T r^*. $
+    <nonum-eq>
+    By compatibility of the norms and the facts above,
+    $ norm(delta) / norm(x^*)
+      lt.tilde norm(E) / sigma_n
+      + norm(E) / sigma_n^2 dot norm(r^*) / norm(x^*). $ <nonum-eq>
+    In the first term, $norm(E) \/ sigma_n = kappa(A) norm(E) \/
+    norm(A)$, because $norm(A) = sigma_1$. In the second term,
+    $norm(r^*) \/ norm(x^*) <= sigma_1 norm(r^*) \/ norm(A x^*) =
+    sigma_1 tan theta$, so the term is at most
+    $kappa(A)^2 tan theta norm(E) \/ norm(A)$. The sum of the two
+    coefficients bounds the factor that multiplies $norm(E) \/ norm(A)$
+    for every small $E$, and therefore bounds $kappa_(A -> x)$.
+  ]
+
+  In words: as for linear systems, the sensitivity of a least squares
+  problem is governed by the condition number $kappa(A)$, and the angle
+  $theta$ corrects it. When the residual is zero ($theta = 0$), both
+  bounds reduce to $kappa(A)$, exactly as for a square system; for
+  $m = n$ we always have $b in Im(A)$ and we recover
+  @thm:cs-perturb-rhs and @prop:cs-perturb-matrix. When the residual is
+  small compared with $b$, $theta$ is small and $kappa(A)$ still
+  dominates. When the residual is large, the term
+  $kappa(A)^2 tan theta$ takes over: a perturbation of $A$ tilts the
+  subspace $Im(A)$, the large residual vector $r^*$ "leaks" into the
+  solution, and the sensitivity to $A$ can be as large as the square
+  of the condition number. The factor $1 \/ cos theta$ grows only when
+  $b$ is nearly orthogonal to $Im(A)$, so that $x^*$ itself is small.
+
+  #important-box[
+    The conditioning of a least squares problem with full column rank
+    depends on $kappa(A) = sigma_1 \/ sigma_n$ and on the angle
+    $theta$ between $b$ and $Im(A)$: the condition numbers are at most
+    $kappa(A) \/ cos theta$ for changes of $b$ and
+    $kappa(A) + kappa(A)^2 tan theta$ for changes of $A$. With a zero
+    or small residual, the problem is about as sensitive as a linear
+    system with condition number $kappa(A)$.
+  ]
+
+  === Three algorithms on an ill-conditioned problem
+
+  @sec:lsq-normal-equations, @sec:lsq-qr and @sec:lsq-svd gave three
+  ways to solve a least squares problem: the normal equations, the thin
+  QR factorization and the thin SVD. In exact arithmetic they give the
+  same $x^*$. In floating point they do
+  not, and the theory of this chapter explains why.
+
+  #example(title: "Nearly dependent columns")[
+    Let
+    $ A = mat(1, 1, 2; 1, 2, 3; 3, 1, 4; 1, 2, 3 + 10^(-8)), quad
+      x^* = vec(3, 4, 5), quad b = A x^*. $ <nonum-eq>
+    The third column of $A$ is the sum of the first two, except for
+    the term $10^(-8)$ in the last entry. So $A$ has full column rank,
+    and it has rank $3$ also in double precision (Octave's `rank`
+    returns $3$), but it is close to a matrix of rank $2$. Its singular
+    values are about $7.55$, $1.72$ and $4.23 dot 10^(-9)$, so
+    $kappa(A) approx 1.8 dot 10^9$. Since $b = A x^*$, the residual is
+    zero, $theta = 0$, and $x^* = (3, 4, 5)^T$ is the exact solution.
+
+    What accuracy can we hope for? Storing $A$ and $b$ already
+    perturbs them by relative errors of order $u$, and by
+    @thm:cs-lsq-conditioning with $theta = 0$ this alone can change the
+    solution by a relative amount of order
+    $kappa(A) u approx 2 dot 10^(-7)$. So even a perfect algorithm
+    can only be trusted for about $6$ or $7$ digits. The following
+    Octave code solves the problem with the three methods.
+
+    ```octave
+    A = [1 1 2; 1 2 3; 3 1 4; 1 2 3+1e-8];
+    xs = [3; 4; 5];  b = A * xs;           % exact solution, zero residual
+    [Q, R] = qr(A, 0);                     % thin QR
+    x1 = R \ (Q' * b);
+    [U, S, V] = svd(A, 0);                 % thin SVD
+    x2 = V * diag(1 ./ diag(S)) * U' * b;
+    x3 = (A' * A) \ (A' * b);              % normal equations
+    norm(x1 - xs) / norm(xs)               % same for x2, x3
+    ```
+
+    Typical results (the last digits depend on the library) are a
+    relative error of about $3 dot 10^(-8)$ for the QR solution and
+    about $10^(-8)$ for the SVD solution: both agree with
+    $(3, 4, 5)^T$ to about $7$ digits, the best that the problem
+    allows. The normal equations instead print the warning that the
+    matrix is singular to machine precision and return a vector with
+    relative error of order $1$, for instance about $(8, 9, 0)^T$: not
+    a single correct digit. Note that $A (8, 9, 0)^T$ differs from $b$
+    only by $5 dot 10^(-8)$ in the last entry, because every vector
+    $x^* + t (1, 1, -1)^T$ almost solves the problem. This is what
+    ill-conditioning means here.
+  ] <ex:cs-lsq-three-methods>
+
+  The QR and SVD solutions have errors of the size the problem itself
+  forces: the algorithms are not to blame for the lost digits, the
+  problem is. The normal equations, on the other hand, lose far more
+  than the problem forces. The reason is the matrix $A^T A$.
+
+  #proposition(title: "Condition number of the normal equations")[
+    Let $A in RR^(m times n)$, $m >= n$, have full column rank and
+    singular values $sigma_1 >= dots.c >= sigma_n > 0$. Then the
+    singular values of $A^T A$ are $sigma_1^2, dots, sigma_n^2$, and
+    $ kappa(A^T A) = kappa(A)^2. $ <eq:cs-normal-condition>
+  ] <prop:cs-normal-condition>
+
+  #proof[
+    Start from a thin SVD $A = U_0 Sigma_0 V^T$, with $U_0$ of size
+    $m times n$ with orthonormal columns, $Sigma_0 =
+    diag(sigma_1, dots, sigma_n)$ and $V$ orthogonal. Then
+    $ A^T A = V Sigma_0 U_0^T U_0 Sigma_0 V^T = V Sigma_0^2 V^T, $
+    <nonum-eq>
+    because $U_0^T U_0 = I_n$. This is already an SVD of $A^T A$: $V$
+    is orthogonal and $Sigma_0^2$ is diagonal with entries
+    $sigma_1^2 >= dots.c >= sigma_n^2 > 0$. So the singular values of
+    $A^T A$ are the $sigma_i^2$ (compare @prop:svd-gram), and
+    $kappa(A^T A) = sigma_1^2 \/ sigma_n^2 = kappa(A)^2$.
+  ]
+
+  Now the failure is clear. The least squares problem of
+  @ex:cs-lsq-three-methods has condition number about $1.8 dot 10^9$.
+  The normal equations replace it, as an intermediate step, by the
+  linear system $A^T A x = A^T b$, whose condition number is
+  $kappa(A)^2 approx 3.2 dot 10^18$. This is larger than
+  $1 \/ u approx 10^16$, so in double precision $A^T A$ cannot be told
+  apart from a singular matrix: Octave's `rank(A' * A)` returns $2$,
+  although the exact $A^T A$ is SPD by @lem:lsq-full-rank-spd. By
+  @sec:cs-linear-systems, solving this system can lose about
+  $log_10 kappa(A)^2 approx 18$ digits, more than the $16$ we have.
+
+  The effect is less dramatic, but still visible, when the problem is
+  less ill-conditioned. If we replace $10^(-8)$ by $10^(-4)$ in $A$, we
+  get $kappa(A) approx 1.8 dot 10^5$ and
+  $kappa(A^T A) approx 3.2 dot 10^10$. Now $A^T A$ has numerical rank
+  $3$, and all three methods return an answer. We expect a relative
+  error of about $kappa(A) u approx 2 dot 10^(-11)$ from a good method
+  and of about $kappa(A)^2 u approx 4 dot 10^(-6)$ from the normal
+  equations, and this is what happens (@tab:cs-lsq-experiment).
+
+  #figure(
+    table(
+      columns: 6,
+      align: (left, right, right, right, right, right),
+      table.header([Perturbation], [$kappa(A)$], [$kappa(A^T A)$],
+        [QR], [SVD], [Normal eq.]),
+      [$10^(-8)$], [$1.8 dot 10^9$], [$3.2 dot 10^18$],
+      [$3 dot 10^(-8)$], [$9 dot 10^(-9)$], [$1.2$],
+      [$10^(-4)$], [$1.8 dot 10^5$], [$3.2 dot 10^10$],
+      [$9 dot 10^(-12)$], [$6 dot 10^(-13)$], [$1.5 dot 10^(-6)$],
+    ),
+    caption: [Relative errors $norm(hat(x) - x^*) \/ norm(x^*)$ of the
+      three methods on the problem of @ex:cs-lsq-three-methods, for two
+      sizes of the perturbation of the last entry. QR and the SVD lose
+      about $log_10 kappa(A)$ digits, the normal equations about
+      $log_10 kappa(A)^2$.],
+  ) <tab:cs-lsq-experiment>
+
+  #important-box[
+    Forming $A^T A$ squares the condition number:
+    $kappa(A^T A) = kappa(A)^2$. An algorithm can be inaccurate because
+    one of its intermediate steps solves a problem that is much worse
+    conditioned than the original one. The normal equations do exactly
+    this, so they may lose twice as many digits as the problem
+    justifies, and they fail completely when $kappa(A)$ is larger than
+    about $1 \/ sqrt(u) approx 10^8$.
+  ]
+
+  === Choosing a least squares method
+
+  @tab:cs-lsq-comparison collects what we know about the three methods.
+  The costs are the leading terms for $A in RR^(m times n)$ with
+  $m >= n$: about $m n^2 + 1/3 n^3$ flops for the normal equations
+  (@prop:lsq-normal-cost), $2 m n^2 - 2/3 n^3$ for QR
+  (@prop:lsq-qr-cost), and about $2 m n^2 + 11 n^3$ for the SVD with
+  the standard algorithms (we do not derive this count). All three are
+  $O(m n^2)$; only the constants differ.
+
+  #figure(
+    table(
+      columns: 4,
+      align: (left, left, left, left),
+      table.header([Method], [Cost, $m >> n$], [Cost, $m = n$],
+        [Accuracy]),
+      [Normal equations], [$m n^2$], [$4/3 n^3$],
+      [error up to about $kappa(A)^2 u$; not backward stable],
+      [Thin QR], [$2 m n^2$], [$4/3 n^3$], [backward stable],
+      [Thin SVD], [$2 m n^2$], [$13 n^3$],
+      [backward stable; also for rank-deficient $A$],
+    ),
+    caption: [Cost and accuracy of the methods for least squares
+      problems with $A in RR^(m times n)$, $m >= n$. The costs are the
+      leading terms of the flop counts.],
+  ) <tab:cs-lsq-comparison>
+
+  The normal equations are the fastest method, about twice as fast as
+  QR when $m >> n$, and they rely on matrix--matrix products, which
+  run fast on real computers. Their weakness is accuracy: they square
+  the condition number. QR and the SVD are backward stable (we do not
+  prove it here): the computed solution is the exact solution of a
+  problem with data perturbed by relative amounts of order $u$. By
+  @prop:cs-backward-forward and @thm:cs-lsq-conditioning, their error
+  is therefore of order $(kappa(A) + kappa(A)^2 tan theta) u$. The SVD
+  is the most expensive method when $m$ and $n$ are comparable, but it
+  is the only one of the three that also handles a matrix without full
+  column rank, through the minimum-norm solution (@thm:lsq-min-norm).
+
+  The bound for backward stable methods contains $kappa(A)^2 tan theta$.
+  So when the residual is large, even QR can lose about
+  $log_10 kappa(A)^2$ digits, because the problem itself is that
+  sensitive to changes of $A$; the advantage of QR over the normal
+  equations is largest when the residual is small. In practice: if
+  $A$ is well conditioned, the normal equations are a fast and
+  acceptable choice; otherwise use QR, and use the SVD when $A$ may be
+  rank deficient or when its numerical rank must be detected.
+
+  == Rounding Errors in Inner and Matrix Products <sec:cs-products>
+
+  To show that an algorithm is stable, we must follow its rounding
+  errors through every operation. We do this in full for the simplest
+  computation of linear algebra, the inner product. It looks trivial,
+  but every operation introduces an error, and the analysis already
+  shows all the important ideas. Then we extend it to the matrix
+  product.
+
+  Let $a, b in RR^3$ and $y = a^T b = a_1 b_1 + a_2 b_2 + a_3 b_3$. We
+  assume that the entries of $a$ and $b$ are already floating-point
+  numbers, so that only the arithmetic causes errors. We compute the
+  products and add them from left to right. By @eq:cs-fp-model each
+  operation gives the exact result times a factor $1 + delta_i$ with
+  $abs(delta_i) <= u$: $delta_1, delta_2, delta_3$ for the three
+  multiplications and $delta_4, delta_5$ for the two additions. The
+  computed result is
+  $ hat(y) &= fl(fl(fl(a_1 b_1) + fl(a_2 b_2)) + fl(a_3 b_3)) \
+      &= [(a_1 b_1 (1 + delta_1) + a_2 b_2 (1 + delta_2))(1 + delta_4)
+        + a_3 b_3 (1 + delta_3)](1 + delta_5) \
+      &= a_1 b_1 (1 + delta_1)(1 + delta_4)(1 + delta_5)
+        + a_2 b_2 (1 + delta_2)(1 + delta_4)(1 + delta_5) \
+      & quad + a_3 b_3 (1 + delta_3)(1 + delta_5). $
+  <eq:cs-inner-product-exact>
+  Each product of factors is $1$ plus the sum of the $delta_i$ plus
+  products of two or more $delta_i$, which are of order
+  $u^2 approx 10^(-32)$ and can be neglected; for example
+  $(1 + delta_1)(1 + delta_4)(1 + delta_5) = 1 + delta_1 + delta_4 +
+  delta_5 + O(u^2)$. Subtracting $y$ gives
+  $ hat(y) - y = a_1 b_1 (delta_1 + delta_4 + delta_5)
+    + a_2 b_2 (delta_2 + delta_4 + delta_5)
+    + a_3 b_3 (delta_3 + delta_5) + O(u^2), $ <nonum-eq>
+  and the triangle inequality, with $abs(delta_i) <= u$, gives
+  $ abs(hat(y) - y) <= 3 u abs(a_1 b_1) + 3 u abs(a_2 b_2)
+    + 2 u abs(a_3 b_3) + O(u^2)
+    <= 3 u abs(a)^T abs(b) + O(u^2), $ <nonum-eq>
+  where $abs(a)$ denotes the vector of the absolute values
+  $abs(a_i)$. The same argument works for any length.
+
+  #proposition(title: "Forward error of the inner product")[
+    Let $a, b in RR^n$ have floating-point entries, and let $hat(y)$ be
+    the value of $y = a^T b$ computed by summing the products from left
+    to right. Then
+    $ abs(hat(y) - y) <= n u abs(a)^T abs(b) + O(u^2). $
+    <eq:cs-inner-product-forward>
+  ] <prop:cs-inner-product-forward>
+
+  #proof[
+    As in the case $n = 3$, the term $a_k b_k$ is multiplied by one
+    factor $1 + delta$ for its multiplication and by one for each
+    addition it takes part in: $n - 1$ additions for $k = 1$ and
+    $n - k + 1$ for $k >= 2$. So it carries at most $n$ factors, and
+    expanding their product gives $a_k b_k (1 + epsilon_k)$, where
+    $epsilon_k$ is a sum of at most $n$ of the $delta_i$ plus terms of
+    order $u^2$. Then
+    $abs(hat(y) - y) = abs(sum_(k=1)^n a_k b_k epsilon_k)
+    <= sum_(k=1)^n abs(a_k b_k) (n u + O(u^2))$.
+  ]
+
+  The bound is a worst case: the $delta_i$ may have different signs
+  and partly cancel, so the actual error is often smaller. But it
+  gives the right order of magnitude, and some growth with $n$ cannot
+  be avoided. The factor $n$ can be reduced: if the sum is split into
+  two halves, each half is summed in the same way recursively, and the
+  two partial sums are added, every term goes through only about
+  $log_2 n$ additions. Numerical libraries use such tricks, and in any
+  case a moderate factor depending on $n$ is hidden in the notation
+  $O(u)$.
+
+  The bound @eq:cs-inner-product-forward is absolute. Dividing by
+  $abs(y) = abs(a^T b)$ gives the relative error
+  $ abs(hat(y) - y) / abs(y)
+    <= n u (abs(a)^T abs(b)) / abs(a^T b) + O(u^2). $ <nonum-eq>
+  The ratio $abs(a)^T abs(b) \/ abs(a^T b)$ is at least $1$. It equals
+  $1$ when all the products $a_k b_k$ have the same sign, for instance
+  when $a$ and $b$ have positive entries: then the relative error is at
+  most about $n u$, an excellent result. But when products of
+  opposite signs cancel, $abs(a^T b)$ can be much smaller than
+  $abs(a)^T abs(b)$, and the guarantee becomes weak.
+
+  #example(title: "Cancellation in an inner product")[
+    Let $a = (1, 1, -1)^T$ and $b = (10^6, 0.1, 10^6)^T$, so that
+    $a^T b = 0.1$ while $abs(a)^T abs(b) = 2 dot 10^6 + 0.1$. The ratio
+    is about $2 dot 10^7$, and the bound gives a relative error of at
+    most $3 u dot 2 dot 10^7 approx 6.7 dot 10^(-9)$: we can only be
+    sure of about $8$ digits. Computing from left to right in double
+    precision, the first sum $10^6 + 0.1$ is rounded to a floating-point
+    number near $10^6$, where consecutive floating-point numbers are
+    $2^(-33) approx 1.2 dot 10^(-10)$ apart, so $0.1$ survives only
+    with about $9$ correct digits. The final subtraction of $10^6$ is
+    exact but exposes this error: the result is
+    $0.09999999997671694$, with relative error about
+    $2.3 dot 10^(-10)$, within the bound. If instead we first add
+    $a_1 b_1$ and $a_3 b_3$, which cancel exactly, and then add
+    $a_2 b_2$, the result is $0.1$ to full precision. Even for an inner
+    product, the order of the operations matters.
+  ] <ex:cs-inner-product>
+
+  Is the algorithm to blame for the lost digits? Look again at
+  @eq:cs-inner-product-exact. It is an exact identity, and it says
+  that $hat(y)$ is the exact inner product of $a$ with a slightly
+  different vector.
+
+  #proposition(title: "Backward stability of the inner product")[
+    Under the assumptions of @prop:cs-inner-product-forward,
+    $hat(y) = a^T hat(b)$ exactly, for a vector $hat(b)$ with entries
+    $hat(b)_k = b_k (1 + eta_k)$ and
+    $abs(eta_k) <= (1 + u)^n - 1 = n u + O(u^2)$. In particular,
+    $ norm(hat(b) - b) / norm(b) <= n u + O(u^2), $ <nonum-eq>
+    so the inner product computed in this way is backward stable.
+  ] <prop:cs-inner-product-backward>
+
+  #proof[
+    For $n = 3$, define, following @eq:cs-inner-product-exact,
+    $ hat(b) = vec(b_1 (1 + delta_1)(1 + delta_4)(1 + delta_5),
+      b_2 (1 + delta_2)(1 + delta_4)(1 + delta_5),
+      b_3 (1 + delta_3)(1 + delta_5)), $ <nonum-eq>
+    and leave $a$ unchanged. Then $a^T hat(b) = hat(y)$ exactly, by
+    @eq:cs-inner-product-exact. For general $n$, $hat(b)_k$ is $b_k$
+    times the at most $n$ factors $1 + delta$ that multiply $a_k b_k$ in
+    $hat(y)$. Each factor lies between $1 - u$ and $1 + u$, so their
+    product $1 + eta_k$ satisfies
+    $abs(eta_k) <= (1 + u)^n - 1 = n u + O(u^2)$. Finally,
+    $norm(hat(b) - b)^2 = sum_k eta_k^2 b_k^2
+    <= max_k eta_k^2 norm(b)^2$; take square roots. (For $n = 3$ the
+    sharper first-order count gives $norm(hat(b) - b)^2 <=
+    9 u^2 (b_1^2 + b_2^2) + 4 u^2 b_3^2 <= 9 u^2 norm(b)^2$, that is,
+    a relative perturbation of at most $3 u$.)
+  ]
+
+  So the computed inner product is the exact inner product of $a$ and
+  of a vector $hat(b)$ that differs from $b$ by a relative error of
+  order $u$ in each entry. The large error of @ex:cs-inner-product is
+  not the algorithm's fault: changing each $b_k$ by a relative amount
+  $epsilon$ can change $a^T b$ by up to $epsilon abs(a)^T abs(b)$, so
+  the ratio $abs(a)^T abs(b) \/ abs(a^T b)$ plays the role of a
+  condition number of the problem, just as for the subtraction of
+  @ex:cs-subtraction. A backward stable algorithm applied to an
+  ill-conditioned problem gives a large forward error, as
+  @prop:cs-backward-forward predicts.
+
+  === The matrix product
+
+  Each entry of $C = A B$ is an inner product: $c_(i j) = r_i^T b_j$,
+  where $r_i^T$ is the $i$-th row of $A$ and $b_j$ the $j$-th column of
+  $B$. The error bounds for the inner product therefore carry over.
+
+  #proposition(title: "Forward error of the matrix product")[
+    Let $A in RR^(m times n)$ and $B in RR^(n times p)$ have
+    floating-point entries, and let $hat(C)$ be $C = A B$ computed by
+    inner products as in @prop:cs-inner-product-forward. Then
+    $abs(hat(c)_(i j) - c_(i j)) <= n u abs(r_i)^T abs(b_j) + O(u^2)$
+    for every entry, and
+    $ norm(hat(C) - C)_F <= n u norm(A)_F norm(B)_F + O(u^2),
+      quad norm(hat(C) - C)_2 <= n^2 u norm(A)_2 norm(B)_2 + O(u^2). $
+    <eq:cs-matmul-forward>
+  ] <prop:cs-matmul-forward>
+
+  #proof[
+    The entrywise bound is @eq:cs-inner-product-forward applied to
+    $r_i^T b_j$. By the Cauchy--Schwarz inequality
+    (@thm:cauchy-schwarz), $abs(r_i)^T abs(b_j) <= norm(r_i)
+    norm(b_j)$, since taking absolute values does not change the norms.
+    Squaring and summing over all entries,
+    $ norm(hat(C) - C)_F^2 lt.tilde n^2 u^2 sum_(i, j) norm(r_i)^2
+      norm(b_j)^2 = n^2 u^2 (sum_i norm(r_i)^2)(sum_j norm(b_j)^2)
+      = n^2 u^2 norm(A)_F^2 norm(B)_F^2, $ <nonum-eq>
+    which gives the Frobenius bound. For the spectral norm, use
+    $norm(M)_2 <= norm(M)_F <= sqrt(rank(M)) norm(M)_2$
+    (@eq:spectral-frobenius): $A$ and $B$ have rank at most $n$, so
+    $norm(A)_F norm(B)_F <= n norm(A)_2 norm(B)_2$.
+  ]
+
+  In short, $norm(hat(C) - C) <= O(u) norm(A) norm(B)$: the error is
+  small compared with the product of the norms. This is not the same
+  as a small relative error, because $norm(A B)$ can be much smaller
+  than $norm(A) norm(B)$, for the same reason that $abs(a^T b)$ can be
+  much smaller than $abs(a)^T abs(b)$. When one factor is square and
+  invertible, however, we can turn the bound into a backward error.
+
+  #proposition(title: "Multiplication by an invertible matrix")[
+    Let $A in RR^(n times n)$ be invertible and $B in RR^(n times p)$,
+    and let $hat(C)$ be the computed product $A B$. Then
+    $hat(C) = A hat(B)$ exactly, for a matrix $hat(B)$ with
+    $ norm(hat(B) - B)_2 / norm(B)_2 <= kappa(A) dot O(u). $
+    <eq:cs-matmul-backward>
+    If $kappa(A)$ is small, multiplication by $A$ is backward stable.
+  ] <prop:cs-matmul-backward>
+
+  #proof[
+    Let $F = hat(C) - A B$ be the error, so that
+    $norm(F)_2 <= O(u) norm(A)_2 norm(B)_2$ by @eq:cs-matmul-forward.
+    We want to write $hat(C)$ as $A$ times something. Since $A$ is
+    invertible,
+    $ hat(C) = A B + F = A (B + A^(-1) F), $ <nonum-eq>
+    and we define $hat(B) = B + A^(-1) F$. Then, by compatibility of
+    the norms,
+    $ norm(hat(B) - B)_2 / norm(B)_2 = norm(A^(-1) F)_2 / norm(B)_2
+      <= (norm(A^(-1))_2 norm(F)_2) / norm(B)_2
+      <= norm(A^(-1))_2 norm(A)_2 dot O(u) = kappa(A) dot O(u). $
+    <nonum-eq>
+  ]
+
+  The computed product is the exact product of $A$ with a perturbed
+  $B$, and the perturbation is of relative size $kappa(A) O(u)$. It is
+  of order $u$, as backward stability requires, when $kappa(A)$ is of
+  moderate size. The most important case is that of an orthogonal
+  matrix.
+
+  #corollary(title: "Multiplication by an orthogonal matrix")[
+    If $Q in RR^(n times n)$ is orthogonal, then $kappa(Q) = 1$, and the
+    computed product of $Q$ and $B in RR^(n times p)$ is
+    $Q (B + Delta B)$ with $norm(Delta B)_2 \/ norm(B)_2 = O(u)$:
+    multiplication by an orthogonal matrix is backward stable.
+  ] <cor:cs-orthogonal-backward>
+
+  #proof[
+    $Q = Q dot I dot I^T$ is an SVD of $Q$: the outer factors $Q$ and
+    $I$ are orthogonal, and the middle factor $I$ is diagonal with
+    nonnegative entries. So all singular values of $Q$ equal $1$ and
+    $kappa(Q) = 1$. The rest is @prop:cs-matmul-backward.
+  ]
+
+  This is the basic reason why numerical linear algebra favors
+  orthogonal transformations, such as the Householder reflectors of
+  @alg:householder-qr and the Givens rotations of GMRES and of the QR
+  algorithm: applying them never amplifies the errors already present
+  in the data. The backward stability of the Householder QR
+  factorization, and of the QR method for least squares, is built on
+  this fact.
+
+  #important-box[
+    Every floating-point operation has a relative error of at most $u$,
+    and an analysis that follows these errors step by step shows that
+    the inner product computed in the usual way is backward stable: it
+    is the exact inner product of slightly perturbed data. Its relative
+    error can still be large when terms cancel, because the problem is
+    then ill conditioned. The computed product $A B$ has error
+    $O(u) norm(A) norm(B)$; it is backward stable when $kappa(A)$ is
+    small, and in particular when $A$ is orthogonal.
   ]
 ]
