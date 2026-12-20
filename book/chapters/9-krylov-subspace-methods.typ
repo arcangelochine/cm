@@ -55,7 +55,7 @@
   $O(n^2)$ flops for a dense matrix and only about $2 op("nnz")(A)$
   flops for a sparse one (@prop:sp-operations). The matrix does not
   even need to be stored: it suffices to have a procedure that computes
-  $A v$.
+  $A v$.#extra
 
   The methods we study share one idea. Instead of searching for the
   solution in the whole space $RR^n$, at step $j$ they search for an
@@ -119,7 +119,7 @@
   its dimension is at most $j$ (and of course at most $n$). In general
   it is exactly $j$, as long as $j <= n$, but it can be smaller.
 
-  #example(title: "Dimension of Krylov subspaces")[
+  #example(title: "Dimension of Krylov subspaces", extra: true)[
     Let $A = diag(1, 2, 3)$. For $b = (1, 1, 1)^T$,
     $ b = vec(1, 1, 1), quad A b = vec(1, 2, 3), quad
       A^2 b = vec(1, 4, 9). $ <nonum-eq>
@@ -142,7 +142,7 @@
   until it reaches $n$. When the growth stops, however, this is good
   news, as the next result shows.
 
-  #proposition(title: "When a Krylov subspace stops growing")[
+  #proposition(title: "When a Krylov subspace stops growing", extra: true)[
     Let $A in RR^(n times n)$ be invertible, $b != 0$, and suppose that
     $cal(K)_(j+1) (A, b) = cal(K)_j (A, b)$ for some $j$. Then
     $cal(K)_i (A, b) = cal(K)_j (A, b)$ for every $i >= j$, and the
@@ -150,7 +150,7 @@
     $x^* in cal(K)_n (A, b)$ always.
   ] <prop:kr-invariant>
 
-  #proof[
+  #proof(extra: true)[
     Write $cal(K)_j$ for $cal(K)_j (A, b)$. The idea is that $A$ maps
     $cal(K)_j$ into itself. The hypothesis says that $A^j b in
     cal(K)_j$. Each generator $A^k b$ of $cal(K)_j$, $k = 0, dots,
@@ -179,7 +179,7 @@
   solution: they contain it after at most $n$ steps, and they reach it
   earlier when they stop growing early. Of course, the methods are
   useful only because they find good approximations after far fewer
-  than $n$ steps.
+  than $n$ steps.#extra
 
   === Krylov subspaces and polynomials
 
@@ -389,7 +389,7 @@
   orthogonalized $w$. In exact arithmetic this gives the same number
   as $q_i^T A q_j$, because the vectors already subtracted are
   orthogonal to $q_i$; in floating point this variant, called
-  _modified Gram--Schmidt_, is the more accurate one.
+  _modified Gram--Schmidt_, is the more accurate one.#extra
 
   #algorithm(title: "Arnoldi")[
     Input: $A in RR^(n times n)$, $b in RR^n$ with $b != 0$, a number
@@ -412,7 +412,7 @@
     orthonormal basis of $cal(K)_j (A, b)$.
   ] <prop:arnoldi-basis>
 
-  #proof[
+  #proof(extra: true)[
     The idea is induction on $j$. For $j = 1$, $q_1 = b \/ norm(b)$ is a
     unit vector spanning $cal(K)_1 (A, b)$. Assume the claim for some
     $j <= k$. By construction $q_(j+1)$ has norm one and is orthogonal
@@ -435,7 +435,7 @@
     $2 k op("nnz")(A)$ flops ($2 k n^2$ for a dense matrix), plus about
     $2 n k^2$ flops for the orthogonalization. In short,
     $O(k op("nnz")(A) + n k^2)$ flops. The algorithm stores the $k + 1$
-    basis vectors, $n (k + 1)$ numbers.
+    basis vectors, $n (k + 1)$ numbers.#extra
   ] <prop:arnoldi-cost>
 
   #proof[
@@ -593,7 +593,7 @@
   replaced by a small $k times k$ matrix that keeps the information
   relevant to the subspace.
 
-  #example(title: "Arnoldi steps by hand")[
+  #example(title: "Arnoldi steps by hand", extra: true)[
     Take $A = diag(1, 2, 3)$ and $b = (1, 1, 1)^T$, as in
     @ex:kr-dimension. Then $q_1 = (1, 1, 1)^T \/ sqrt(3)$.
 
@@ -705,7 +705,7 @@
   As $k$ grows the subspaces grow, so the minimum is taken over larger
   sets: the residual norms $norm(A x_k - b)_2$ never increase. After a
   lucky breakdown, or at the latest for $k = n$, the subspace contains
-  $x^*$ (@prop:kr-invariant) and GMRES returns the exact solution.
+  $x^*$ (@prop:kr-invariant) and GMRES returns the exact solution.#extra
 
   @eq:gmres is a least squares problem with the constraint
   $x in cal(K)_k (A, b)$. It is useful only if it is much easier to
@@ -746,7 +746,7 @@
   system. Its matrix has full column rank: if
   $underline(H)_k y = 0$, then $A Q_k y = 0$, so $Q_k y = 0$ because
   $A$ is invertible, and $y = 0$ because $Q_k$ has orthonormal
-  columns. So $y_k$ is unique, and we can compute it with the QR
+  columns.#extra So $y_k$ is unique, and we can compute it with the QR
   method of @sec:lsq-qr.
 
   #algorithm(title: "GMRES")[
@@ -768,7 +768,7 @@
   $norm(A x_k - b) \/ norm(b)$, which @prop:gmres-small-ls gives for
   free from the small problem, so $x_k = Q_k y_k$ needs to be formed
   only at the end. (Forming it at every step costs $O(n k)$ flops per
-  step, which does not change the order of the total cost below.)
+  step, which does not change the order of the total cost below.)#extra
 
   === Solving the small problems with Givens rotations
 
@@ -785,7 +785,7 @@
     s = beta / sqrt(a^2 + beta^2). $ <nonum-eq>
   It is orthogonal, since $c^2 + s^2 = 1$, and it maps a vector with
   entries $a$ and $beta$ in positions $i$ and $i + 1$ to a vector with
-  entries $sqrt(a^2 + beta^2)$ and $0$ there. Applied to a matrix it
+  entries $sqrt(a^2 + beta^2)$ and $0$ there.#extra Applied to a matrix it
   changes only rows $i$ and $i + 1$, so it costs $O(k)$ flops for a
   matrix with $k$ columns. With $k$ rotations, one per column, the QR
   factorization of $underline(H)_k$ costs $O(k^2)$ flops instead of
@@ -803,7 +803,7 @@
 
   #proposition(title: "Cost of GMRES")[
     $L$ iterations of GMRES cost $O(L op("nnz")(A) + n L^2)$ flops and
-    store about $n (L + 1)$ numbers for the basis.
+    store about $n (L + 1)$ numbers for the basis.#extra
   ] <prop:gmres-cost>
 
   #proof[
@@ -820,7 +820,7 @@
   called MINRES (minimal residual). It computes the same
   approximations as GMRES, with a cheaper basis.
 
-  #example(title: "GMRES by hand")[
+  #example(title: "GMRES by hand", extra: true)[
     Continue @ex:kr-arnoldi, with $A = diag(1, 2, 3)$,
     $b = (1, 1, 1)^T$ and $norm(b) = sqrt(3)$. For $k = 1$ the small
     problem is
@@ -870,10 +870,10 @@
   (@thm:spectral-norm) and $norm(B^(-1))_2 = 1 \/ sigma_n (B)$
   (@eq:spectral-norm-inverse). Always $kappa(B) >= 1$, since
   $1 = norm(I)_2 = norm(B B^(-1))_2 <= norm(B)_2 norm(B^(-1))_2$, and
-  $kappa(B) = 1$ for an orthogonal matrix. A large condition number is
+  $kappa(B) = 1$ for an orthogonal matrix.#extra A large condition number is
   bad news: by the Eckart--Young theorem (@thm:eckart-young), the
   nearest singular matrix is at distance $sigma_n (B)$ from $B$ in the
-  2-norm, which relative to $norm(B)_2$ is $1 \/ kappa(B)$. The
+  2-norm, which relative to $norm(B)_2$ is $1 \/ kappa(B)$.#extra The
   condition number will play a central role when we study how errors
   in the data affect the solution of a problem.
 
@@ -984,7 +984,7 @@
   $q(A) = V q(D) V^(-1) = 0$. Expanding $q(A) b = 0$ writes $A^m b$
   as a linear combination of $b, A b, dots, A^(m-1) b$, so the Krylov
   subspaces stop growing at dimension $m$ at the latest, and $x^*$
-  already lies in $cal(K)_m (A, b)$ (@prop:kr-invariant).
+  already lies in $cal(K)_m (A, b)$ (@prop:kr-invariant).#extra
 
   #figure(diagram(plot.plot(..fig-plot-style, x-label: $t$,
     y-label: $q(t)$, x-min: 0, x-max: 3.3, y-min: -0.4, y-max: 1.1, {
@@ -999,13 +999,13 @@
         style: (stroke: none), mark-style: (fill: fig-colors.primary,
           stroke: fig-colors.primary))
     })), caption: [The best polynomials of @ex:kr-gmres-bound for the
-    eigenvalues $1, 2, 3$ (dots). Both pass through $(0, 1)$. The line
+    eigenvalues $1, 2, 3$ (dots).#extra Both pass through $(0, 1)$. The line
     ($k = 1$) has values of absolute value at most $1 \/ 2$ at the
     eigenvalues; the parabola ($k = 2$) only $1 \/ 7$. A
     higher degree allows the polynomial to stay smaller on the
     eigenvalues.]) <fig:kr-gmres-polynomials>
 
-  #example(title: "The bound in a small case")[
+  #example(title: "The bound in a small case", extra: true)[
     For $A = diag(1, 2, 3)$ of @ex:kr-gmres, $V = I$ and
     $kappa(V) = 1$. For $k = 1$, $q(t) = 1 - c t$, and the largest of
     $abs(1 - c)$, $abs(1 - 2 c)$, $abs(1 - 3 c)$ is smallest for
@@ -1030,11 +1030,11 @@
   polynomial of degree one $q(t) = 1 - 2 t \/ (a + b)$ satisfies
   $q(0) = 1$ and $abs(q(t)) <= (b - a) \/ (b + a)$ on $[a, b]$. This
   is small when the interval is narrow compared with its distance
-  from the origin. A parabola does much better. For eigenvalues in
+  from the origin.#extra A parabola does much better. For eigenvalues in
   $[2, 3]$, the best line gives $0.2$, while the parabola
   $q(t) = (2 (5 - 2 t)^2 - 1) \/ 49$ has $q(0) = 1$ and
   $abs(q(t)) <= 1 \/ 49 approx 0.02$ on the whole interval
-  (@fig:kr-gmres-clusters). So after only two steps the relative
+  (@fig:kr-gmres-clusters).#extra So after only two steps the relative
   residual is at most $0.02 kappa(V)$, however large $n$ is. A few
   tight clusters away from $0$ are also favorable: a product with one
   factor $(1 - t \/ c_i)$ for each cluster center $c_i$ has low degree
@@ -1047,12 +1047,12 @@
   very short distance. Polynomials of low degree are smooth and cannot
   change so fast. For eigenvalues in $[0.1, 0.4]$, the best line gives
   only $0.6$ and the best parabola about $0.22$, ten times worse than
-  for $[2, 3]$ (@fig:kr-gmres-clusters). In such cases GMRES may
+  for $[2, 3]$ (@fig:kr-gmres-clusters).#extra In such cases GMRES may
   converge slowly. Note that the size of the eigenvalues alone does not
   matter: multiplying $A$ by a nonzero constant leaves the Krylov
   subspaces unchanged and scales all eigenvalues, so the interval
   $[0.1, 0.4]$ is as hard as $[1, 4]$. What matters is the width of the
-  clusters compared with their distance from the origin.
+  clusters compared with their distance from the origin.#extra
 
   #figure(diagram(plot.plot(..fig-plot-style, x-label: $t$,
     y-label: $q(t)$, x-min: 0, x-max: 3.3, y-min: -0.4, y-max: 1.1, {
