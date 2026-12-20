@@ -11,6 +11,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-2_transcript_raw.txt | — | norms recap; orthogonal vectors/matrices; orthonormal columns; eigenvalues, diagonalization, powers/polynomials; symmetric matrices, spectral theorem, quadratic-form bounds; SPD/SPSD; complex remark | 1-linear-algebra-essentials (extended), 2-orthogonality-and-eigenvalues (new) | 2026-12-20 |
 | algebra-3_transcript_raw.txt | — | recap orthogonal / orthonormal columns; eigenpairs, multiplicities, eigenspaces; eigenvalues of A+B, AB; A^k; spectral theorem; quadratic-form bounds and equality; SPD/SPSD examples; structure hierarchy; B^T B SPSD | 2-orthogonality-and-eigenvalues (extended) | 2026-12-20 |
 | algebra-4_transcript_raw.txt | — | plan of NLA part; SVD definition and shapes; rank-one expansion; existence (square invertible, general sketch); thin SVD, costs; rank and four fundamental subspaces; SVD of inverse, pseudo-inverse, A^2, rank-one | 3-the-singular-value-decomposition (new) | 2026-12-20 |
+| algebra-5_transcript_raw.txt | — | thin vs full SVD timing; matrix norms, induced norms; spectral norm = sigma_1; Frobenius norm, cyclic trace; complex SVD; SVD of symmetric matrix; low-rank approximation, Eckart–Young; image compression; test-score example; SVD geometry; PCA | 3-the-singular-value-decomposition (extended), 4-matrix-norms-and-low-rank-approximation (new) | 2026-12-20 |
 
 ## Notes
 
@@ -68,3 +69,22 @@ changes to the book (chapters split, merged or moved).
   (direct and iterative), least squares, eigenvalue algorithms, conditioning
   and stability (2–3 lectures); numerical examples full vs thin SVD and matrix
   norms next. Pseudo-inverse only defined; announced for least squares.
+- algebra-5: created chapter 4-matrix-norms-and-low-rank-approximation (after
+  ch. 3; matrix norms placed here, not in ch. 1, because the
+  spectral/Frobenius formulas need the SVD). Extended ch. 3: timing demo full
+  vs thin SVD in sec:svd-thin (Octave snippet is a reconstruction: the script
+  was shown but not dictated), complex-SVD remark, new === "Symmetric
+  matrices" in sec:svd-related (closes the open exercise of algebra-4), new
+  section sec:svd-geometry. Corrections: triangle inequality for matrix norms
+  heard "more or equal" (is <=); PCA covariance said "A-hat^T A-hat" but with
+  data points as columns it is A-hat A-hat^T/(n-1) (book uses this).
+  Eckart–Young stated without proof in the lecture; book proves the spectral
+  case, omits the Frobenius one; extension to all unitarily invariant norms
+  mentioned (Mirsky). Lecture's test-score numbers were garbled/changed on the
+  fly: book uses its own 4x3 matrix. Uncertain: the student guess for the
+  rank-1 approximation of [1 2; 3 4] read as [1.5 2; 3 4] (error 0.5,
+  consistent with transcript); the data-matrix definition in PCA is missing
+  from the transcript (gap), standard one used. Exercises left to the reader
+  in the lecture: norm(A)_F^2 = tr(A^T A), cyclic trace (both proved in the
+  book); best rank-1 approx of the score matrix. Announced: SVD will return
+  for linear systems / least squares; next lecture: QR decomposition.

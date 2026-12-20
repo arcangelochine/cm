@@ -37,6 +37,10 @@ the chapters already written (note the change in `meta/ledger.md`).
 | SVD | $A = U \Sigma V^T$, $\sigma_1 \ge \dots \ge \sigma_p \ge 0$, $p = \min(m,n)$; $u_i$, $v_i$ left/right singular vectors; thin: $U_0 \Sigma_0 V^T$ ($m \ge n$); rank-$r$ thin: $U_r \Sigma_r V_r^T$; $r$ = number of nonzero $\sigma_i$ | `Sigma`, `sigma_i`, `U_0`, `U_r` |
 | Image / kernel | $\operatorname{Im}(A)$, $\ker(A)$ | `Im(A)`, `ker(A)` |
 | Pseudo-inverse | $A^\dagger = V \Sigma^\dagger U^T$ | `A^dagger` |
+| Matrix norms | $\lVert A \rVert$ (generic / induced), spectral $\lVert A \rVert_2 = \sigma_1$, Frobenius $\lVert A \rVert_F$ | `norm(A)_2`, `norm(A)_F` |
+| Trace | $\operatorname{tr}(M)$ | `tr(M)` |
+| Truncated SVD | $A_k = U_k \Sigma_k V_k^T = \sum_{i \le k} \sigma_i u_i v_i^T$ (target rank $k$) | `A_k`, `U_k` |
+| PCA | data points as columns $x_1..x_n \in \mathbb{R}^m$, mean $\mu$, centered $\hat x_i$, $\hat A$; covariance $C = \hat A \hat A^T/(n-1)$ | `hat(A)`, `mu` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
 Operators defined in `book/lib.typ`: `argmin`, `argmax`, `rank`, `tr`, `diag`,
@@ -70,6 +74,11 @@ gradient descent). Record any term whose choice is non-obvious below.
 | full SVD / thin SVD | economy SVD (mentioned as synonym) | def:thin-svd |
 | image (range), kernel (null space); four fundamental subspaces | | sec:svd-subspaces |
 | pseudo-inverse | Moore–Penrose (not used yet) | def:pseudo-inverse |
+| matrix norm, induced norm, spectral norm, Frobenius norm | operator norm (not used) | sec:mn-matrix-norms |
+| unitarily invariant (norm) | | also for real orthogonal factors |
+| submultiplicativity | | 4th matrix-norm axiom |
+| truncated SVD; low-rank approximation; Eckart–Young theorem | | sec:mn-low-rank |
+| principal components; centered data; sample covariance matrix | | sec:mn-pca |
 
 ## Template note
 
