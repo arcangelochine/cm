@@ -29,9 +29,9 @@ lectures/digests/    cleaned digests of the transcripts (private, step 4)
 book/main.typ        entry point: part/chapter ORDER lives only here
 book/lib.typ         the only template layer (bookly + environments + operators)
 book/preface.typ     front matter
-book/chapters/       one file per chapter, named <slug>.typ (no number prefix)
+book/chapters/       one file per chapter, named <N>-<slug>.typ (N = position)
 book/appendices/     background the lectures take for granted
-book/figures/<slug>/ figure assets, one folder per chapter
+book/figures/<stem>/ figure assets, one folder per chapter (same file stem)
 meta/ledger.md       which lectures are already merged (resume point)
 meta/book-map.md     compact index of the book's current content
 meta/notation.md     notation and terminology decisions
@@ -56,8 +56,9 @@ any language). The update is **additive and iterative**, and must be
 `ls lectures/` and compare with `meta/ledger.md`. Pending = not in the ledger
 (ignore `lectures/README.md` and the `lectures/digests/` folder). If the owner
 named specific files, process only those. If none are pending, say so and stop.
-Process pending lectures in **file-name order** (= chronological order), one at
-a time, because later lectures build on earlier ones.
+Process pending lectures in **natural file-name order** (`ls lectures |
+sort -V`, so that `x-2` comes before `x-10`), which is the chronological
+order, one at a time, because later lectures build on earlier ones.
 
 ### 2. Choose how to run the batch
 
@@ -67,9 +68,11 @@ a time, because later lectures build on earlier ones.
   each to finish before launching the next; never in parallel, since each
   depends on the meta files the previous one updated). Give each this prompt:
   *"Read AGENTS.md and course.toml, then run steps 3–5 of the update procedure
-  for `lectures/<file>` only. Do not compile. End with a report of at most 10
-  lines: chapters/sections touched, labels added, doubts."* After the last one,
-  run steps 6–7 yourself. Without sub-agents, process them yourself and, if
+  for `lectures/<file>` only. Do not compile and do not commit. End with a
+  report of at most 10 lines: chapters/sections touched, labels added,
+  doubts."* After each sub-agent finishes, run step 6 yourself (compile and
+  commit) before launching the next one; after the last one, run step 7.
+  Without sub-agents, process them yourself and, if
   your context is getting long, stop after a completed lecture and tell the
   owner how many remain (the ledger makes resuming free).
 
@@ -174,7 +177,7 @@ read only those few lines.
    otherwise extend the closest chapter. A lecture that only introduces a
    topic still gets its chapter: it will grow.
 2. **Open only what you edit.** Locate headings with
-   `grep -n '^ *==' book/chapters/<slug>.typ` and read only the line ranges
+   `grep -n '^ *==' book/chapters/<file>.typ` and read only the line ranges
    around the insertion point (enough to match the surrounding notation and
    flow). Do not re-read text after editing it.
 3. **Edit efficiently.** A new chapter is created with one file write. In an
@@ -185,18 +188,35 @@ read only those few lines.
 5. **Update the abstract** if the chapter's scope changed; write it last.
 6. **Register a new chapter** in `book/main.typ` (under the right `#part`,
    adding the part if it is the first chapter of that half) and create
-   `book/figures/<slug>/` only when it holds a file.
+   `book/figures/<stem>/` only when it holds a file. **File names** are
+   `<N>-<slug>.typ`: `N` is the chapter's position in the book (1, 2, 3, …,
+   counted across parts, matching the printed chapter number) and `slug` is
+   the kebab-case title (e.g. `1-linear-algebra-essentials.typ`). Appendices
+   are `<letter>-<slug>.typ` (`A-…`, `B-…`). If a new chapter goes anywhere
+   but at the end, shift the numbers of all following chapters with
+   `git mv` (highest number first), and update `book/main.typ`, the figure
+   folders and `meta/book-map.md` accordingly.
 7. **Update the meta files now, before the next lecture:** append the
    lecture's row to `meta/ledger.md`; update the chapter entries in
    `meta/book-map.md` (sections, labels, concepts, open threads); record new
    conventions in `meta/notation.md`. If the first lectures reveal the
    lecturer's notation, adopt it in `meta/notation.md` at once.
 
-### 6. Compile and check
+### 6. Compile and commit (after every lecture)
 
-Run `make` once at the end of the batch. Fix every error and every warning
-your text caused, reading only the reported lines; re-run until clean. Do not
-render pages to images unless a layout problem can only be judged visually.
+Run `make`. Fix every error and every warning your text caused, reading only
+the reported lines; re-run until clean. Do not render pages to images unless
+a layout problem can only be judged visually.
+
+Then commit, so that history has **one commit per chapter touched by the
+lecture**: for each chapter file changed, `git add` that file (plus its
+figure folder and any `main.typ` change it needs) and commit it with the
+message `Ch. <N> <Title>: <add|extend> from <lecture stem>` followed by a
+short body listing the sections added or extended, and the attribution
+trailer required by your harness, if any. Add the meta files (`meta/`) and
+any other change (e.g. `lib.typ`, appendices) to the last commit of that
+lecture. Never stage anything under `lectures/`. If a lecture changed no
+chapter, make one commit `Meta: <lecture stem>`.
 
 ### 7. Report
 
@@ -204,8 +224,7 @@ Report to the owner in `owner.language` from `course.toml`, in at most ~15
 lines: lectures processed; chapters created or extended (with section
 titles); anything uncertain (every `[?]` of the digests, every
 `[corrected: …]`, placement choices worth reviewing); course logistics you
-noted. Do not paste book content in the chat. Do **not**
-commit: the owner reviews and commits (offer it at the end).
+noted; the commits made. Do not paste book content in the chat. Never push.
 
 ## Rules
 
@@ -220,8 +239,9 @@ commit: the owner reviews and commits (offer it at the end).
   lecture-sized patches.
 - Structural changes (splitting, merging or moving chapters, introducing a
   part) are allowed when the material clearly calls for them; record each in
-  the *Notes* of `meta/ledger.md`. Since order lives in `main.typ`, moving a
-  chapter is a one-line change; never rename files for ordering.
+  the *Notes* of `meta/ledger.md`. Moving a chapter means renumbering the
+  affected files with `git mv` (see step 5.6) and updating `main.typ`, so that
+  file numbers always equal printed chapter numbers.
 - `book/lib.typ` is the template layer: change it only to add an environment
   or operator needed by the content, and document it in `meta/notation.md`
   and in the toolkit table below.
@@ -241,8 +261,8 @@ commit: the owner reviews and commits (offer it at the end).
 Meta files are your memory: keep them current and terse, and trust them
 instead of re-reading the book. Read each transcript once, digest it, and
 write from the digest; reuse an existing digest; read chapters only
-in the ranges you edit; never read `build/` or the PDF; one compile per batch
-(plus fixes); no content pasted in chat; sub-agents only as described in
+in the ranges you edit; never read `build/` or the PDF; one compile per
+lecture (plus fixes); no content pasted in chat; sub-agents only as described in
 step 2.
 
 ## House style
@@ -297,7 +317,8 @@ in their own words after one careful reading?
   "last time". Fill gaps the lecturer left implicit with correct standard
   material, seamlessly (no special marking). Background beyond the
   prerequisites goes in place if it takes a paragraph or two, otherwise in an
-  appendix (`book/appendices/<slug>.typ`, included after `#show: appendix`).
+  appendix (`book/appendices/<letter>-<slug>.typ`, included after
+  `#show: appendix`).
 - **Order by logic, not by chronology.** The lecturer may backtrack or answer
   questions out of order; the book presents motivation → definitions →
   results → algorithms → analysis → examples → applications.
@@ -321,7 +342,7 @@ in their own words after one careful reading?
 - **Abstract**: 100–150 words of prose per chapter, written last.
 - **Figures**: by default do not draw. Place a comment where a figure would
   help: `// FIGURE SUGGESTION: <what it should show>`. Tables are fine to
-  write directly in Typst. Image assets go in `book/figures/<slug>/`.
+  write directly in Typst. Image assets go in `book/figures/<stem>/`.
 - **Source formatting**: 2-space indentation inside `#chapter[...]`, lines
   wrapped at 80 columns, one blank line between paragraphs.
 
@@ -407,11 +428,11 @@ label there.
 ```typst
 #import "../lib.typ": *
 
-#let abs = [
+#let chapter-abstract = [
   // 100–150 words: what the chapter covers and why it matters.
 ]
 
-#chapter(title: "Title in Title Case", abstract: abs, toc: true)[
+#chapter(title: "Title in Title Case", abstract: chapter-abstract, toc: true)[
   == First Section <sec:slug-first-section>
 
   Prose …
