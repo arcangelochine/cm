@@ -26,6 +26,7 @@
 #include "chapters/7-sparse-linear-systems.typ"
 #include "chapters/8-linear-least-squares-problems.typ"
 #include "chapters/9-krylov-subspace-methods.typ"
+#include "chapters/10-the-conjugate-gradient-method.typ"
 
 // #part("Optimization")
 // #include "chapters/<slug>.typ"

@@ -18,6 +18,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-9_transcript_raw.txt | — | linear least squares: definition, residual, examples (unreachable target, diet, NBA salaries, polynomial fitting/Vandermonde); full column rank <=> A^T A SPD; normal equations via gradient, Cholesky algorithm and cost; QR method (thin QR, R_0 x = Q_0^T b), cost; geometric picture (orthogonal projection) | 8-linear-least-squares-problems (new) | 2026-12-20 |
 | algebra-10_transcript_raw.txt | — | LS recap; normal eq. <-> QR equivalence; LS via SVD (full rank, cost); rank-deficient LS, minimum-norm solution A^dagger b; numerical rank; sensitivity to small singular values; normal eq. square singular values; Tikhonov regularization (augmented LS, singular values); recap direct methods; iterative methods intro (GMRES, MINRES, CG); Krylov subspaces, dimension, polynomial characterization | 8-linear-least-squares-problems (extended), 9-krylov-subspace-methods (new) | 2026-12-20 |
 | algebra-11_transcript_raw.txt | — | Krylov plan; monomial vs normalized basis (Octave demo); Arnoldi algorithm, cost, decomposition, upper Hessenberg, breakdown; Q_k^T A Q_k = H_k; Lanczos (tridiagonal, cost, loss of orthogonality); GMRES via small Hessenberg LS, Givens, cost; MINRES; condition number; GMRES convergence bound | 9-krylov-subspace-methods (extended) | 2026-12-20 |
+| algebra-12_transcript_raw.txt | — | GMRES bound unpacked (polynomial reformulation, diagonal spectral norm); few distinct eigenvalues, clusters far from / near 0; preconditioning announced; CG for SPD: energy norm, equivalence with 2-norm; quadratic f, gradient, Hessian; gradient descent, exact step, kappa bound; CG algorithm, cost; CG iterates in Krylov subspaces, A-norm optimality; CG polynomial and sqrt(kappa) bounds; termination in n steps | 9-krylov-subspace-methods (extended), 10-the-conjugate-gradient-method (new) | 2026-12-20 |
 
 ## Notes
 
@@ -214,3 +215,27 @@ changes to the book (chapters split, merged or moved).
   conditioning/stability chapter must reference it, not redefine it.
   Announced: meaning of the GMRES bound (which matrices converge fast) next
   lecture; conditioning and stability as the last algebra chapter.
+- algebra-12: extended 9-krylov-subspace-methods (merged the lecturer's
+  unpacking of the GMRES bound into sec:kr-gmres-convergence: exact polynomial
+  reformulation eq:gmres-polynomial, proof steps made explicit, no second
+  proof; m-distinct-eigenvalues promoted to cor:gmres-distinct-eigenvalues;
+  new === "Eigenvalue distribution and convergence" with
+  fig:kr-gmres-clusters; preconditioning only named; plan paragraph points to
+  ch. 10; abstract amended). Created chapter 10-the-conjugate-gradient-method
+  (prefix `cg`; CG gets its own chapter, condition number referenced via
+  def:condition-number, not redefined). Corrections: gradient descent written
+  with x_j = x_(j-1) + alpha_j r_(j-1) and r = Ax - b (wrong sign, book: -);
+  lecturer's CG used d_0 = r_0 and negative alpha_j (correct but awkward):
+  book flips the directions (d_0 = -r_0, alpha_j > 0, d_j = -r_j + beta_j
+  d_(j-1)), same iterates. GD bound: lecturer unsure about the A-norm;
+  standard A-norm result used. Book adds: proofs of norm equivalence, energy
+  identity f(x) - f(x*) = 1/2||x - x*||_A^2, exact line search, Krylov
+  membership (lecturer left as exercise), Galerkin lemma, optimality modulo
+  the residual-orthogonality induction (omitted), finite termination,
+  polynomial CG bound; worked example diag(1,4), b = (4,4) (GD factor 0.6
+  attained, CG exact in 2 steps; checked with numpy); cluster numbers 1/49,
+  9/41 and iteration table checked with numpy. Uncertain: "this means no
+  shortcuts" (read as no revisiting of used directions); transcript ends
+  mid-sentence. No code shown. Announced for algebra-13: ideas of proofs of
+  the CG results (merge, do not duplicate), numerical examples GD/CG/GMRES,
+  preconditioning.
