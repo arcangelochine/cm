@@ -14,7 +14,10 @@
   $Q$ symmetric, the eigenvalues tell everything: whether a minimum
   exists, the steepness along each direction, and the axes of its
   elliptical level sets. With box constraints, however, the problem
-  becomes NP-hard.
+  becomes NP-hard. Finally, a general quadratic
+  $1/2 x^T Q x + q^T x$ with $Q$ positive semidefinite has a minimum
+  exactly when the linear system $Q x = -q$ has a solution: our first
+  optimality condition.
 ]
 
 #chapter(
@@ -1026,4 +1029,353 @@
   avoids examining a number of candidates that grows exponentially
   with $n$. So for a long time we will not consider constraints, not
   even boxes, and we will first study unconstrained problems.
+
+  Here _NP-hard_ has a practical meaning: no known algorithm finds an
+  optimal solution, or even a solution guaranteed to be approximately
+  optimal, in a time that grows only polynomially with the number $n$
+  of variables. All known algorithms need, in the worst case, a time
+  that grows exponentially with $n$, which is hopeless for the large
+  problems we are interested in.
+
+  == Non-Homogeneous Quadratic Functions <sec:lq-nonhomogeneous>
+
+  For a homogeneous quadratic function the answer is simple: the
+  minimum, if it exists, is at the origin. To obtain a more
+  interesting problem we add a linear term, as we did in one variable
+  in @sec:lq-change-variables. From now on we write the general
+  quadratic function of $n$ variables as
+  $ f(x) = 1/2 x^T Q x + q^T x, quad x in RR^n, $ <eq:lq-quadratic-n>
+  where $Q in RR^(n times n)$ is symmetric and $q in RR^n$. The factor
+  $1/2$ is only a convenience: multiplying a function by a positive
+  constant does not move its minima, and with the $1/2$ the formulas
+  below have no factors $2$. As in one variable, we leave out the
+  constant term, because it only moves the graph up or down.
+
+  Which matrices $Q$ should we expect? By @thm:lq-homogeneous-min, if
+  $Q$ has a negative eigenvalue, the quadratic part goes to $-infinity$
+  along the corresponding eigenvector, and we will see that the linear
+  term cannot stop it. A model whose objective goes to $-infinity$ is
+  a broken model (@sec:mo-optimization-problems). So in practice we
+  build our models so that the minimization makes sense, which means
+  that $Q$ is positive semidefinite or, even better, positive
+  definite. Still, we first treat every non-singular $Q$, because the
+  algebra is the same.
+
+  === Non-singular matrices
+
+  Assume that $Q$ is non-singular, that is, none of its eigenvalues is
+  $0$; their signs are arbitrary. We use exactly the trick of
+  @sec:lq-change-variables: a translation of the space that removes
+  the linear term. Set
+  $ z = x + s, quad "that is," quad x = z - s, $ <nonum-eq>
+  with a shift $s in RR^n$ still to be chosen. Substituting and
+  expanding,
+  $ f(z - s) & = 1/2 (z - s)^T Q (z - s) + q^T (z - s) \
+    & = 1/2 z^T Q z - s^T Q z + 1/2 s^T Q s + q^T z - q^T s \
+    & = 1/2 z^T Q z + (q - Q s)^T z + (1/2 s^T Q s - q^T s). $ <eq:lq-translated>
+  In the second line, the two cross terms $-1/2 z^T Q s$ and
+  $-1/2 s^T Q z$ have been merged into $-s^T Q z$: they are equal
+  because $z^T Q s$ is a number, so it equals its transpose
+  $s^T Q^T z = s^T Q z$, as $Q$ is symmetric. In the third line,
+  $s^T Q z = (Q s)^T z$, again by symmetry. The last term does not
+  depend on $z$, so it does not move the minima. The linear term
+  vanishes if $Q s = q$, and since $Q$ is non-singular this system
+  has exactly one solution, $s = Q^(-1) q$. With this shift,
+  $f(z - s) = 1/2 z^T Q z + "const"$ is a homogeneous quadratic
+  function of $z$, and @thm:lq-homogeneous-min tells us everything
+  about it (the factor $1/2$ changes nothing). Its only candidate
+  point is $z = 0$, which corresponds to $x = -s = -Q^(-1) q$.
+
+  #proposition(title: "Quadratic functions with a non-singular matrix")[
+    Let $Q in RR^(n times n)$ be symmetric and non-singular, let
+    $q in RR^n$, and let $f$ be as in @eq:lq-quadratic-n. If
+    $Q succ 0$, the point $-Q^(-1) q$ is the unique minimum of $f$, and
+    $f$ is unbounded above. If $Q prec 0$, the point $-Q^(-1) q$ is the
+    unique maximum of $f$, and $f$ is unbounded below. If $Q$ is
+    indefinite, $f$ has neither a minimum nor a maximum.
+  ] <prop:lq-nonsingular-quadratic>
+
+  #proof[
+    By @eq:lq-translated with $s = Q^(-1) q$, we have
+    $f(x) = 1/2 (x + s)^T Q (x + s) + c$ for every $x$, with a constant
+    $c$. The map $x |-> x + s$ is a bijection of $RR^n$, so $f$ has a
+    minimum (a maximum) at $x$ exactly when the homogeneous function
+    $z |-> 1/2 z^T Q z$ has one at $z = x + s$. By
+    @thm:lq-homogeneous-min, for $Q succ 0$ the only minimum is $z = 0$,
+    that is, $x = -s = -Q^(-1) q$, and there is no maximum; the case
+    $Q prec 0$ is symmetric; for $Q$ indefinite there is neither.
+  ]
+
+  In other words, the bowl of a positive definite quadratic function
+  is the bowl of $1/2 x^T Q x$ moved so that its bottom is at
+  $-Q^(-1) q$. The optimal value is obtained by putting $x^* =
+  -Q^(-1) q$ into $f$: $f^* = 1/2 q^T Q^(-1) q - q^T Q^(-1) q =
+  -1/2 q^T Q^(-1) q$.#extra In the indefinite case the point
+  $-Q^(-1) q$ still exists, but it is neither a minimum nor a maximum:
+  through it, some lines see the function as a parabola that opens
+  upward and others as a parabola that opens downward. Such a point is
+  a _saddle point_ (right part of @fig:lq-degenerate, moved to
+  $-Q^(-1) q$); we will meet saddle points again.
+
+  #example(title: "A non-homogeneous quadratic function")[
+    Let
+    $ Q = mat(6, -2; -2, 6), quad q = vec(10, 5). $ <nonum-eq>
+    This matrix has the eigenvalues $8$ and $4$ of $Q_1$ in
+    @ex:lq-three-forms, with the eigenvectors exchanged: now
+    $Q [1, -1]^T = 8 [1, -1]^T$ and $Q [1, 1]^T = 4 [1, 1]^T$. So
+    $Q succ 0$, and the unique minimum solves $Q x = -q$. Since
+    $Q^(-1) = 1/32 mat(6, 2; 2, 6)$,
+    $ x^* = -Q^(-1) q = -1/32 vec(70, 50) = vec(-2.1875, -1.5625),
+    quad f^* = 1/2 q^T x^* = -14.84375. $ <nonum-eq>
+    (For a solution of $Q x = -q$ we have $1/2 x^(* T) Q x^* =
+    -1/2 q^T x^*$, so $f^* = 1/2 q^T x^*$.)#extra The level sets are ellipses
+    centered at $x^*$, with the short axis along $[1, -1]^T$ and the
+    long axis along $[1, 1]^T$. We will use this function again to
+    test an algorithm in @sec:gm-experiments.
+  ] <ex:lq-nonhomogeneous>
+
+  With box constraints nothing new happens: the translation
+  $z = x + s$ turns a box into another box, so the problem becomes a
+  homogeneous quadratic problem on a box, which is as hard as the one
+  discussed in the previous section.
+
+  === Singular matrices: kernel and image
+
+  The interesting case is when $Q$ is singular. Let us keep $Q
+  succ.eq 0$, so that its eigenvalues are of two kinds: the good ones,
+  strictly positive, and the bad ones, equal to $0$. Negative
+  eigenvalues are excluded, because with them there is no minimum at
+  all (we prove this below). In two variables there can be one
+  eigenvalue of each kind; in a thousand variables there could be,
+  for example, $900$ positive eigenvalues and $100$ zero eigenvalues.
+
+  Recall the picture of @sec:lq-quadratic-shape. The level sets of a
+  positive definite form are ellipses whose half-axes, along the
+  eigenvectors, are proportional to $1 \/ sqrt(lambda_i)$: the smaller
+  the eigenvalue, the longer the axis. When an eigenvalue becomes $0$,
+  the axis becomes infinitely long and the ellipses become pairs of
+  parallel lines (left part of @fig:lq-degenerate). Along the
+  eigenvector $u$ of the zero eigenvalue, the homogeneous function does
+  not change, and the whole line through the origin along $u$ is made
+  of minima.
+
+  What does the linear term do along such a direction? Take any point
+  $x$ and any vector $u$ with $Q u = 0$, and look at the tomography of
+  $f$ at $x$ along $u$:
+  $ f(x + alpha u) & = 1/2 (x + alpha u)^T Q (x + alpha u)
+      + q^T (x + alpha u) \
+    & = f(x) + alpha (Q x + q)^T u + 1/2 alpha^2 u^T Q u
+      = f(x) + alpha q^T u. $ <eq:lq-kernel-tomography>
+  The quadratic term is $0$ because $Q u = 0$, and
+  $(Q x)^T u = x^T Q u = 0$ for the same reason. So along a direction
+  where the quadratic part is flat, only the linear part remains, and
+  a linear function has no minimum unless its slope $q^T u$ is $0$.
+  This is a general rule: when we add a quadratic and a linear
+  function, the quadratic part wins far from the origin, because
+  $alpha^2$ grows faster than $alpha$, except along the directions
+  where the quadratic part vanishes. There the linear part decides,
+  and if it is not flat, $f$ goes to $-infinity$. In two variables,
+  with $Q u_2 = 0$, the function has a minimum only if $q$ is
+  orthogonal to $u_2$. In general, $q$ must be orthogonal to every
+  eigenvector with eigenvalue $0$.
+
+  To state this cleanly we need the two subspaces of
+  @sec:svd-subspaces, the kernel $ker(Q) = {x : Q x = 0}$ and the
+  image $Im(Q) = {Q x : x in RR^n}$. By definition, the system
+  $Q x = w$ has a solution exactly when $w in Im(Q)$. For a symmetric
+  matrix both subspaces can be read from the eigenvectors.
+
+  #proposition(title: "Kernel and image of a symmetric matrix")[
+    Let $Q = U D U^T$ be symmetric (@thm:spectral), with orthonormal
+    eigenvectors $u_1, dots, u_n$ and eigenvalues
+    $lambda_1, dots, lambda_n$. Then $ker(Q)$ is spanned by the
+    eigenvectors $u_i$ with $lambda_i = 0$, and $Im(Q)$ is spanned by
+    the eigenvectors $u_i$ with $lambda_i != 0$. Moreover, every
+    $v in RR^n$ can be written in exactly one way as $v = v_0 + v_+$
+    with $v_0 in ker(Q)$ and $v_+ in Im(Q)$, and then $v_0^T v_+ = 0$.
+  ] <prop:lq-kernel-image>
+
+  #proof(extra: true)[
+    The idea is to write everything in the basis of eigenvectors.
+    Since the $u_i$ form an orthonormal basis, every $x$ is
+    $x = sum_i (u_i^T x) u_i$, and then
+    $Q x = sum_i lambda_i (u_i^T x) u_i$. The terms with $lambda_i = 0$
+    disappear, so $Q x$ is a combination of the $u_i$ with
+    $lambda_i != 0$. Because the $u_i$ are linearly independent, $Q x
+    = 0$ holds exactly when $u_i^T x = 0$ for every $i$ with
+    $lambda_i != 0$, that is, when $x$ is a combination of the $u_i$
+    with $lambda_i = 0$; this is the first claim. For the second, we
+    have just seen that every $Q x$ lies in the span of the $u_i$ with
+    $lambda_i != 0$. Conversely, a vector $w = sum_(lambda_i != 0) c_i
+    u_i$ of this span equals $Q x$ for
+    $x = sum_(lambda_i != 0) (c_i \/ lambda_i) u_i$. For the third
+    claim, let $v_0$ collect the terms of $v = sum_i (u_i^T v) u_i$
+    with $lambda_i = 0$ and $v_+$ the others; they are orthogonal
+    because different $u_i$ are, and the decomposition is unique
+    because the coefficients in a basis are unique.
+  ]
+
+  In words, the eigenvectors split the space into two orthogonal
+  parts. On the kernel part, $Q$ acts as zero; on the image part, it
+  acts as an invertible map. The system $Q x = w$ can be solved only
+  if $w$ has no component in the kernel, because $Q$ can never produce
+  such a component.
+
+  Now we repeat the translation trick, but we can no longer solve
+  $Q s = q$ if $q$ has a kernel component. So we split
+  $q = q_0 + q_+$ with $q_0 in ker(Q)$ and $q_+ in Im(Q)$, and we
+  remove only the part that can be removed: we choose $s$ with
+  $Q s = q_+$, which is possible because $q_+ in Im(Q)$. Then the
+  linear coefficient in @eq:lq-translated is $q - Q s = q_0$, and
+  $ f(z - s) = 1/2 z^T Q z + q_0^T z + "const". $ <eq:lq-singular-translated>
+  The term $q_0^T z$ cannot be removed by any translation. If
+  $q_0 = 0$, the function is a homogeneous quadratic in $z$ plus a
+  constant, with infinitely many minima along the kernel. If
+  $q_0 != 0$, the function goes to $-infinity$ along $-q_0$, which lies
+  in the kernel. This is the algebraic version of the picture above.
+
+  #theorem(title: "Minima of a quadratic function")[
+    Let $Q in RR^(n times n)$ be symmetric, $q in RR^n$, and $f$ as in
+    @eq:lq-quadratic-n.
+
+    (i) If $Q$ has a negative eigenvalue, $f$ has no minimum.
+
+    (ii) Let $Q succ.eq 0$. Then $f$ has a minimum if and only if
+    $q in Im(Q)$, that is, if and only if the linear system
+    $ Q x = -q $ <eq:lq-optimality>
+    has a solution. In this case the minima of $f$ are exactly the
+    solutions of @eq:lq-optimality: if $x^*$ is one of them, the set
+    of minima is $x^* + ker(Q) = {x^* + v : v in ker(Q)}$. The minimum
+    is unique if and only if $Q succ 0$, and then $x^* = -Q^(-1) q$.
+
+    (iii) If $Q succ.eq 0$ and $q in.not Im(Q)$, then $f$ is unbounded
+    below.
+  ] <thm:lq-quadratic-optimality>
+
+  #proof[
+    The idea is to remove, by a translation, as much of the linear term
+    as possible, and to look at what is left.
+
+    (i) Let $Q u = lambda u$ with $lambda < 0$ and $norm(u)_2 = 1$. As
+    in @eq:lq-kernel-tomography, for any $x$,
+    $f(x + alpha u) = f(x) + alpha (Q x + q)^T u + 1/2 lambda alpha^2$,
+    a parabola in $alpha$ that opens downward. It goes to $-infinity$,
+    so no point is a minimum.
+
+    (ii) and (iii). Split $q = q_0 + q_+$ as in @prop:lq-kernel-image, choose
+    $s$ with $Q s = q_+$, and write $x = z - s$, so that
+    @eq:lq-singular-translated holds with a constant $c$. First let
+    $q_0 = 0$. Then $f(x) = 1/2 z^T Q z + c >= c$, because
+    $Q succ.eq 0$, with equality exactly when $z^T Q z = 0$. In the
+    eigenvector basis, $z^T Q z = sum_i lambda_i (u_i^T z)^2$ with all
+    $lambda_i >= 0$, so $z^T Q z = 0$ exactly when $u_i^T z = 0$ for
+    every $lambda_i > 0$, that is, when $z in ker(Q)$
+    (@prop:lq-kernel-image). So the minima are the points
+    $x = z - s$ with $Q z = 0$. For such $x$, $Q x = Q z - Q s = -q_+
+    = -q$. Conversely, if $Q x = -q$, then $Q (x + s) = -q + q_+ = 0$,
+    so $z = x + s$ is in the kernel. Hence the minima are exactly the
+    solutions of @eq:lq-optimality. Two solutions differ by a vector
+    of the kernel (@prop:ls-solution-set), which gives the set
+    $x^* + ker(Q)$; it is a single point exactly when
+    $ker(Q) = {0}$, that is, when no eigenvalue is $0$, which for
+    $Q succ.eq 0$ means $Q succ 0$.
+
+    Now let $q_0 != 0$, which is the same as $q in.not Im(Q)$. Take
+    $z = -t q_0$ with $t > 0$. Since $Q q_0 = 0$,
+    @eq:lq-singular-translated gives $f(z - s) = -t norm(q_0)_2^2 + c$,
+    which goes to $-infinity$ as $t -> infinity$. Finally, $q in Im(Q)$
+    is the same as $-q in Im(Q)$, which is the same as the solvability
+    of @eq:lq-optimality.
+  ]
+
+  The value at a minimum is $f^* = 1/2 q^T x^*$ for any solution $x^*$
+  of @eq:lq-optimality, as in @ex:lq-nonhomogeneous.#extra
+
+  #example(title: "A singular quadratic function, with and without a minimum")[
+    Take the positive semidefinite matrix $Q_2 = mat(4, 4; 4, 4)$ of
+    @ex:lq-three-forms, with eigenvalues $8$ and $0$. Its image is
+    spanned by $u_1 = [1, 1]^T \/ sqrt(2)$, its kernel by
+    $u_2 = [-1, 1]^T \/ sqrt(2)$.
+
+    With $q = [4, 4]^T$, the vector $q$ lies in the image, and
+    $f(x) = 2 (x_1 + x_2)^2 + 4 (x_1 + x_2)$. The system
+    $Q_2 x = -q$ reduces to the single equation $x_1 + x_2 = -1$, so
+    every point of this line is a minimum, with value $f^* = 2 - 4 =
+    -2$.
+
+    With $q = [4, 0]^T$, the split of @prop:lq-kernel-image is
+    $q_0 = [2, -2]^T$ and $q_+ = [2, 2]^T$, and $q_0 != 0$. The system
+    $Q_2 x = -q$ would require $4 (x_1 + x_2) = -4$ and
+    $4 (x_1 + x_2) = 0$ at the same time, so it has no solution. Indeed
+    $f(x) = 2 (x_1 + x_2)^2 + 4 x_1$, and along the kernel direction,
+    at the points $x = t [-1, 1]^T$, we get $f = -4 t$, which goes to
+    $-infinity$. @fig:lq-singular shows the two cases.
+  ] <ex:lq-singular-quadratic>
+
+  #figure(grid(columns: 2, column-gutter: 1.5em,
+    diagram(length: 1cm, {
+      import cetz.draw: *
+      fig-axes((-2.6, -2.6), (2.6, 2.6))
+      for w in (-3, -2, 0, 1) {
+        let lo = calc.max(-2.4, w - 2.4)
+        let hi = calc.min(2.4, w + 2.4)
+        line((lo, w - lo), (hi, w - hi), stroke: fig-colors.primary)
+      }
+      line((1.4, -2.4), (-2.4, 1.4),
+        stroke: (paint: fig-colors.tertiary, thickness: 1.2pt,
+          dash: "dashed"))
+      content((-2.4, 1.4), text(fill: fig-colors.tertiary, $f = -2$),
+        anchor: "south")
+      content((1.2, -0.2), text(fill: fig-colors.primary, $f = 0$),
+        anchor: "west")
+      content((2.4, -1.4), text(fill: fig-colors.primary, $f = 6$),
+        anchor: "west")
+    }),
+    diagram(length: 1cm, {
+      import cetz.draw: *
+      fig-axes((-2.6, -2.6), (2.6, 2.6))
+      for c in (-4, 0, 4) {
+        let pts = range(0, 121).map(k => {
+          let t = -3 + k * 6 / 120
+          let x1 = (c - 2 * t * t) / 4
+          (x1, t - x1)
+        }).filter(p => calc.abs(p.at(0)) <= 2.4 and calc.abs(p.at(1)) <= 2.4)
+        line(..pts, stroke: fig-colors.primary)
+      }
+      content((1, -1), text(fill: fig-colors.primary, $f = 4$),
+        anchor: "west")
+      content((-2.2, 0.9), text(fill: fig-colors.primary, $f = -4$),
+        anchor: "south")
+      fig-vector((0.3, -0.3), (-1.7, 1.7), label: $-q_0$,
+        color: fig-colors.secondary, label-anchor: "south-east")
+    })),
+    caption: [Level sets of $f(x) = 1/2 x^T Q_2 x + q^T x$ for the
+    singular matrix $Q_2 = mat(4, 4; 4, 4)$. Left: $q = [4, 4]^T$ lies
+    in the image of $Q_2$; the level sets are parallel lines, and every
+    point of the dashed line $x_1 + x_2 = -1$ is a minimum. Right:
+    $q = [4, 0]^T$ has the kernel component $q_0 = [2, -2]^T$; the
+    level sets $f = -4, 0, 4$ are parabolas, and $f$ decreases without
+    end along $-q_0$.]) <fig:lq-singular>
+
+  #important-box[
+    For $Q succ.eq 0$, the minima of $f(x) = 1/2 x^T Q x + q^T x$ are
+    exactly the solutions of the linear system $Q x = -q$. If the
+    system has a unique solution ($Q succ 0$), it is the unique
+    minimum; if it has infinitely many, they are all minima; if it has
+    none ($q in.not Im(Q)$), the function is unbounded below. This is
+    our first optimality condition: it describes exactly what an
+    optimal solution looks like.
+  ]
+
+  This single equation shows why this book has two parts. Solving
+  $Q x = -q$ is a problem of numerical linear algebra, and Part I
+  explains how to solve it or how to detect that it has no solution.
+  Finding the minimum of $f$ is a problem of optimization. They are the
+  same problem seen from two sides: @sec:cg-minimization went from the
+  linear system to the quadratic function (with $A = Q$ and $b = -q$),
+  and here we went the other way. As announced in
+  @sec:mo-optimality, knowing how an optimal solution is made is the
+  first step towards an algorithm that finds it. In the next chapter
+  we use this optimality condition to build our first optimization
+  algorithm.
 ]
