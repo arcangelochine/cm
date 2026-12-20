@@ -16,6 +16,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-7_transcript_raw.txt | — | linear systems: solvability, kernel, invertibility, never form inverse (backslash); diagonal/triangular/orthogonal systems, forward/backward substitution (n^2); direct vs iterative; LU via Gaussian elimination, Gauss matrices, cost 2/3 n^3; zero/small pivots, permutations, PA = LU, backward error, partial pivoting, growth, complete pivoting; solving with QR and SVD; cost comparison | 6-direct-methods-for-linear-systems (new) | 2026-12-20 |
 | algebra-8_transcript_raw.txt | — | LDL^T for symmetric, Cholesky for SPD, costs; sparse matrices (storage, sum, matvec), adjacency matrix; LU of tridiagonal/banded, O(n) solve; sparse triangular solve; envelope theorem; arrow matrices and reordering; elimination game; minimum degree; reverse Cuthill–McKee | 6-direct-methods-for-linear-systems (extended), 7-sparse-linear-systems (new) | 2026-12-20 |
 | algebra-9_transcript_raw.txt | — | linear least squares: definition, residual, examples (unreachable target, diet, NBA salaries, polynomial fitting/Vandermonde); full column rank <=> A^T A SPD; normal equations via gradient, Cholesky algorithm and cost; QR method (thin QR, R_0 x = Q_0^T b), cost; geometric picture (orthogonal projection) | 8-linear-least-squares-problems (new) | 2026-12-20 |
+| algebra-10_transcript_raw.txt | — | LS recap; normal eq. <-> QR equivalence; LS via SVD (full rank, cost); rank-deficient LS, minimum-norm solution A^dagger b; numerical rank; sensitivity to small singular values; normal eq. square singular values; Tikhonov regularization (augmented LS, singular values); recap direct methods; iterative methods intro (GMRES, MINRES, CG); Krylov subspaces, dimension, polynomial characterization | 8-linear-least-squares-problems (extended), 9-krylov-subspace-methods (new) | 2026-12-20 |
 
 ## Notes
 
@@ -168,3 +169,26 @@ changes to the book (chapters split, merged or moved).
   (minimum-norm solution); book mentions Octave `pinv(A) * b`. Announced: SVD
   method for rank-deficient problems next lecture (merge into ch. 8), better
   projection picture, stability of normal equations later.
+- algebra-10: extended 8-linear-least-squares-problems (normal eq. <-> QR
+  paragraph in sec:lsq-qr; new sec:lsq-svd and sec:lsq-regularization;
+  abstract updated; closes the rank-deficient / min-norm thread of algebra-9).
+  Created chapter 9-krylov-subspace-methods (prefix `kr`, iterative methods
+  for linear systems get their own chapter). Lecturer wrote A as n×m; book
+  keeps m×n. Projection picture already in sec:lsq-geometry (merged, nothing
+  new). Corrections: "projection = A^T b" for orthonormal columns (is A A^T b;
+  coordinates A^T b); augmented matrix size heard garbled (is (m+n)×n);
+  "MINRES for general, CG for asymmetric" (GMRES general, MINRES symmetric, CG
+  SPD); "you cannot obtain any vector" in the polynomial characterization
+  (can); "Euclidean/triloque/3D subspace" = Krylov. Lecturer's 3×3 numerical
+  rank example kept (U, V 3×3 assumed); his "10,000×10,000 too large" replaced
+  by n = 10^5 numbers. Book adds: theorem for every shape/rank with proof via
+  y = V^T x, solution set A^dagger b + ker(A), 2x2 rank-deficient example +
+  figure, numerical rank definition with Eckart–Young justification and Octave
+  `rank` default tolerance, Tikhonov SVD filter formula and limit alpha -> 0,
+  comparison table, prop:kr-invariant (x* in K_j when growth stops), residual
+  polynomial, why the monomial basis is poor (lecturer only said "horrible
+  basis, explained later"; merge his explanation when it comes). In-class
+  exercise (normal eq. and singular values of [A; alpha I]) solved in the
+  book. No code shown in class; Octave mentioned in prose only. Announced:
+  theory of Krylov subspaces and good (orthonormal) bases, GMRES/MINRES/CG and
+  their analysis via polynomials over the next lectures.

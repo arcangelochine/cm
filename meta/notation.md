@@ -47,6 +47,9 @@ the chapters already written (note the change in `meta/ledger.md`).
 | Symmetric / SPD factorizations | $A = L D L^T$ ($L$ unit lower triangular, $D$ = pivots $d_k$); Cholesky $A = L L^T$ ($L$ lower triangular, positive diagonal); next to $L D L^T$ the Cholesky factor is $\tilde L = L D^{1/2}$; Octave `chol` gives $R = L^T$ | `L D L^T`, `tilde(L)`, `D^(1/2)` |
 | Sparse matrices | $\operatorname{nnz}(A)$ number of nonzeros; $J_i(A)$ leftmost nonzero column of row $i$; envelope $\operatorname{Env}(A)$; bandwidth $p$; reordered matrix $\tilde A = P A P^T$ | `op("nnz")(A)`, `J_i (A)`, `op("Env")(A)`, `tilde(A)` |
 | Least squares | $\min_x \lVert Ax-b\rVert_2$, $A \in \mathbb{R}^{m\times n}$ ($m \ge n$ when full column rank); residual $r = Ax - b$ (this sign); solution $x^*$; normal equations $A^T A x = A^T b$; QR blocks $Q = [Q_0, Q_1]$, $R = [R_0; 0]$; Vandermonde $V$, coefficients $c$ | `x^*`, `r`, `Q_1`, `V c - y` |
+| Least squares via SVD | blocks $U = [U_0, U_1]$, $\Sigma = [\Sigma_0; 0]$ ($m \ge n$); in proofs $y = V^T x$, $c = U^T b$; minimum-norm solution $x^\dagger = A^\dagger b$; numerical rank with tolerance $\tau$ | `U_1`, `Sigma_0`, `x^dagger`, `tau` |
+| Tikhonov regularization | parameter $\alpha > 0$, penalty $\alpha^2 \lVert x \rVert_2^2$, solution $x_\alpha$; augmented matrix $[A; \alpha I_n]$ | `alpha`, `x_alpha`, `mat(A; alpha I_n)` |
+| Krylov subspaces | $\mathcal{K}_j(A, b) = \operatorname{span}(b, Ab, \dots, A^{j-1} b)$; approximations $x_j \in \mathcal{K}_j$; residual polynomial $q$ with $q(0) = 1$, $b - A x_j = q(A) b$ | `cal(K)_j (A, b)`, `x_j`, `q(A) b` |
 | Submatrix indexing | $A(k{:}m, j)$ (Octave-style, rows $k..m$ of column $j$), used in algorithms | `A(k:m, j)` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
@@ -102,6 +105,10 @@ gradient descent). Record any term whose choice is non-obvious below.
 | envelope | profile (not used) | def:envelope |
 | elimination game; minimum degree ordering (AMD for approximate); reverse Cuthill–McKee (RCM) | | sec:sp-elimination-game, sec:sp-orderings |
 | linear least squares problem; residual; full column rank; normal equations; Vandermonde matrix; orthogonal projection | least-squares (hyphen only as adjective, not used) | sec:lsq-problem, def:full-column-rank, thm:normal-equations, sec:lsq-geometry |
+| minimum-norm solution; numerical rank | | thm:lsq-min-norm, def:numerical-rank |
+| Tikhonov regularization; regularization parameter | ridge regression (mentioned once as synonym) | def:tikhonov |
+| Krylov subspace; monomial basis | | def:krylov, sec:kr-krylov |
+| iterative method; GMRES, MINRES, conjugate gradient (CG) | | sec:kr-iterative, tab:kr-methods |
 
 ## Template note
 
