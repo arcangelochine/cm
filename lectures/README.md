@@ -18,6 +18,11 @@ a sortable prefix, preferably the date:
 The optional suffix after the date is free text. Plain text (`.txt`) or
 Markdown (`.md`) work best; the transcript may be in any language.
 
+**Digests.** Agents clean each transcript (speech-to-text errors, spoken
+formulas, false starts) into `digests/<name>.md`, a short structured
+summary used to write the book. Digests are private too, and are reused if
+a lecture is processed again; delete one to force a fresh cleaning.
+
 **Workflow.** Drop new files here, then ask the agent to update the book
 (`/update-book` in Claude Code, or "aggiorna il libro"). Processed lectures are
 tracked in `../meta/ledger.md`; to force a lecture to be processed again,

@@ -25,6 +25,7 @@ is written in `book.language`, whatever the language of the transcripts.
 ```
 course.toml          course data (single source of truth)
 lectures/            raw transcripts (input, private, never edited by agents)
+lectures/digests/    cleaned digests of the transcripts (private, step 4)
 book/main.typ        entry point: part/chapter ORDER lives only here
 book/lib.typ         the only template layer (bookly + environments + operators)
 book/preface.typ     front matter
@@ -53,10 +54,10 @@ any language). The update is **additive and iterative**, and must be
 ### 1. Find pending lectures
 
 `ls lectures/` and compare with `meta/ledger.md`. Pending = not in the ledger
-(ignore `lectures/README.md`). If the owner named specific files, process only
-those. If none are pending, say so and stop. Process pending lectures in
-**file-name order** (= chronological order), one at a time, because later
-lectures build on earlier ones.
+(ignore `lectures/README.md` and the `lectures/digests/` folder). If the owner
+named specific files, process only those. If none are pending, say so and stop.
+Process pending lectures in **file-name order** (= chronological order), one at
+a time, because later lectures build on earlier ones.
 
 ### 2. Choose how to run the batch
 
@@ -78,34 +79,92 @@ Read `course.toml`, `meta/book-map.md`, `meta/notation.md`, and the *Notes* of
 `meta/ledger.md`. Read `meta/syllabus.md` only if placement is unclear. Do
 **not** read chapters wholesale: the book map tells you what exists and where.
 
-### 4. Read and analyze the transcript
+### 4. Clean the transcript into a digest
+
+Raw transcripts are produced by speech-to-text from recordings of uneven
+quality. Before anything is written into the book, each transcript is
+**cleaned into a digest**: `lectures/digests/<file stem>.md`. The digest is
+the only input of step 5, and it is private like the transcripts (the whole
+`lectures/` folder is git-ignored).
+
+**If a complete digest already exists** (it ends with
+`<!-- digest complete -->`), use it and skip this step: do not re-read the
+transcript. If an incomplete one exists (a run was interrupted), resume
+reading right after its last `<!-- read up to line N -->` marker.
 
 1. **Measure first:** `wc -lw lectures/<file>`. Automatic transcripts are often
    a handful of enormous lines, which cannot be read in pieces. If any line is
    longer than ~500 characters, read through
    `fold -s -w 120 lectures/<file> | sed -n '<a>,<b>p'`; otherwise use your
    file-reading tool with offset/limit. Read in chunks of about 6 000 words,
-   **once, in full**, never re-reading a chunk.
-2. **Expect noise.** Speech-to-text mangles math ("eigen values", "a transpose
-   a", "the norm two of x", "lambda max", "big O of n cubed"), names
-   ("Householder" → "house holder", "Krylov" → "creel of") and mixes
-   languages. Reconstruct the intended mathematics from context and standard
-   knowledge. Formulas read aloud are often incomplete: rebuild the correct
-   statement, do not transcribe the fragments.
+   **once, in full**, never re-reading a chunk. Write the digest
+   incrementally: after each chunk, append its cleaned content followed by
+   `<!-- read up to line N -->` (N = last line read, in the same numbering
+   you read with), then move on. After the last chunk, append the
+   *Uncertain* and *Logistics* sections and `<!-- digest complete -->`.
+2. **Clean the noise.** Expect, and repair:
+   - *Mangled terms and names*: "eigen values", "house holder" (Householder),
+     "creel of" (Krylov), "lip sheets" (Lipschitz), "hassian" (Hessian),
+     "ortho normal", "big O of n cubed". Use the course topic, the
+     surrounding sentences and standard terminology to find the intended word.
+   - *Formulas read aloud*: "a transpose a x equals a transpose b",
+     "the norm two of x squared", "lambda max over lambda min". Rebuild the
+     full, correct formula in Typst math syntax; spoken formulas are often
+     incomplete or ambiguous (where does the square root end?), so check them
+     against the derivation and against standard results.
+   - *Board references*: "this term here", "if I put this here", "as you see".
+     Infer what was written on the board from the flow of the argument; if it
+     cannot be inferred, mark it `[?]`.
+   - *Self-corrections and false starts*: "it's A, no wait, A transpose" —
+     keep only the final, correct version.
+   - *Speech artifacts*: filler words, repetitions, timestamps, speaker
+     labels, `[inaudible]`, overlapping voices, mixed languages. Remove them;
+     keep the content.
+   - *Lecturer mistakes*: a wrong sign, index or claim that the lecturer did
+     not notice. Write the correct version and mark it `[corrected: …]`.
 3. **Triage the content.** Keep: definitions, theorems, proofs, derivations,
    algorithms, costs, examples, intuitions, applications, warnings about
    common mistakes, and the substance of students' questions when the answer
-   clarifies something. Drop: course logistics (exam dates, rooms, project
-   rules, grading, schedules, office hours), technical glitches, jokes,
-   repetitions. Logistics never enter the book (see House style); record the
-   useful ones in the ledger *Notes*.
-4. **Build a coverage checklist** (in your head or scratch, not in the repo):
-   every item kept above. The exam can probe any thread the lecturer pulled
-   on, so when in doubt, include it. Note what the lecturer *stressed* (said
-   was important, repeated, "this is a typical exam question"): it deserves
-   prominence (see House style).
+   clarifies something (never students' names). Drop: technical glitches,
+   jokes, repetitions. Course logistics (exam dates, rooms, project rules,
+   grading, schedules, office hours) go only in the digest's *Logistics*
+   section and in the ledger *Notes*; they never enter the book.
+4. **Digest format.** Terse notes, not prose, typically 15–25% of the
+   transcript's length; bullets and fragments are fine here. Structure:
+
+   ```markdown
+   # <file name> — digest
+   ## Topics
+   <one line: the topics in order>
+   ## Content
+   <appended chunk by chunk; cleaned content grouped by topic: definitions,
+   statements, proof steps, algorithms, costs, examples (with their numbers),
+   intuitions. Formulas in Typst math. Mark what the lecturer stressed `[!]`>
+   ## Uncertain
+   <each passage that could not be reconstructed with confidence, with a
+   short quote (≤ 15 words) and your best interpretation>
+   ## Logistics
+   <course logistics heard in the lecture, if any>
+   <!-- digest complete -->
+   ```
+
+   Markers: `[!]` stressed by the lecturer (said important, repeated, "typical
+   question") — it deserves prominence in the book (see House style); `[?]`
+   uncertain; `[corrected: …]` lecturer error fixed; `[fixed: "heard" → term]`
+   only for non-obvious repairs a reviewer might want to check.
+5. **Confidence rule.** Never present a guess as something the lecture said.
+   If a passage stays uncertain but the topic is clear, the book uses the
+   correct standard treatment of that topic; if even the topic is unclear,
+   leave it out of the book. List every `[?]` in your final report.
+
+The digest doubles as the coverage checklist for step 5: every item in
+*Content* must end up in the book.
 
 ### 5. Write
+
+Work from the digest. Do not re-read the raw transcript; if one digest item
+is too thin to write from, find that passage with `grep -n` on a keyword and
+read only those few lines.
 
 1. **Place each item** using the book map: an existing section, a new section
    of an existing chapter, or a new chapter. Chapters are **per topic, not per
@@ -143,9 +202,9 @@ render pages to images unless a layout problem can only be judged visually.
 
 Report to the owner in `owner.language` from `course.toml`, in at most ~15
 lines: lectures processed; chapters created or extended (with section
-titles); anything uncertain (passages you could not reconstruct, statements
-of the lecturer you corrected, placement choices worth reviewing); exam
-logistics you noted. Do not paste book content in the chat. Do **not**
+titles); anything uncertain (every `[?]` of the digests, every
+`[corrected: …]`, placement choices worth reviewing); course logistics you
+noted. Do not paste book content in the chat. Do **not**
 commit: the owner reviews and commits (offer it at the end).
 
 ## Rules
@@ -169,17 +228,19 @@ commit: the owner reviews and commits (offer it at the end).
 
 ### Privacy
 
-- Never edit files in `lectures/`.
-- Transcripts are **private**: never commit, push, quote at length or upload
-  them anywhere (they are git-ignored; never override that with `git add -f`).
-  The book must not reproduce transcript passages verbatim beyond short
-  phrases, nor contain names of students or other personal details heard in
-  the recordings.
+- Never edit the transcripts in `lectures/`; the only files agents create
+  there are the digests in `lectures/digests/`.
+- Transcripts and digests are **private**: never commit, push, quote at length
+  or upload them anywhere (they are git-ignored; never override that
+  with `git add -f`). The book must not reproduce transcript passages verbatim beyond
+  short phrases, nor contain names of students or other personal details heard
+  in the recordings.
 
 ### Token discipline (summary)
 
 Meta files are your memory: keep them current and terse, and trust them
-instead of re-reading the book. Read each transcript once; read chapters only
+instead of re-reading the book. Read each transcript once, digest it, and
+write from the digest; reuse an existing digest; read chapters only
 in the ranges you edit; never read `build/` or the PDF; one compile per batch
 (plus fixes); no content pasted in chat; sub-agents only as described in
 step 2.
@@ -266,8 +327,9 @@ in their own words after one careful reading?
 
 ### Quality bar
 
-Before moving on from a section you wrote, check it against this list (clarity counts as much as correctness) (on
-the text already in your context, without re-reading files):
+Before moving on from a section you wrote, check it against this list, on the
+text already in your context and without re-reading files. Clarity counts as
+much as correctness.
 
 1. **Motivation**: does the reader know why this concept or method exists and
    what problem it solves, before the formal statement?
