@@ -16,7 +16,7 @@ the chapters already written (note the change in `meta/ledger.md`).
 | Entries | $a_{ij}$ or $A_{ij}$ | `a_(i j)` |
 | Transpose / conj. transpose | $A^T$, $A^*$ | `A^T`, `A^*` |
 | Identity | $I$ (or $I_n$) | `I_n` |
-| Inner product | $x^T y$ (or $\langle x, y \rangle$ when abstract) | `x^T y`, `angle.l x, y angle.r` |
+| Inner product | $x^T y$ (or $\langle x, y \rangle$ when abstract) | `x^T y`, `chevron.l x, y chevron.r` |
 | Norms | $\lVert x \rVert$, $\lVert x \rVert_2$, $\lVert A \rVert_F$ | `norm(x)_2`, `norm(A)_F` |
 | Iterates of an algorithm | $x_k$ (subscript); components then written $[x_k]_i$ | `x_k`, `[x_k]_i` |
 | Objective function | $f : \mathbb{R}^n \to \mathbb{R}$ | `f: RR^n -> RR` |

@@ -2,7 +2,11 @@
 
 Instructions for any coding agent (Claude Code, Codex, …) working on this
 repository. Read this file fully before doing anything else. It overrides any
-generic "lecture transcript → chapter" skill or habit you may have.
+generic "lecture transcript → chapter" skill or habit you may have. It is
+meant to be complete: if you follow it, the owner should not need to steer
+you. When a situation is genuinely not covered, choose the option that best
+serves a student preparing the exam from this book alone, do it, and mention
+the choice in your final report.
 
 ## What this repository is
 
@@ -20,7 +24,7 @@ is written in `book.language`, whatever the language of the transcripts.
 
 ```
 course.toml          course data (single source of truth)
-lectures/            raw transcripts (input, never edited by agents)
+lectures/            raw transcripts (input, private, never edited by agents)
 book/main.typ        entry point: part/chapter ORDER lives only here
 book/lib.typ         the only template layer (bookly + environments + operators)
 book/preface.typ     front matter
@@ -37,111 +41,212 @@ Build: `make` (→ `build/<course.short>.pdf`), or
 `typst compile --root . book/main.typ build/<short>.pdf` (the root must be the
 repository, so that `book/lib.typ` can read `/course.toml`).
 
+Never read `build/`, `.git/` or the PDF: they cost tokens and tell you nothing
+the sources and the compiler output do not.
+
 ## The update procedure
 
 Triggered when the owner says so (e.g. `/update-book`, "update the book" in
-any language).
-The update is **additive and iterative**, and must be **token-frugal**.
+any language). The update is **additive and iterative**, and must be
+**token-frugal**.
 
-1. **Find pending lectures.** `ls lectures/` and compare with
-   `meta/ledger.md`. Pending = not in the ledger (ignore `lectures/README.md`).
-   If the owner named specific files, process only those. If none are pending,
-   say so and stop.
-2. **Load context cheaply.** Read `meta/book-map.md`, `meta/notation.md` and,
-   only if placement is unclear, `meta/syllabus.md`. Do **not** read chapters
-   wholesale.
-3. **Process lectures one at a time, in chronological order** (file-name
-   order), because later lectures build on earlier ones. For each lecture:
-   1. Read the transcript **once, in full**. Transcripts are automatic and
-      noisy: math terms, symbols and names are often mangled ("eigen values",
-      "the norm two of x", mixed languages). Reconstruct the intended
-      mathematics from context and standard knowledge.
-   2. Make a coverage checklist (privately, not in a file): every definition,
-      theorem, proof, algorithm, example, intuition, application and aside
-      the lecturer spent time on. Oral exams probe any thread the lecturer
-      pulled on: when in doubt, include it.
-   3. Map each item to a place in the book using the book map: an existing
-      section, a new section of an existing chapter, or a new chapter.
-      Chapters are **per topic, not per lecture**: one lecture may extend
-      several chapters, and a chapter usually spans several lectures.
-   4. Open only what you must edit: locate headings with
-      `grep -n '^ *==' book/chapters/<slug>.typ` and read just the relevant
-      line ranges. Insert with targeted edits; never rewrite a whole chapter
-      file that already exists.
-   5. Write the new material following the house style below.
-   6. Update the chapter's abstract if its scope changed.
-   7. Append the lecture's row to `meta/ledger.md`, update the chapter
-      entries in `meta/book-map.md` (sections, labels, concepts, open
-      threads) and any new convention in `meta/notation.md`.
-4. **Compile once at the end** (`make`) and fix every error and warning you
-   introduced. Do not render pages to images unless a layout problem needs to
-   be seen.
-5. **Report briefly to the owner** (in `owner.language` from `course.toml`):
-   lectures processed, chapters created or extended, anything uncertain
-   (unintelligible passages, statements you corrected, placement choices
-   worth reviewing).
+### 1. Find pending lectures
 
-### Additivity rules
+`ls lectures/` and compare with `meta/ledger.md`. Pending = not in the ledger
+(ignore `lectures/README.md`). If the owner named specific files, process only
+those. If none are pending, say so and stop. Process pending lectures in
+**file-name order** (= chronological order), one at a time, because later
+lectures build on earlier ones.
+
+### 2. Choose how to run the batch
+
+- **1–2 pending lectures:** process them yourself, one after the other.
+- **3 or more:** keep your own context small. If you can launch sub-agents,
+  launch **one fresh sub-agent per lecture, strictly sequentially** (wait for
+  each to finish before launching the next; never in parallel, since each
+  depends on the meta files the previous one updated). Give each this prompt:
+  *"Read AGENTS.md and course.toml, then run steps 3–5 of the update procedure
+  for `lectures/<file>` only. Do not compile. End with a report of at most 10
+  lines: chapters/sections touched, labels added, doubts."* After the last one,
+  run steps 6–7 yourself. Without sub-agents, process them yourself and, if
+  your context is getting long, stop after a completed lecture and tell the
+  owner how many remain (the ledger makes resuming free).
+
+### 3. Load context cheaply
+
+Read `course.toml`, `meta/book-map.md`, `meta/notation.md`, and the *Notes* of
+`meta/ledger.md`. Read `meta/syllabus.md` only if placement is unclear. Do
+**not** read chapters wholesale: the book map tells you what exists and where.
+
+### 4. Read and analyze the transcript
+
+1. **Measure first:** `wc -lw lectures/<file>`. Automatic transcripts are often
+   a handful of enormous lines, which cannot be read in pieces. If any line is
+   longer than ~500 characters, read through
+   `fold -s -w 120 lectures/<file> | sed -n '<a>,<b>p'`; otherwise use your
+   file-reading tool with offset/limit. Read in chunks of about 6 000 words,
+   **once, in full**, never re-reading a chunk.
+2. **Expect noise.** Speech-to-text mangles math ("eigen values", "a transpose
+   a", "the norm two of x", "lambda max", "big O of n cubed"), names
+   ("Householder" → "house holder", "Krylov" → "creel of") and mixes
+   languages. Reconstruct the intended mathematics from context and standard
+   knowledge. Formulas read aloud are often incomplete: rebuild the correct
+   statement, do not transcribe the fragments.
+3. **Triage the content.** Keep: definitions, theorems, proofs, derivations,
+   algorithms, costs, examples, intuitions, applications, warnings about
+   common mistakes, and the substance of students' questions when the answer
+   clarifies something. Drop: course logistics (exam dates, rooms, project
+   rules, office hours), technical glitches, jokes, repetitions. Logistics
+   that matter for the exam go in the ledger *Notes*, not in the book.
+4. **Build a coverage checklist** (in your head or scratch, not in the repo):
+   every item kept above. The exam can probe any thread the lecturer pulled
+   on, so when in doubt, include it. Note what the lecturer *stressed* (said
+   was important, repeated, "this is a typical exam question"): it deserves
+   prominence (see House style).
+
+### 5. Write
+
+1. **Place each item** using the book map: an existing section, a new section
+   of an existing chapter, or a new chapter. Chapters are **per topic, not per
+   lecture**: one lecture may extend several chapters, and a chapter usually
+   spans several lectures. Open a **new chapter** when the topic is a distinct
+   item of the syllabus and will plausibly need three or more sections;
+   otherwise extend the closest chapter. A lecture that only introduces a
+   topic still gets its chapter: it will grow.
+2. **Open only what you edit.** Locate headings with
+   `grep -n '^ *==' book/chapters/<slug>.typ` and read only the line ranges
+   around the insertion point (enough to match the surrounding notation and
+   flow). Do not re-read text after editing it.
+3. **Edit efficiently.** A new chapter is created with one file write. In an
+   existing chapter, insert each new block with one targeted edit anchored on
+   a nearby unique line; never rewrite a whole existing chapter file. Write
+   each passage in its final form at the first attempt: think, then write.
+4. **Meet the quality bar** below for everything you write.
+5. **Update the abstract** if the chapter's scope changed; write it last.
+6. **Register a new chapter** in `book/main.typ` (under the right `#part`,
+   adding the part if it is the first chapter of that half) and create
+   `book/figures/<slug>/` only when it holds a file.
+7. **Update the meta files now, before the next lecture:** append the
+   lecture's row to `meta/ledger.md`; update the chapter entries in
+   `meta/book-map.md` (sections, labels, concepts, open threads); record new
+   conventions in `meta/notation.md`. If the first lectures reveal the
+   lecturer's notation, adopt it in `meta/notation.md` at once.
+
+### 6. Compile and check
+
+Run `make` once at the end of the batch. Fix every error and every warning
+your text caused, reading only the reported lines; re-run until clean. Do not
+render pages to images unless a layout problem can only be judged visually.
+
+### 7. Report
+
+Report to the owner in `owner.language` from `course.toml`, in at most ~15
+lines: lectures processed; chapters created or extended (with section
+titles); anything uncertain (passages you could not reconstruct, statements
+of the lecturer you corrected, placement choices worth reviewing); exam
+logistics you noted. Do not paste book content in the chat. Do **not**
+commit: the owner reviews and commits (offer it at the end).
+
+## Rules
+
+### Additivity
 
 - Existing text is **never deleted or reworded just for taste**. Change it only
   to fix a mistake, to integrate a new lecture that explains the same thing
   better (merge, don't duplicate), or to keep notation consistent.
 - When a new lecture revisits a topic already covered, **merge** it into the
   existing section: add the new angle, example or proof where it fits
-  logically, so the text still reads as one development.
+  logically, so the text still reads as one development, not as a sequence of
+  lecture-sized patches.
 - Structural changes (splitting, merging or moving chapters, introducing a
   part) are allowed when the material clearly calls for them; record each in
   the *Notes* of `meta/ledger.md`. Since order lives in `main.typ`, moving a
-  chapter is a one-line change; never renumber or rename files for ordering.
+  chapter is a one-line change; never rename files for ordering.
+- `book/lib.typ` is the template layer: change it only to add an environment
+  or operator needed by the content, and document it in `meta/notation.md`
+  and in the toolkit table below.
+
+### Privacy
+
 - Never edit files in `lectures/`.
 - Transcripts are **private**: never commit, push, quote at length or upload
-  them anywhere (they are git-ignored; do not override that with `git add -f`).
+  them anywhere (they are git-ignored; never override that with `git add -f`).
   The book must not reproduce transcript passages verbatim beyond short
   phrases, nor contain names of students or other personal details heard in
   the recordings.
-- `book/lib.typ` is the template layer: change it only to add an environment
-  or operator needed by the content, and document it in `meta/notation.md`.
 
-### Token discipline
+### Token discipline (summary)
 
-- Meta files are your memory: keep them current and terse, and trust them
-  instead of re-reading the book.
-- Read each transcript once; read chapters only in the line ranges you edit.
-- One compile per run (plus re-runs to fix errors).
-- Do not paste chapter content back into the chat.
-- Do not spawn sub-agents for a normal update: lectures must be processed
-  sequentially and share context. Consider them only for a one-off, explicitly
-  requested, book-wide task (e.g. a full consistency review).
+Meta files are your memory: keep them current and terse, and trust them
+instead of re-reading the book. Read each transcript once; read chapters only
+in the ranges you edit; never read `build/` or the PDF; one compile per batch
+(plus fixes); no content pasted in chat; sub-agents only as described in
+step 2.
 
 ## House style
 
-The book must read as a real textbook, not as slides.
+The book must read as a real graduate textbook, not as slides and not as a
+lecture replay.
 
-- **Flowing academic prose.** Explain in full paragraphs that motivate, define,
-  derive and interpret. No bullet lists in the running text. Enumerations are
-  acceptable only inside an `#algorithm` box (steps) or a table.
+- **Flowing academic prose.** Explain in full paragraphs that motivate,
+  define, derive and interpret. No bullet lists in the running text.
+  Enumerations are acceptable only inside an `#algorithm` box (steps) or a
+  table.
 - **Self-contained.** Define every term at or before its first use. No
-  references to "the professor", "the slide", "the lecture", "as we saw in
-  class". Fill gaps the lecturer left implicit with correct standard
-  material, seamlessly (no special marking). Background beyond the BSc
-  baseline goes in place if short, otherwise in an appendix.
-- **Mathematically rigorous and correct.** State hypotheses precisely. Give the
-  proofs the lecturer gave, in full; for results stated without proof, add a
-  proof or a proof sketch when it is short and illuminating, otherwise state
-  the result and explain why it is plausible. Always explain the intuition
-  and the computational meaning (cost in flops, stability, convergence rate,
-  when to use what). If the lecturer said something wrong, write the correct
-  version and record it in the ledger notes.
-- **Code**: when the lectures show code snippets, keep the meaningful
-  ones as `raw` blocks (```` ```matlab ````/```` ```python ````) with prose around them.
+  references to "the professor", "the slides", "the lecture", "in class",
+  "last time". Fill gaps the lecturer left implicit with correct standard
+  material, seamlessly (no special marking). Background beyond the
+  prerequisites goes in place if it takes a paragraph or two, otherwise in an
+  appendix (`book/appendices/<slug>.typ`, included after `#show: appendix`).
+- **Order by logic, not by chronology.** The lecturer may backtrack or answer
+  questions out of order; the book presents motivation → definitions →
+  results → algorithms → analysis → examples → applications.
+- **Cross-reference instead of repeating.** Refer to earlier results with
+  `@label`; restate a result only when the reader needs it in front of them.
 - **Emphasis**: `_italic_` for a key term at its definition; no bold in prose.
   Use `---` for em-dashes.
-- **Abstract**: 100–150 words of prose per chapter, (re)written last.
+- **What the course stresses** goes in an `#important-box[...]` (a result to
+  know by heart, a classic exam question, a frequent mistake), phrased
+  impersonally ("This result is central to …"), never "the professor said".
+- **Code**: keep meaningful code shown in the lectures as raw blocks
+  (```` ```python ````, ```` ```matlab ````…) with prose explaining it.
+- **Abstract**: 100–150 words of prose per chapter, written last.
 - **Figures**: by default do not draw. Place a comment where a figure would
   help: `// FIGURE SUGGESTION: <what it should show>`. Tables are fine to
   write directly in Typst. Image assets go in `book/figures/<slug>/`.
 - **Source formatting**: 2-space indentation inside `#chapter[...]`, lines
   wrapped at 80 columns, one blank line between paragraphs.
+
+### Quality bar
+
+Before moving on from a section you wrote, check it against this list (on
+the text already in your context, without re-reading files):
+
+1. **Motivation**: does the reader know why this concept or method exists and
+   what problem it solves?
+2. **Precision**: are definitions and theorems stated with all hypotheses
+   (dimensions, field, assumptions such as full rank, convexity,
+   differentiability, Lipschitz constants)?
+3. **Proofs**: every proof given in the lectures is reproduced in full, each
+   step justified (no "it is easy to see" hiding a real step). Results stated
+   without proof get a proof or a sketch when it is short and illuminating;
+   otherwise the text says the proof is omitted and explains why the result
+   is plausible.
+4. **Computation**: for every algorithm, its cost (flops with the leading
+   constant, e.g. $2/3 n^3$, or per-iteration cost), memory, numerical
+   stability and, for iterative methods, convergence rate and stopping
+   criteria.
+5. **Intuition**: geometric or practical interpretation of each main result,
+   and when to prefer one method over another.
+6. **Examples**: at least one worked example per major concept, small enough
+   to follow by hand. Verify any non-trivial numbers with a quick throwaway
+   computation (e.g. `python3 -c` with numpy, if available) — never print
+   unchecked arithmetic.
+7. **Correctness**: if the lecturer misspoke or made a mistake, the book has
+   the correct version and the ledger notes record the correction.
+8. **Exam readiness**: could a student answer "define…", "state and prove…",
+   "compare…", "what is the cost of…", "why does … fail when …" from this
+   text alone?
 
 ### Typst toolkit (from `book/lib.typ`)
 
@@ -151,20 +256,38 @@ directly). Available:
 | Purpose | Call |
 |---------|------|
 | Numbered environments (shared counter, `<chapter>.<n>`) | `#definition`, `#theorem`, `#lemma`, `#proposition`, `#corollary`, `#example`, `#algorithm` — all take optional `title:` |
-| Proof (unnumbered, ends with □) | `#proof[...]` |
-| Remark / side note | `#remark[...]`, `#remark(title: "…")[...]`, bookly's `#info-box`, `#tip-box`, `#warning-box`, `#important-box` |
+| Proof (unnumbered, ends with □) | `#proof[...]`, `#proof(title: [of @thm:x])[...]` |
+| Remark / side note | `#remark[...]`, `#remark(title: "…")[...]`, `#info-box`, `#tip-box`, `#warning-box` |
+| Exam-relevant highlight | `#important-box[...]` |
 | Operators | `argmin`, `argmax`, `rank`, `tr`, `diag`, `span`, `cond`, `dom`, `fl` |
+| Course data | `course.course.title`, … (from `course.toml`) |
 | Unnumbered display equation | `$ ... $ <nonum-eq>` |
 
 **Labels** are global, so make them unique and descriptive with a type prefix:
 `sec:`, `def:`, `thm:`, `lem:`, `prop:`, `cor:`, `ex:`, `alg:`, `eq:`, `fig:`,
-`tab:` — e.g. `<thm:eckart-young>`, `<eq:normal-equations>`. Reference with
-`@thm:eckart-young`. Record every new label in the book map.
+`tab:` — e.g. `<thm:eckart-young>`, `<eq:normal-equations>`. Attach a label
+right after the closing bracket: `#theorem(title: "…")[…] <thm:x>`. Reference
+with `@thm:x`. Check the book map before inventing a label; record every new
+label there.
 
-Typst math pitfalls: multi-letter operators come from `lib.typ` (`rank(A)`,
-not `"rank"(A)`) or `op("…")`; `A^(-1)`, `x_(k+1)`, `RR^(m times n)` need parentheses;
-`norm(x)_2`, `abs(x)`, `angle.l x, y angle.r`; use `dot.op` / `times`; text
-inside math needs quotes (`"if"`); never name a binding `range`.
+**Typst pitfalls** (they cost compile cycles):
+
+- In text, `*` toggles bold, `_` italic, `@` starts a reference, `$` math,
+  `#` code, `<…>` a label: escape literal ones (`\*`, `\_`, `\@`, `\$`, `\#`,
+  `\<`). A lone `_` in identifiers like `x_k` belongs in math.
+- Multi-letter operators come from `lib.typ` (`rank(A)`) or `op("…")`; text
+  inside math needs quotes (`"subject to"`, `"if"`). A single letter followed
+  by letters is a variable name in math: write `a b` (product), not `ab`.
+- Grouping needs parentheses: `A^(-1)`, `x_(k+1)`, `RR^(m times n)`,
+  `e^(i theta)`; `x^T`, `x^*` work as is.
+- Useful forms: `norm(x)_2`, `abs(x)`, `chevron.l x, y chevron.r`, `dot.op`,
+  `times`, `dots.c`, `sum_(i=1)^n`, `hat(x)`, `tilde(x)`, `bold(e)_1`,
+  `mat(a, b; c, d)`, `vec(x_1, dots.v, x_n)`, `cases(…)`,
+  `lr(( … ))`, `ceil(x)`, `floor(x)`, `<=`, `>=`, `!=`, `->`, `=>`, `approx`.
+- Multi-line display math: separate lines with `\`, align with `&`.
+- `#algorithm` steps: one `+` item per line, math inline; never join steps
+  with `\` inside a list item.
+- Never name a binding `range` (it shadows the built-in).
 
 ### Chapter skeleton
 
@@ -189,8 +312,8 @@ inside math needs quotes (`"if"`); never name a binding `range`.
 ```
 
 `==` sections are numbered and in the TOC; `===` are unnumbered and not in the
-TOC. A new chapter file must also be `#include`d in
-`book/main.typ` under the right `#part`, and get an entry in the book map.
+TOC. A new chapter file must also be `#include`d in `book/main.typ` under the
+right `#part`, and get an entry in the book map.
 
 ## Template evolution
 
