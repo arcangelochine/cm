@@ -1379,10 +1379,10 @@
   A function with $f'' >= 0$ everywhere is called _convex_. For
   functions in $C^2$ of one variable this agrees with the general
   definition of @def:convex, which asks that the graph lies below its
-  chords.#extra For example, a quadratic function $a x^2 + b x + c$
+  chords. For example, a quadratic function $a x^2 + b x + c$
   has $f'' = 2 a$, so it is convex when $a >= 0$. Convex functions
   need not be differentiable; we will meet such functions later. A
-  simple example is $abs(x)$.#extra For convex functions, local
+  simple example is $abs(x)$. For convex functions, local
   minimization and global minimization are the same thing, in any
   number of variables (@prop:mo-convex-local-global). So for convex
   functions the fast local methods of this chapter are also global
@@ -1397,7 +1397,8 @@
   the basic functions and applying the rules, we can build infinitely
   many functions that are guaranteed to be convex, and there is
   modeling software for convex optimization (for instance CVX) that is
-  built on exactly these rules. We will study this later.
+  built on exactly these rules. We return to them in
+  @sec:mv-convexity.
 
   === Global optimization with convex models
 
