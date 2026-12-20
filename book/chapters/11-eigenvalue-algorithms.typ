@@ -1,20 +1,21 @@
 #import "../lib.typ": *
 
 #let chapter-abstract = [
-  Eigenvalues cannot be computed like solutions of linear systems. Since
+  Eigenvalues cannot be computed like solutions of linear systems: since
   polynomial equations of degree five or more have no general solution
-  formula, no finite algorithm gives the exact eigenvalues of a general
-  matrix: every eigenvalue method is iterative and returns
-  approximations, which in practice are accurate to machine precision.
-  This chapter starts the study of such methods. We show that similar
-  matrices have the same eigenvalues and that a triangular matrix shows
-  its eigenvalues on the diagonal. This leads to the Schur
-  decomposition, which brings every matrix to triangular form by a
-  unitary similarity and, for symmetric matrices, gives a proof of the
-  spectral theorem. We then present the QR algorithm, which computes a
-  Schur decomposition iteratively by repeated QR factorizations, prove
-  that all its iterates have the eigenvalues of the original matrix,
-  and follow it on a small example.
+  formula, every eigenvalue method is iterative. We show that similar
+  matrices share their eigenvalues and that every matrix has a Schur
+  decomposition, a unitary similarity to triangular form, which for
+  symmetric matrices proves the spectral theorem. The QR algorithm
+  computes this decomposition by repeated QR factorizations. In its
+  practical form, a preliminary reduction to Hessenberg form makes each
+  step cost $O(n^2)$ flops, and shifts with deflation make the
+  convergence fast, so that all eigenvalues cost $O(n^3)$ flops. When
+  only a few eigenvalues of a large matrix are needed, the Arnoldi
+  algorithm gives Ritz values, the eigenvalues of a small Hessenberg
+  matrix, which approximate the extreme eigenvalues first; their
+  residuals, available at almost no cost, tell which approximations can
+  be trusted.
 ]
 
 #chapter(
@@ -323,7 +324,8 @@
   preliminary orthogonal reduction of $A$ to a simpler (Hessenberg)
   form, which makes each step much cheaper, and _shifts_, which make
   the convergence much faster. The basic version already contains the
-  essential idea.
+  essential idea; the two refinements are the subject of
+  @sec:eig-practical-qr.
 
   #important-box[
     No finite algorithm computes the eigenvalues of a general matrix
@@ -333,5 +335,462 @@
     its eigenvalues; under suitable assumptions they converge to an
     upper triangular matrix (diagonal if $A$ is symmetric), a Schur
     form, whose diagonal entries are the eigenvalues of $A$.
+  ]
+
+  == The Practical QR Algorithm <sec:eig-practical-qr>
+
+  The basic QR algorithm has two weaknesses. Each step costs $O(n^3)$
+  flops, and many steps may be needed, because the entries below the
+  diagonal decrease only like $abs(lambda_(i+1) \/ lambda_i)^k$.
+  Practical implementations remove the first weakness with a
+  _reduction to Hessenberg form_, done once before the iteration, and
+  the second with _shifts_. Together, the two ideas bring the cost of
+  computing all the eigenvalues of an $n times n$ matrix down to
+  $O(n^3)$ flops in total, the same order as one LU factorization.
+
+  === Reduction to Hessenberg form
+
+  Recall that a matrix is upper Hessenberg if all its entries below the
+  first subdiagonal are zero (@def:hessenberg): it is upper triangular
+  plus one extra diagonal. The plan is to bring $A$, by an orthogonal
+  similarity, as close to triangular form as a finite computation
+  allows, and only then to start the iteration.
+
+  One could hope to reach triangular form directly with Householder
+  reflectors, as in the QR factorization. This fails, and it is
+  instructive to see why. A reflector $H_1$ that creates zeros below
+  $a_(11)$ acts on the left, $H_1 A$. A similarity, however, needs the
+  product on the right as well, $H_1 A H_1^T = H_1 A H_1$. The right
+  multiplication combines all the columns of $H_1 A$, including the
+  first one, and the new zeros are lost. It has to fail: a finite
+  procedure that reached triangular form would give the eigenvalues
+  exactly, and @sec:eig-approximation shows that this is impossible.
+
+  The fix is to ask for one zero less. Take a reflector that acts only
+  on rows $2, dots, n$ and creates zeros in rows $3, dots, n$ of the
+  first column. Its multiplication on the right then acts only on
+  columns $2, dots, n$, so it leaves the first column, and its zeros,
+  untouched. Repeating this step on the columns $2, dots, n - 2$ gives
+  the following algorithm, in the notation of @alg:householder-qr.
+
+  #algorithm(title: "Reduction to Hessenberg form")[
+    Input: $A in RR^(n times n)$. Output: $A$ overwritten by an upper
+    Hessenberg matrix $H = Q^T A Q$, with $Q$ orthogonal.
+    + For $k = 1, dots, n - 2$:
+      + Let $x = A(k+1:n, k)$ and
+        $v_k = x + sign(x_1) norm(x)_2 e_1$ (@eq:householder-sign).
+      + Apply the reflector on the left: replace $A(k+1:n, k:n)$ by
+        $H_(v_k) A(k+1:n, k:n)$.
+      + Apply it on the right: replace $A(1:n, k+1:n)$ by
+        $A(1:n, k+1:n) H_(v_k)$.
+  ] <alg:hessenberg-reduction>
+
+  After step $k$, column $k$ is zero below position $(k + 1, k)$, and
+  the later steps change only rows and columns $k + 1, dots, n$, so
+  these zeros survive. With $P_k = diag(I_k, H_(v_k))$ the result is
+  $H = P_(n-2) dots.c P_1 A P_1 dots.c P_(n-2) = Q^T A Q$, where
+  $Q = P_1 dots.c P_(n-2)$ is orthogonal, so $H$ has the eigenvalues of
+  $A$ (@prop:eig-similarity). Applying a reflector to a block with $p$
+  rows and $q$ columns costs about $4 p q$ flops
+  (@prop:householder-cost, once per column). At step $k$ the left
+  product costs about $4 (n - k)^2$ flops and the right product about
+  $4 n (n - k)$, so the whole reduction costs about
+  $4/3 n^3 + 2 n^3 = 10/3 n^3$ flops. If $A$ is symmetric, then $H$ is
+  symmetric and upper Hessenberg, hence tridiagonal (as in
+  @prop:lanczos-tridiagonal), and exploiting the symmetry the
+  reduction costs about $4/3 n^3$ flops.
+
+  The QR algorithm is then applied to $H$ instead of $A$. This pays off
+  because the Hessenberg form is preserved by the iteration, and a
+  Hessenberg matrix is cheap to factor.
+
+  #proposition(title: "A QR step on a Hessenberg matrix")[
+    Let $A_k in RR^(n times n)$ be upper Hessenberg. A QR factorization
+    $A_k = Q_k R_k$ can be computed with $n - 1$ Givens rotations, and
+    $A_(k+1) = R_k Q_k$ is again upper Hessenberg. The whole step costs
+    about $6 n^2$ flops instead of $O(n^3)$.
+  ] <prop:hessenberg-qr-step>
+
+  #proof[
+    The idea is to remove the subdiagonal one entry at a time. A Givens
+    rotation $G_i$ acting on rows $i$ and $i + 1$ (@sec:kr-gmres) can be
+    chosen to make the entry in position $(i + 1, i)$ zero. Apply
+    $G_1, G_2, dots, G_(n-1)$ in this order. When $G_i$ is applied,
+    both row $i$ and row $i + 1$ are zero in columns $1, dots, i - 1$:
+    row $i + 1$ of a Hessenberg matrix starts at column $i$, and row $i$
+    was cleaned by $G_(i-1)$. So $G_i$ creates no new nonzero entries
+    and removes the entry $(i + 1, i)$. At the end
+    $G_(n-1) dots.c G_1 A_k = R_k$ is upper triangular, hence
+    $A_k = Q_k R_k$ with $Q_k = G_1^T G_2^T dots.c G_(n-1)^T$, which is
+    orthogonal as a product of orthogonal matrices. A rotation changes
+    two rows of length at most $n$, with $6$ flops per column, so the
+    factorization costs about $sum_i 6 (n - i) approx 3 n^2$ flops.
+
+    Next, $A_(k+1) = R_k G_1^T G_2^T dots.c G_(n-1)^T$, and a
+    multiplication on the right by $G_i^T$ replaces columns $i$ and
+    $i + 1$ by combinations of the two. We start from the upper
+    triangular $R_k$ and show by induction that just before the
+    multiplication by $G_i^T$, column $i$ has nonzero entries only in
+    rows $1, dots, i$ and column $i + 1$ only in rows $1, dots, i + 1$.
+    This holds for $i = 1$. Combining the two columns gives two columns
+    with nonzero entries only in rows $1, dots, i + 1$: the only new
+    entry is in position $(i + 1, i)$, on the first subdiagonal, and
+    the new column $i + 1$ satisfies the hypothesis for the next step.
+    So the final matrix is upper triangular plus the first subdiagonal,
+    that is, upper Hessenberg. This part costs about $3 n^2$ flops
+    more.
+  ]
+
+  For a symmetric tridiagonal matrix the same argument shows that the
+  iterates stay tridiagonal, and one step costs only $O(n)$ flops.
+
+  === Shifts and deflation
+
+  To speed up the convergence, consider the shifted matrix
+  $A - mu I$, with a scalar $mu$ called the _shift_. Its eigenvalues
+  are $lambda_i - mu$, so the QR algorithm applied to it converges with
+  the ratios $abs(lambda_(i+1) - mu) \/ abs(lambda_i - mu)$ in place of
+  $abs(lambda_(i+1) \/ lambda_i)$, when the eigenvalues are ordered so
+  that $abs(lambda_1 - mu) >= dots.c >= abs(lambda_n - mu)$. If $mu$
+  is very close to an eigenvalue, then $lambda_n - mu$ is tiny, the
+  last ratio is tiny too, and the entry $(n, n - 1)$ goes to zero in a
+  few steps. After each factorization we add the shift back, so that
+  the eigenvalues do not change. The shift may be different at every
+  step.
+
+  #algorithm(title: "QR algorithm with shifts")[
+    Input: $A in RR^(n times n)$.
+    + Reduce $A$ to upper Hessenberg form $A_0 = Q^T A Q$
+      (@alg:hessenberg-reduction).
+    + For $k = 0, 1, 2, dots$:
+      + Choose a shift $mu_k$, for instance $mu_k = (A_k)_(n n)$.
+      + Compute a QR factorization $A_k - mu_k I = Q_k R_k$
+        (@prop:hessenberg-qr-step).
+      + Set $A_(k+1) = R_k Q_k + mu_k I$.
+      + If $abs((A_(k+1))_(n, n-1))$ is negligible, accept
+        $(A_(k+1))_(n n)$ as an eigenvalue and continue with the
+        leading $(n - 1) times (n - 1)$ block of $A_(k+1)$.
+  ] <alg:qr-algorithm-shifts>
+
+  #proposition(title: "Shifted QR steps are similarities")[
+    For every choice of the shifts $mu_k$, the matrices of
+    @alg:qr-algorithm-shifts satisfy $A_(k+1) = Q_k^T A_k Q_k$. So all
+    of them are upper Hessenberg and have the eigenvalues of $A$.
+  ] <prop:qr-shift-similarity>
+
+  #proof[
+    Multiplying $A_k - mu_k I = Q_k R_k$ on the left by $Q_k^T$ gives
+    $R_k = Q_k^T (A_k - mu_k I)$. Hence
+    $ A_(k+1) = Q_k^T (A_k - mu_k I) Q_k + mu_k I
+      = Q_k^T A_k Q_k - mu_k Q_k^T Q_k + mu_k I
+      = Q_k^T A_k Q_k, $ <nonum-eq>
+    because $Q_k^T Q_k = I$. The eigenvalues are preserved by
+    @prop:eig-similarity. The matrix $A_k - mu_k I$ is upper Hessenberg
+    when $A_k$ is, so by @prop:hessenberg-qr-step the product $R_k Q_k$
+    is upper Hessenberg, and adding $mu_k I$ changes only the diagonal.
+  ]
+
+  Where do good shifts come from? We do not know the eigenvalues, but
+  while $A_k$ slowly becomes triangular its diagonal entries are
+  approximations of them, available at no cost. The choice
+  $mu_k = (A_k)_(n n)$ uses the corner entry, which is the first one
+  to converge.
+
+  The last step of the algorithm is called _deflation_. When the entry
+  $(n, n - 1)$ is zero, the matrix has the block form
+  $mat(B, c; 0, lambda)$ with $B$ of size $(n - 1) times (n - 1)$, and
+  its eigenvalues are $lambda$ together with the eigenvalues of $B$
+  (the determinant of a block triangular matrix is the product of the
+  determinants of the diagonal blocks). In floating point the entry is
+  never exactly zero, and it is treated as zero when it is of the order
+  of $u$ times the neighboring diagonal entries. The iteration then
+  continues on $B$, a smaller matrix. In the same way, if any
+  subdiagonal entry becomes negligible, the problem splits into two
+  smaller ones.
+
+  #example(title: "The effect of a shift")[
+    Let $A = mat(2, 1, 0; 1, 3, 1; 0, 1, 4)$, which is symmetric and
+    already tridiagonal, with eigenvalues $3 - sqrt(3) approx 1.268$,
+    $3$ and $3 + sqrt(3) approx 4.732$. Without shifts, the entry
+    $abs((A_k)_(3 2))$ takes the values $1.3$, $0.97$, $0.42$, $0.16$,
+    $0.066$, $0.027$ for $k = 1, dots, 6$. It is multiplied by about
+    $0.42 approx 1.268 \/ 3$ at each step, as predicted by the ratio of
+    the two smallest eigenvalues, and $(A_6)_(3 3) approx 1.2684$ still
+    has only three correct digits. With the shifts
+    $mu_k = (A_k)_(3 3)$ the same entry takes the values $0.75$,
+    $0.27$, $7.2 dot 10^(-3)$, $1.2 dot 10^(-7)$ and
+    $6.3 dot 10^(-22)$. After five steps it is far below $u$, the corner
+    entry equals $3 + sqrt(3)$ to machine precision, and we can deflate.
+    Note that the number of correct digits roughly triples at each of
+    the last steps.
+  ] <ex:eig-shifts>
+
+  The example shows the typical behavior: with good shifts the
+  convergence is eventually quadratic for general matrices and cubic
+  for symmetric ones (we do not prove this), against the linear
+  convergence of the basic algorithm. In practice a few steps per
+  eigenvalue suffice.
+
+  #warning-box[
+    The simple shift $mu_k = (A_k)_(n n)$ can fail. For
+    $A = mat(2, 1; 1, 2)$ it gives $mu_0 = 2$, and
+    $A - 2 I = mat(0, 1; 1, 0)$ is already orthogonal, with $Q_0 = A - 2 I$
+    and $R_0 = I$. Then $A_1 = R_0 Q_0 + 2 I = A$: the iteration does
+    not move. Robust codes use the _Wilkinson shift_, the eigenvalue of
+    the trailing $2 times 2$ block of $A_k$ closest to $(A_k)_(n n)$
+    (here an exact eigenvalue, $3$ or $1$).
+  ]
+
+  A real matrix may have complex eigenvalues, and real shifts cannot
+  converge to them. Practical codes for real matrices therefore use
+  two complex conjugate shifts $mu$ and $overline(mu)$ at a time,
+  arranged so that all computations stay in real arithmetic (the
+  _double-shift_ or Francis step). The iterates then converge to the
+  real Schur form of @thm:real-schur, with $2 times 2$ diagonal blocks
+  for the pairs of complex eigenvalues.
+
+  Let us collect the costs. The reduction to Hessenberg form costs
+  $10/3 n^3$ flops once. Each shifted step costs $O(n^2)$ flops on a
+  matrix that shrinks with every deflation, and only a few steps are
+  needed per eigenvalue, so the iteration costs $O(n^3)$ flops as well.
+  Overall, all the eigenvalues of a general matrix cost about $10 n^3$
+  flops, and those of a symmetric matrix about $4/3 n^3$, dominated by
+  the reduction to tridiagonal form; computing the eigenvectors too
+  costs a few times more, still $O(n^3)$.
+
+  #important-box[
+    The practical QR algorithm first reduces $A$ to upper Hessenberg
+    form (tridiagonal if $A$ is symmetric) by an orthogonal similarity,
+    in about $10/3 n^3$ flops. Each QR step on a Hessenberg matrix costs
+    $O(n^2)$ flops and keeps the Hessenberg form. Shifts
+    $A_k - mu_k I = Q_k R_k$, $A_(k+1) = R_k Q_k + mu_k I$ keep the
+    eigenvalues and make the convergence fast when $mu_k$ is close to an
+    eigenvalue; deflation removes each converged eigenvalue. The total
+    cost is $O(n^3)$.
+  ]
+
+  == Krylov Methods for a Few Eigenvalues <sec:eig-ritz>
+
+  The QR algorithm computes all the eigenvalues of a matrix, at a cost
+  of order $n^3$ even when the matrix is sparse, because the reduction
+  to Hessenberg form fills it in. Often only a few eigenvalues are
+  needed. For example, in the study of the differential equation
+  $y'(t) = A y(t)$, the matrix $A$ is called _stable_ when it has no
+  eigenvalues in the right half of the complex plane, that is, no
+  eigenvalue with positive real part; then no solution grows
+  exponentially. (This use of the word is unrelated to the stability
+  of algorithms.) To decide whether $A$ is stable we only need its
+  rightmost eigenvalues, which lie on the boundary of the spectrum.
+  For such tasks there is a much cheaper tool, which we already know:
+  the Arnoldi algorithm.
+
+  Recall from @sec:kr-arnoldi that $k$ steps of the Arnoldi algorithm
+  (@alg:arnoldi) applied to $A in RR^(n times n)$ and a starting vector
+  $b$ produce an orthonormal basis $Q_k = [q_1, dots, q_k]$ of the
+  Krylov subspace $cal(K)_k (A, b)$, a unit vector $q_(k+1)$ and a
+  $k times k$ upper Hessenberg matrix $H_k$ such that
+  $ A Q_k = Q_k H_k + h_(k+1, k) q_(k+1) e_k^T $ <nonum-eq>
+  (@eq:arnoldi-decomposition-alt). In this section $Q_k$ and $H_k$
+  denote these Arnoldi matrices, not the factors of the QR algorithm.
+  For GMRES we used the basis $Q_k$; now the matrix
+  $H_k = Q_k^T A Q_k$ becomes the main character. It is the compression
+  of $A$ onto the Krylov subspace (@prop:arnoldi-projection), so it is
+  natural to hope that its eigenvalues approximate some eigenvalues of
+  $A$. Since $H_k$ is small, its eigenvalues and eigenvectors are cheap
+  to compute, for instance with the QR algorithm. An eigenvalue
+  problem has no right-hand side $b$, so the starting vector is chosen
+  at random.
+
+  #definition(title: "Ritz values and Ritz vectors")[
+    Let $Q_k$ and $H_k$ come from $k$ steps of the Arnoldi algorithm
+    applied to $A in RR^(n times n)$, and let $H_k w = theta w$ with
+    $norm(w)_2 = 1$. Then $theta$ is called a _Ritz value_ of $A$ and
+    $z = Q_k w$ the corresponding _Ritz vector_; $(theta, z)$ is a
+    _Ritz pair_, used as an approximate eigenpair of $A$.
+  ] <def:ritz>
+
+  Since $Q_k$ has orthonormal columns, $norm(z)_2 = norm(w)_2 = 1$
+  (@prop:orthonormal-columns). The vectors $w$ and $z$ determine each
+  other, and some texts call $w$ the Ritz vector. A Ritz pair is not
+  always a good approximation, so we need a way to check it. The
+  natural test is the residual $A z - theta z$, which is zero exactly
+  when $(theta, z)$ is an eigenpair. Remarkably, its norm can be read
+  off the Arnoldi decomposition without forming $z$.
+
+  #proposition(title: "Residual of a Ritz pair")[
+    Let $(theta, z)$ be a Ritz pair with $z = Q_k w$ and
+    $norm(w)_2 = 1$. Then
+    $ A z - theta z = h_(k+1, k) (e_k^T w) q_(k+1), quad "so" quad
+      norm(A z - theta z)_2 = abs(h_(k+1, k)) abs(e_k^T w), $
+    <eq:ritz-residual>
+    where $e_k^T w$ is the last entry of $w$. In particular, if the
+    Arnoldi algorithm breaks down ($h_(k+1, k) = 0$), every Ritz pair is
+    an exact eigenpair of $A$.
+  ] <prop:ritz-residual>
+
+  #proof[
+    Multiply the Arnoldi decomposition on the right by $w$:
+    $A Q_k w = Q_k H_k w + h_(k+1, k) q_(k+1) (e_k^T w)$. Here
+    $Q_k w = z$ and $H_k w = theta w$, so $Q_k H_k w = theta z$, and
+    the identity becomes $A z = theta z + h_(k+1, k) (e_k^T w) q_(k+1)$.
+    Taking norms and using $norm(q_(k+1))_2 = 1$ gives the second
+    formula.
+  ]
+
+  The residual $A z - theta z$ is a multiple of $q_(k+1)$, so it is
+  orthogonal to the Krylov subspace. In this sense the Ritz pairs are
+  the best that the subspace can offer: no vector of $cal(K)_k$ can
+  detect the error. For a symmetric matrix the residual also bounds the
+  error in the eigenvalue.
+
+  #proposition(title: "Residual bound for symmetric matrices")[
+    Let $A in RR^(n times n)$ be symmetric, $theta in RR$ and
+    $z in RR^n$ with $norm(z)_2 = 1$. Then $A$ has an eigenvalue
+    $lambda$ with $abs(lambda - theta) <= norm(A z - theta z)_2$.
+  ] <prop:residual-bound-symmetric>
+
+  #proof[
+    The idea is to expand $z$ in an orthonormal basis of eigenvectors.
+    By the spectral theorem (@thm:spectral) $A = U D U^T$ with $U$
+    orthogonal, and $z = sum_i c_i u_i$ with $c = U^T z$, so
+    $sum_i c_i^2 = norm(z)_2^2 = 1$. Then
+    $A z - theta z = sum_i c_i (lambda_i - theta) u_i$, and by
+    orthonormality
+    $ norm(A z - theta z)_2^2 = sum_i c_i^2 (lambda_i - theta)^2
+      >= min_i (lambda_i - theta)^2 sum_i c_i^2
+      = min_i (lambda_i - theta)^2. $ <nonum-eq>
+    Taking square roots, the eigenvalue $lambda_i$ closest to $theta$
+    satisfies the claim.
+  ]
+
+  This gives the following method.
+
+  #algorithm(title: "Arnoldi method for a few eigenvalues")[
+    Input: $A in RR^(n times n)$, a number of steps $k << n$, a tolerance
+    $tau$.
+    + Choose a random vector $b in RR^n$.
+    + Run $k$ steps of @alg:arnoldi with $A$ and $b$; keep $Q_k$, $H_k$
+      and $h_(k+1, k)$.
+    + Compute the eigenpairs $(theta_i, w_i)$ of $H_k$, with
+      $norm(w_i)_2 = 1$, for $i = 1, dots, k$.
+    + Compute the residual norms
+      $rho_i = abs(h_(k+1, k)) abs(e_k^T w_i)$ (@eq:ritz-residual).
+    + For the pairs with $rho_i <= tau$, form $z_i = Q_k w_i$ and return
+      $(theta_i, z_i)$ as approximate eigenpairs of $A$.
+  ] <alg:arnoldi-eigenvalues>
+
+  The tolerance is chosen by the user, depending on the accuracy
+  required, for instance $10^(-5)$ or $10^(-12)$ relative to
+  $norm(A)$. In practice the Ritz values first approximate well the
+  eigenvalues on the boundary of the spectrum, the extreme ones, and
+  above all those that are well separated from the others; the Ritz
+  values in the middle of the spectrum usually mean nothing yet. The
+  residuals tell the two cases apart, as @fig:eig-ritz shows. The
+  theory behind this behavior is weak: in general one cannot prove much
+  about the quality of the Ritz values. What makes the method reliable
+  is that each pair can be checked a posteriori, cheaply, by its
+  residual.
+
+  #figure(diagram(length: 0.95cm, {
+    import cetz.draw: *
+    let eigs = (0, 0.6) + range(40).map(i => 2 + 6 * i / 39) + (9.4, 10)
+    let rows = (
+      (4, 2, ((0.311, false), (3.177, false), (6.813, false),
+        (9.53, false))),
+      (8, 1, ((0.006, true), (0.621, false), (2.839, false),
+        (4.028, false), (5.778, false), (7.358, false), (8.727, false),
+        (9.99, true))),
+      (12, 0, ((0.0, true), (0.6, true), (2.191, false), (2.818, false),
+        (3.302, false), (4.571, false), (5.579, false), (6.486, false),
+        (7.304, false), (7.829, false), (9.399, true), (10.0, true))),
+    )
+    for (k, y, ritz) in rows {
+      line((-0.2, y), (10.2, y), stroke: fig-colors.muted + 0.4pt)
+      for e in eigs {
+        line((e, y - 0.15), (e, y + 0.15),
+          stroke: fig-colors.muted + 0.5pt)
+      }
+      for (t, good) in ritz {
+        if good {
+          circle((t, y), radius: 0.09, fill: fig-colors.primary,
+            stroke: none)
+        } else {
+          circle((t, y), radius: 0.09, fill: white,
+            stroke: fig-colors.primary + 0.8pt)
+        }
+      }
+      content((-0.3, y), $k = #k$, anchor: "east")
+    }
+    for x in (0, 2, 4, 6, 8, 10) {
+      content((x, -0.3), $#x$, anchor: "north")
+    }
+  }), caption: [Ritz values of a symmetric $44 times 44$ matrix after
+  $k = 4$, $8$ and $12$ Arnoldi steps from a random starting vector.
+  The gray ticks are the eigenvalues: $0$, $0.6$, forty equally spaced
+  values in $[2, 8]$, $9.4$ and $10$. Filled dots are Ritz pairs with
+  residual norm below $0.2$, hollow dots have larger residuals. The
+  extreme, well-separated eigenvalues are found first; at $k = 12$ the
+  four outer ones are approximated with residuals between $0.003$ and
+  $0.05$, while the Ritz values inside $[2, 8]$ are still
+  meaningless.]) <fig:eig-ritz>
+
+  #example(title: "Ritz values by hand")[
+    Continue @ex:kr-arnoldi, with $A = diag(1, 2, 3)$ and
+    $b = (1, 1, 1)^T$ (not random, to keep the numbers simple). After
+    $k = 2$ steps,
+    $ H_2 = mat(2, sqrt(2 \/ 3); sqrt(2 \/ 3), 2), quad
+      h_(3 2) = 1 / sqrt(3). $ <nonum-eq>
+    The eigenvalues of $H_2$ are the Ritz values
+    $theta = 2 plus.minus sqrt(2 \/ 3)$, that is $2.816$ and $1.184$,
+    with eigenvectors $w = (1, plus.minus 1)^T \/ sqrt(2)$. By
+    @eq:ritz-residual both residuals have norm
+    $(1 \/ sqrt(3)) (1 \/ sqrt(2)) = 1 \/ sqrt(6) approx 0.408$, and by
+    @prop:residual-bound-symmetric each Ritz value is within $0.408$ of
+    an eigenvalue: indeed $abs(3 - 2.816) = 0.184$ and
+    $abs(1 - 1.184) = 0.184$. The Ritz values move toward the extreme
+    eigenvalues $1$ and $3$, not toward the middle one. The Ritz vector
+    for $theta = 2.816$ is
+    $z = (q_1 + q_2) \/ sqrt(2) approx (-0.092, 0.408, 0.908)^T$, already
+    close to the eigenvector $e_3$. At $k = 3$ the algorithm breaks
+    down, and by @prop:ritz-residual the three Ritz values are exactly
+    $1$, $2$ and $3$.
+  ] <ex:eig-ritz>
+
+  #proposition(title: "Cost of the Arnoldi method for eigenvalues")[
+    @alg:arnoldi-eigenvalues costs $O(k op("nnz")(A) + n k^2)$ flops,
+    the same order as $k$ steps of the Arnoldi algorithm, even if all
+    $k$ Ritz vectors are formed.
+  ] <prop:ritz-cost>
+
+  #proof[
+    The Arnoldi steps cost $O(k op("nnz")(A) + n k^2)$ flops: $k$
+    products with $A$ and the orthogonalization (@prop:arnoldi-cost).
+    All eigenpairs of the $k times k$ matrix $H_k$ cost $O(k^3)$ flops
+    with the QR algorithm, which is at most $O(n k^2)$ because
+    $k <= n$. Each Ritz vector $z_i = Q_k w_i$ is the product of an
+    $n times k$ matrix and a vector, about $2 n k$ flops, so all $k$ of
+    them cost about $2 n k^2$ flops. The residual norms cost $O(k)$.
+    Adding up, the Arnoldi steps dominate.
+  ]
+
+  Always keep the sizes in mind: with $k << n$, this is far less than
+  the $O(n^3)$ flops of the QR algorithm, even for a dense matrix, for
+  which $op("nnz")(A) = n^2$ and the cost is $O(k n^2)$. For a
+  symmetric matrix the Lanczos algorithm (@sec:kr-lanczos) replaces
+  Arnoldi, $H_k$ is tridiagonal, and the method is cheaper still, with
+  the loss of orthogonality discussed there as the main practical
+  difficulty. The Octave function `eigs`, which computes a few
+  eigenvalues of a large sparse matrix, is based on refined versions
+  of these methods with restarting.
+
+  #important-box[
+    To approximate a few eigenvalues of a large matrix, run $k << n$
+    Arnoldi (or Lanczos) steps from a random vector and compute the
+    eigenpairs $(theta_i, w_i)$ of the small matrix $H_k$. The Ritz
+    pairs $(theta_i, Q_k w_i)$ approximate eigenpairs of $A$, the
+    extreme eigenvalues first. They are not always accurate, but the
+    residual norm $abs(h_(k+1, k)) abs(e_k^T w_i)$ checks each pair
+    cheaply. The cost, $O(k op("nnz")(A) + n k^2)$, is that of Arnoldi,
+    far below the $O(n^3)$ of the QR algorithm.
   ]
 ]
