@@ -1133,13 +1133,12 @@
   always convex.#extra The main reason why convexity is so valuable is
   the following.
 
-  #proposition(title: "For convex problems, local minima are global",
-    extra: true)[
+  #proposition(title: "For convex problems, local minima are global")[
     If $X$ is convex and $f$ is convex, every local minimum of
     $min_(x in X) f(x)$ is a global minimum.
   ] <prop:mo-convex-local-global>
 
-  #proof[
+  #proof(extra: true)[
     The idea is that a better point anywhere would create better points
     arbitrarily close to the local minimum. Let $overline(x)$ be a
     local minimum and suppose that some $y in X$ has
@@ -1156,7 +1155,8 @@
 
   So for a convex problem an algorithm that only looks around its
   current point cannot be trapped: if it finds a local minimum, it has
-  found a global one.#extra Our examples cover the whole range. Linear
+  found a global one (@sec:ov-convexity shows the same fact for
+  functions of one variable). Our examples cover the whole range. Linear
   estimation and low-rank approximation are easy and can be solved
   directly with linear algebra. The SVM problem @eq:mo-svm has a
   convex quadratic objective and linear constraints, which is a nice
