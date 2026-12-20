@@ -9,12 +9,12 @@
   difference is a common trap. We then recall eigenvalues and
   eigenvectors, the directions that a matrix only stretches, and the
   diagonalization of a matrix, which makes powers and polynomials of a
-  matrix easy to understand. Not every matrix behaves well, but symmetric
-  matrices do: the spectral theorem says that they have real eigenvalues
-  and an orthonormal basis of eigenvectors. From it we derive bounds on
-  quadratic forms and the two characterizations of symmetric positive
-  definite matrices, which are central in both linear algebra and
-  optimization.
+  matrix easy to understand. Not every matrix behaves well (eigenvectors
+  may be missing), but symmetric matrices do: the spectral theorem says
+  that they have real eigenvalues and an orthonormal basis of
+  eigenvectors. From it we derive bounds on quadratic forms and the two
+  characterizations of symmetric positive definite matrices, which are
+  central in both linear algebra and optimization.
 ]
 
 #chapter(
@@ -263,21 +263,31 @@
   #example(title: "Two easy cases")[
     For $A = mat(2, 0; 0, -1)$ we have $A e_1 = 2 e_1$ and
     $A e_2 = -e_2$: the eigenvalues are $2$ and $-1$, with eigenvectors
-    $e_1$ and $e_2$. More generally, the eigenvalues of a diagonal matrix
-    are its diagonal entries, with the canonical basis vectors as
-    eigenvectors. For the identity $I$, the only eigenvalue is $1$, and
-    every nonzero vector is an eigenvector, since $I x = x$ for all $x$.
+    $e_1$ and $e_2$. More generally, a diagonal matrix
+    $D = diag(d_1, dots, d_n)$ satisfies $D e_i = d_i e_i$, so its
+    eigenvalues are its diagonal entries $d_1, dots, d_n$, with the
+    canonical basis vectors $e_1, dots, e_n$ as eigenvectors. These are not
+    the only eigenvectors. If two diagonal entries are equal, say
+    $d_1 = d_2$, then every nonzero vector of the form
+    $alpha e_1 + beta e_2$ is also an eigenvector, because
+    $D (alpha e_1 + beta e_2) = d_1 (alpha e_1 + beta e_2)$. The extreme
+    case is the identity $I$: its only eigenvalue is $1$, and every nonzero
+    vector is an eigenvector, since $I x = x$ for all $x$.
   ] <ex:eig-easy>
 
-  The second case shows that eigenvectors are far from unique. In fact,
-  this is always so: if $A v = lambda v$ and $alpha != 0$ is a number, then
-  $A (alpha v) = alpha A v = lambda (alpha v)$, so $alpha v$ is also an
-  eigenvector. Likewise, if $v$ and $w$ are eigenvectors for the same
-  eigenvalue $lambda$ and $v + w != 0$, then
-  $A (v + w) = A v + A w = lambda v + lambda w = lambda (v + w)$, so
-  $v + w$ is an eigenvector for $lambda$ too. The eigenvalues, on the other
-  hand, are uniquely determined by $A$, up to the order in which we list
-  them.
+  The last case shows that eigenvectors are far from unique. In fact,
+  this is always so. Let $v$ and $w$ be eigenvectors of $A$ for the same
+  eigenvalue $lambda$, and let $alpha, beta$ be numbers. By linearity,
+  $ A (alpha v + beta w) = alpha A v + beta A w
+    = alpha lambda v + beta lambda w = lambda (alpha v + beta w). $ <nonum-eq>
+  So every linear combination $alpha v + beta w$ that is not the zero
+  vector is again an eigenvector for $lambda$. With $beta = 0$ this says
+  that every nonzero multiple $alpha v$ of an eigenvector is an
+  eigenvector. In other words, the eigenvectors for $lambda$, together with
+  the zero vector, form a subspace of $RR^n$ (or $CC^n$), called the
+  _eigenspace_ of $lambda$: it is the set of solutions of
+  $(A - lambda I) v = 0$. The eigenvalues, on the other hand, are uniquely
+  determined by $A$, up to the order in which we list them.
 
   How do we find the eigenvalues of a general matrix? The equation
   $A v = lambda v$ can be written $(A - lambda I) v = 0$. It has a nonzero
@@ -324,6 +334,25 @@
     build a basis of $RR^2$ from eigenvectors, not even if we allow
     complex numbers.
   ] <ex:eig-defective>
+
+  The last example suggests counting an eigenvalue in two different ways.
+
+  #definition(title: "Algebraic and geometric multiplicity")[
+    Let $lambda$ be an eigenvalue of $A in RR^(n times n)$. Its _algebraic
+    multiplicity_ is its multiplicity as a root of the characteristic
+    polynomial @eq:characteristic-polynomial. Its _geometric
+    multiplicity_ is the dimension of its eigenspace, that is, the largest
+    number of linearly independent eigenvectors for $lambda$.
+  ] <def:multiplicity>
+
+  The geometric multiplicity is at least $1$ and never larger than the
+  algebraic multiplicity (we omit the proof). In @ex:eig-defective the
+  eigenvalue $1$ is a double root of $(1 - lambda)^2$, so its algebraic
+  multiplicity is $2$; but its eigenspace is the line spanned by $e_1$, so
+  its geometric multiplicity is only $1$. One eigenvector is missing, and
+  this is exactly why no basis of eigenvectors exists. For the identity
+  $I in RR^(n times n)$, instead, the eigenvalue $1$ has algebraic and
+  geometric multiplicity both equal to $n$.
 
   == Diagonalization <sec:oe-diagonalization>
 
@@ -419,11 +448,35 @@
   $A^2 = mat(1, 3; 0, 4)$, with eigenvalues $1 = 1^2$ and $4 = 2^2$ and the
   same eigenvectors $[1, 0]^T$ and $[1, 1]^T$.
 
+  Powers and polynomials of one matrix behave so well because they all
+  share the eigenvectors of $A$. Two different matrices, in general, do not
+  share eigenvectors, even when they share an eigenvalue. So nothing
+  similar holds for sums and products of different matrices: knowing the
+  eigenvalues of $A$ and of $B$ does not tell us the eigenvalues of $A + B$
+  or of $A B$.
+
+  #example(title: "Eigenvalues of sums and products")[
+    Suppose $lambda$ is an eigenvalue of both $A$ and $B$. One might guess
+    that $2 lambda$ is an eigenvalue of $A + B$, or that $lambda$ or
+    $lambda^2$ is an eigenvalue of $A B$. All these guesses are false in
+    general. Take
+    $A = diag(1, 5)$ and $B = diag(5, 1)$: both have eigenvalues $1$ and
+    $5$, but $A + B = 6 I$ has the single eigenvalue $6$, which is neither
+    $2 dot.op 1$ nor $2 dot.op 5$. For products, take $A = diag(2, 3)$ and
+    $B = diag(10, 2)$, which share the eigenvalue $2$. Then
+    $A B = diag(20, 6)$, whose eigenvalues are $20$ and $6$: neither $2$
+    nor $2^2 = 4$ appears. The reason is that the eigenvector of $A$ for
+    the eigenvalue $2$ is $e_1$, while that of $B$ is $e_2$.
+  ] <ex:eig-sum-product>
+
   #important-box[
     A matrix is diagonalizable exactly when it has a basis of
     eigenvectors; then $A = V D V^(-1)$. Powers and polynomials of $A$
     keep the eigenvectors and apply the same function to the eigenvalues:
-    $p(A)$ has eigenvalues $p(lambda_i)$.
+    $p(A)$ has eigenvalues $p(lambda_i)$. Do not extend this to sums or
+    products of different matrices: a common eigenvalue $lambda$ of $A$ and
+    $B$ does not make $2 lambda$ an eigenvalue of $A + B$, nor $lambda$ or
+    $lambda^2$ an eigenvalue of $A B$ (@ex:eig-sum-product).
   ]
 
   == Symmetric Matrices and the Spectral Theorem <sec:oe-spectral>
@@ -462,6 +515,22 @@
   so $(lambda - mu) v^T w = 0$ and therefore $v^T w = 0$: eigenvectors of a
   symmetric matrix that belong to different eigenvalues are automatically
   orthogonal.
+
+  Equivalently, the spectral theorem says that _the columns of $U$ form an
+  orthonormal basis of $RR^n$ made of eigenvectors of $A$_. In particular,
+  every symmetric matrix is diagonalizable. The order of the eigenvalues in
+  $D$ is our choice: if we exchange two diagonal entries of $D$ and, at the
+  same time, the two corresponding columns of $U$, the product $U D U^T$
+  does not change. (Formally, this replaces $U$ by $U P$ and $D$ by
+  $P^T D P$ for a permutation matrix $P$, that is, the identity with its
+  columns reordered; $U P$ is still orthogonal.) We will often order the
+  eigenvalues from the largest to the smallest.
+
+  For a non-symmetric diagonalizable matrix, the columns of $V$ in
+  $A = V D V^(-1)$ are still eigenvectors, but in general they are not
+  orthogonal, and two of them can even be almost parallel. Then $V$ is
+  close to a singular matrix, and this causes numerical difficulties that
+  we will meet later. Symmetric matrices never have this problem.
 
   #example(title: "Spectral decomposition of a 2-by-2 matrix")[
     Let $A = mat(2, 1; 1, 2)$. The characteristic polynomial is
@@ -525,8 +594,21 @@
   $ v^T A v = v^T (lambda_max v) = lambda_max v^T v
     = lambda_max norm(v)^2, $ <nonum-eq>
   so the upper bound holds with equality. In the same way, the lower bound
-  is attained by the eigenvectors of $lambda_min$. All other vectors give
-  values in between. For the matrix of @ex:spectral and $x = e_1$, we get
+  is attained by the eigenvectors of $lambda_min$.
+
+  The proof also shows that these are the only vectors that attain the
+  bounds. Order the eigenvalues so that $lambda_1 = lambda_max$, and look
+  at the diagonal case: the inequality
+  $sum_i lambda_i y_i^2 <= lambda_max sum_i y_i^2$ is an equality exactly
+  when $(lambda_max - lambda_i) y_i^2 = 0$ for every $i$, that is, when
+  $y_i = 0$ for every $i$ with $lambda_i < lambda_max$. If $lambda_max$ is
+  a simple eigenvalue, this means that $y = U^T x$ is a multiple of $e_1$,
+  so $x = U y$ is a multiple of the first column $u_1$ of $U$: an
+  eigenvector for $lambda_max$. If $lambda_max$ appears several times,
+  $x$ is a combination of the corresponding columns of $U$, which is again
+  an eigenvector for $lambda_max$ (or zero). The same reasoning applies to
+  $lambda_min$. All other nonzero vectors give values strictly in
+  between. For the matrix of @ex:spectral and $x = e_1$, we get
   $x^T A x = a_(1 1) = 2$, which indeed lies between $1 dot.op 1$ and
   $3 dot.op 1$.
 
@@ -589,9 +671,21 @@
   The condition $x != 0$ in the SPD case is necessary, since $x = 0$
   always gives $x^T A x = 0$. Depending on the situation, either the
   eigenvalue definition or the quadratic-form characterization may be the
-  easier one to use.
+  easier one to use. Both make clear that every SPD matrix is also SPSD,
+  while the converse is false. A symmetric matrix that has both positive
+  and negative eigenvalues, so that its quadratic form takes both signs, is
+  called _indefinite_.
 
   #example(title: "Checking definiteness")[
+    Diagonal matrices are the easiest case, since their eigenvalues are the
+    diagonal entries: $diag(1, 2)$ is SPD, while $diag(1, 0)$ is SPSD but
+    not SPD. The signs of the entries are not enough for a non-diagonal
+    matrix. The matrix $C = mat(1, 2; 2, 0)$ is symmetric with non-negative
+    entries, but it is not SPSD: for $x = [1, -1]^T$,
+    $x^T C x = x_1^2 + 4 x_1 x_2 = 1 - 4 = -3 < 0$. Indeed its eigenvalues
+    are $(1 plus.minus sqrt(17)) / 2$, one positive and one negative, so
+    $C$ is indefinite.
+
     For $A = mat(2, 1; 1, 2)$ the eigenvalues are $3$ and $1$
     (@ex:spectral), so $A$ is SPD. The quadratic form confirms it:
     $ x^T A x = 2 x_1^2 + 2 x_1 x_2 + 2 x_2^2
@@ -626,11 +720,27 @@
   $A A^T = [5]$ and $A^T A = mat(1, 2; 2, 4)$, whose eigenvalues are $5$
   and $0$: the second product is SPSD and singular.
 
+  === Structure is valuable
+
+  The classes of matrices met so far can be ranked by how much they
+  guarantee. A general square matrix may have complex eigenvalues and too
+  few eigenvectors. An invertible matrix at least defines a linear system
+  with exactly one solution. A symmetric matrix has real eigenvalues and an
+  orthonormal basis of eigenvectors. An SPD matrix adds positive
+  eigenvalues and a positive quadratic form, which is almost the best one
+  can hope for. Orthogonal matrices, which preserve lengths, are equally
+  pleasant in a different way. When a matrix in a computation has one of
+  these structures, we should notice it, keep it (for instance, by
+  choosing operations that do not destroy symmetry), and use algorithms
+  designed for it: such algorithms are usually faster and more accurate
+  than general ones. Later chapters give many examples.
+
   #important-box[
     A symmetric matrix is SPD when all its eigenvalues are positive, or
     equivalently when $x^T A x > 0$ for all $x != 0$; it is SPSD when the
     eigenvalues are non-negative, or equivalently $x^T A x >= 0$ for all
-    $x$. For any matrix $A$, both $A A^T$ and $A^T A$ are SPSD, because
-    their quadratic forms are squared norms.
+    $x$. Be fluent with both definitions and check small examples with
+    each of them. For any matrix $A$, both $A A^T$ and $A^T A$ are SPSD,
+    because their quadratic forms are squared norms.
   ]
 ]

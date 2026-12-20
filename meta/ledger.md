@@ -9,6 +9,7 @@ row per processed lecture, in processing order, immediately after finishing it
 |--------------|------|----------------|------------------|-----------|
 | algebra-1_transcript_raw.txt | — | NLA motivation; vectors, norms, inner product, bases; matvec; linear maps; complexity of inner product | 1-linear-algebra-essentials (new) | 2026-12-20 |
 | algebra-2_transcript_raw.txt | — | norms recap; orthogonal vectors/matrices; orthonormal columns; eigenvalues, diagonalization, powers/polynomials; symmetric matrices, spectral theorem, quadratic-form bounds; SPD/SPSD; complex remark | 1-linear-algebra-essentials (extended), 2-orthogonality-and-eigenvalues (new) | 2026-12-20 |
+| algebra-3_transcript_raw.txt | — | recap orthogonal / orthonormal columns; eigenpairs, multiplicities, eigenspaces; eigenvalues of A+B, AB; A^k; spectral theorem; quadratic-form bounds and equality; SPD/SPSD examples; structure hierarchy; B^T B SPSD | 2-orthogonality-and-eigenvalues (extended) | 2026-12-20 |
 
 ## Notes
 
@@ -40,3 +41,14 @@ changes to the book (chapters split, merged or moved).
   first), consistent with the book's m×n convention. Lecturer's rotation [cos,
   sin; -sin, cos] (clockwise) kept. MATLAB demo code not dictated: the book's
   snippet (qr(randn(n,k),0)) is a reconstruction.
+- algebra-3: mostly a recap of algebra-2 material; merged into
+  2-orthogonality-and-eigenvalues only (no new sections; one new ===
+  subsection "Structure is valuable"). Added def:multiplicity,
+  ex:eig-sum-product, eigenspace paragraph, equality case converse, ordering
+  of eigenvalues, indefinite matrices. Corrections: "maximum singular value"
+  in the quadratic-form bound read as maximum eigenvalue; eigenvector
+  combination alpha v + beta w needs to be nonzero; product counterexample B
+  reconstructed as diag(10, 2) (only choice consistent with stated product
+  diag(20, 6)); sum counterexample B = diag(5, 1) inferred. Uncertain: "D can
+  have two columns very close" read as nearly parallel eigenvectors of
+  non-symmetric matrices.

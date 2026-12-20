@@ -59,6 +59,8 @@ gradient descent). Record any term whose choice is non-obvious below.
 | SPD / SPSD | positive definite (alone) | symmetric positive (semi)definite |
 | eigendecomposition, diagonalizable | | A = V D V^-1 |
 | quadratic form | | x^T A x |
+| eigenspace; algebraic / geometric multiplicity | | def:multiplicity |
+| indefinite (symmetric matrix) | | eigenvalues of both signs |
 | conjugate transpose $A^*$; unitary; Hermitian | $A^H$ (mentioned once) | complex case |
 
 ## Template note
