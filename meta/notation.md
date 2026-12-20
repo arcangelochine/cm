@@ -50,6 +50,9 @@ the chapters already written (note the change in `meta/ledger.md`).
 | Least squares via SVD | blocks $U = [U_0, U_1]$, $\Sigma = [\Sigma_0; 0]$ ($m \ge n$); in proofs $y = V^T x$, $c = U^T b$; minimum-norm solution $x^\dagger = A^\dagger b$; numerical rank with tolerance $\tau$ | `U_1`, `Sigma_0`, `x^dagger`, `tau` |
 | Tikhonov regularization | parameter $\alpha > 0$, penalty $\alpha^2 \lVert x \rVert_2^2$, solution $x_\alpha$; augmented matrix $[A; \alpha I_n]$ | `alpha`, `x_alpha`, `mat(A; alpha I_n)` |
 | Krylov subspaces | $\mathcal{K}_j(A, b) = \operatorname{span}(b, Ab, \dots, A^{j-1} b)$; approximations $x_j \in \mathcal{K}_j$; residual polynomial $q$ with $q(0) = 1$, $b - A x_j = q(A) b$ | `cal(K)_j (A, b)`, `x_j`, `q(A) b` |
+| Arnoldi / Lanczos | basis $Q_k = [q_1, \dots, q_k]$ (nested, orthonormal); coefficients $h_{ij}$; $(k+1) \times k$ upper Hessenberg $\underline{H}_k$, top block $H_k$; $A Q_k = Q_{k+1} \underline{H}_k$; dimension index $k$ (loop index $j$) | `Q_k`, `h_(i j)`, `underline(H)_k`, `H_k` |
+| GMRES | $x_k = \arg\min_{x \in \mathcal{K}_k} \lVert Ax - b\rVert_2$, $x_k = Q_k y_k$; polynomials of degree $\le k$: $\mathcal{P}_k$; $L$ = number of iterations in costs | `x_k`, `y_k`, `cal(P)_k` |
+| Condition number | $\kappa(B) = \lVert B\rVert_2 \lVert B^{-1}\rVert_2 = \sigma_1(B)/\sigma_n(B)$ (def:condition-number) | `kappa(B)`, `sigma_1 (B)` |
 | Submatrix indexing | $A(k{:}m, j)$ (Octave-style, rows $k..m$ of column $j$), used in algorithms | `A(k:m, j)` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
@@ -109,6 +112,9 @@ gradient descent). Record any term whose choice is non-obvious below.
 | Tikhonov regularization; regularization parameter | ridge regression (mentioned once as synonym) | def:tikhonov |
 | Krylov subspace; monomial basis | | def:krylov, sec:kr-krylov |
 | iterative method; GMRES, MINRES, conjugate gradient (CG) | | sec:kr-iterative, tab:kr-methods |
+| Arnoldi algorithm / decomposition; Lanczos algorithm; upper Hessenberg; breakdown, lucky breakdown; modified Gram--Schmidt; re-orthogonalization | | sec:kr-arnoldi, sec:kr-lanczos |
+| Givens rotation | plane rotation | sec:kr-gmres |
+| condition number | | def:condition-number |
 
 ## Template note
 

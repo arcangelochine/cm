@@ -17,6 +17,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-8_transcript_raw.txt | — | LDL^T for symmetric, Cholesky for SPD, costs; sparse matrices (storage, sum, matvec), adjacency matrix; LU of tridiagonal/banded, O(n) solve; sparse triangular solve; envelope theorem; arrow matrices and reordering; elimination game; minimum degree; reverse Cuthill–McKee | 6-direct-methods-for-linear-systems (extended), 7-sparse-linear-systems (new) | 2026-12-20 |
 | algebra-9_transcript_raw.txt | — | linear least squares: definition, residual, examples (unreachable target, diet, NBA salaries, polynomial fitting/Vandermonde); full column rank <=> A^T A SPD; normal equations via gradient, Cholesky algorithm and cost; QR method (thin QR, R_0 x = Q_0^T b), cost; geometric picture (orthogonal projection) | 8-linear-least-squares-problems (new) | 2026-12-20 |
 | algebra-10_transcript_raw.txt | — | LS recap; normal eq. <-> QR equivalence; LS via SVD (full rank, cost); rank-deficient LS, minimum-norm solution A^dagger b; numerical rank; sensitivity to small singular values; normal eq. square singular values; Tikhonov regularization (augmented LS, singular values); recap direct methods; iterative methods intro (GMRES, MINRES, CG); Krylov subspaces, dimension, polynomial characterization | 8-linear-least-squares-problems (extended), 9-krylov-subspace-methods (new) | 2026-12-20 |
+| algebra-11_transcript_raw.txt | — | Krylov plan; monomial vs normalized basis (Octave demo); Arnoldi algorithm, cost, decomposition, upper Hessenberg, breakdown; Q_k^T A Q_k = H_k; Lanczos (tridiagonal, cost, loss of orthogonality); GMRES via small Hessenberg LS, Givens, cost; MINRES; condition number; GMRES convergence bound | 9-krylov-subspace-methods (extended) | 2026-12-20 |
 
 ## Notes
 
@@ -192,3 +193,24 @@ changes to the book (chapters split, merged or moved).
   book. No code shown in class; Octave mentioned in prose only. Announced:
   theory of Krylov subspaces and good (orthonormal) bases, GMRES/MINRES/CG and
   their analysis via polynomials over the next lectures.
+- algebra-11: extended 9-krylov-subspace-methods (plan paragraph in
+  sec:kr-iterative; Octave experiment in "The monomial basis"; new
+  sec:kr-arnoldi, sec:kr-lanczos, sec:kr-gmres, sec:kr-gmres-convergence;
+  abstract rewritten). Octave demo code is a minimal reconstruction (typed
+  live); checked with numpy: monomial k = 10 rank 9, k = 30 sigma from ~1e45
+  to ~10; normalized k = 30 fine, k = 300 rank deficient; gap matrix diag(1,
+  0.8*rand) gives rank 21 at k = 30 (so "all other eigenvalues in 0.8" = in
+  [0, 0.8]; with all equal to 0.8 the Krylov space would have dimension 2).
+  Corrections: e_1 -> e_k in the Arnoldi decomposition (fixed in class); GMRES
+  bound stated with ||b|| then as relative residual (book: relative form).
+  Book adds: proof of the nested Arnoldi basis, worked Arnoldi/GMRES example
+  diag(1,2,3), Givens rotation definition (lecturer did not define it),
+  stopping test via small-problem residual (x_k formed only at the end), full
+  column rank of underline(H)_k, proof of the GMRES bound (lecturer stated it
+  and announced the explanation for the next lecture: merge his unpacking into
+  sec:kr-gmres-convergence, do not duplicate the proof), corollary "m distinct
+  eigenvalues => exact in m steps", kappa >= 1 and distance-to-singularity
+  remark. Condition number defined in ch. 9 (def:condition-number); the future
+  conditioning/stability chapter must reference it, not redefine it.
+  Announced: meaning of the GMRES bound (which matrices converge fast) next
+  lecture; conditioning and stability as the last algebra chapter.

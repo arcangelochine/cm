@@ -1,20 +1,21 @@
 #import "../lib.typ": *
 
 #let chapter-abstract = [
-  Direct methods factor the matrix and cost $O(n^3)$ flops for a dense
-  matrix; for very large systems this is too much, and sparse
-  factorizations may fill in. Iterative methods take another route: they
-  build a sequence of approximate solutions, each obtained with a few
-  products of the matrix with a vector. This chapter introduces the idea
-  shared by the most important iterative methods for linear systems:
-  they look for an approximation in a small subspace, built from the
-  right-hand side by repeated multiplication with the matrix, called a
-  Krylov subspace. We define Krylov subspaces, study their dimension,
-  show that they always contain the solution once they stop growing,
-  and prove that their vectors are exactly the vectors $p(A) b$ for
-  polynomials $p$ of bounded degree. This link with polynomials is the
-  key to the analysis of GMRES, MINRES and the conjugate gradient
-  method.
+  Direct methods cost $O(n^3)$ flops for a dense matrix, and sparse
+  factorizations may fill in. Iterative methods instead build a
+  sequence of approximate solutions using only products of the matrix
+  with vectors. This chapter studies the most important family: methods
+  that search for an approximation in a Krylov subspace, spanned by the
+  right-hand side and its repeated products with the matrix. We
+  characterize these subspaces through polynomials, show why their
+  natural basis is numerically useless, and build an orthonormal basis
+  with the Arnoldi algorithm, which simplifies to the Lanczos algorithm
+  for symmetric matrices. The Arnoldi decomposition turns GMRES, the
+  method of minimal residual, into a small least squares problem solved
+  with Givens rotations. We derive the costs of these algorithms,
+  define the condition number of a matrix, and prove a bound that links
+  the convergence of GMRES to polynomials that are small on the
+  eigenvalues.
 ]
 
 #chapter(
@@ -83,6 +84,17 @@
     caption: [The three Krylov subspace methods for $A x = b$ and the
       matrices they are designed for.],
   ) <tab:kr-methods>
+
+  Every method of this kind has to answer three questions. First, how
+  do we compute a good basis of the subspace, one that we can use in
+  floating point arithmetic without losing accuracy? Second, how do we
+  choose the approximation $x_j$ inside the subspace? Third, when is
+  this approximation good, that is, how fast do the approximations
+  approach $x^*$? We define the subspace in @sec:kr-krylov, answer the
+  first question with the Arnoldi and Lanczos algorithms
+  (@sec:kr-arnoldi and @sec:kr-lanczos), the second one with GMRES
+  (@sec:kr-gmres), and start to answer the third one in
+  @sec:kr-gmres-convergence.
 
   == Krylov Subspaces <sec:kr-krylov>
 
@@ -251,6 +263,64 @@
     same effect makes the monomial basis of a Krylov subspace nearly
     linearly dependent.]) <fig:kr-monomial>
 
+  A numerical experiment shows how serious the problem is. The
+  following Octave code takes a random $1000 times 1000$ matrix $A$
+  and a random vector $b$, and builds the matrix
+  $V = [b, A b, dots, A^(k-1) b]$ column by column, each new column
+  being $A$ times the previous one:
+
+  ```octave
+  n = 1000; k = 10;
+  A = randn(n);              % random n x n matrix
+  b = randn(n, 1);           % random starting vector
+  V = b;
+  for j = 1:k-1
+    w = A * V(:, end);       % multiply the last column by A
+    V = [V, w];              % append it as a new column
+  end
+  rank(V)
+  svd(V)
+  ```
+
+  In exact arithmetic the $10$ columns are linearly independent, so
+  $V$ has rank $10$. Octave, however, reports rank $9$: the ratio
+  between the largest and the smallest singular value of $V$ is about
+  $10^(14)$, so the smallest one falls below the tolerance of the
+  numerical rank (@def:numerical-rank). With $k = 30$ the singular
+  values range from about $10^(45)$ down to about $10$.
+
+  Part of the trouble is scale. A random matrix of this size has norm
+  much larger than one, so the norms of the vectors $A^j b$ grow
+  geometrically. Dividing each new vector by its norm does not change
+  the subspace, so we may normalize:
+
+  ```octave
+  V = b / norm(b);
+  for j = 1:k-1
+    w = A * V(:, end);
+    V = [V, w / norm(w)];    % normalized new column
+  end
+  ```
+
+  With this change and $k = 30$, the matrix $V$ has numerical rank
+  $30$ and well-behaved singular values. For $k = 300$ the problem
+  comes back: the computed $V$ is again numerically rank deficient.
+  Normalization fixes the lengths, but not the directions, which keep
+  turning towards the dominant eigenvector. The effect is much
+  stronger when one eigenvalue is well separated from the others. The
+  code
+  ```octave
+  [Q, ~] = qr(randn(n));                     % random orthogonal Q
+  A = Q * diag([1; 0.8 * rand(n-1, 1)]) * Q';
+  ```
+  builds a symmetric matrix with one eigenvalue equal to $1$ and all
+  the others between $0$ and $0.8$. With this $A$, the normalized basis
+  with $k = 30$ columns has numerical rank only about $21$. A basis that
+  is numerically rank deficient does not represent the whole subspace:
+  part of the information that $cal(K)_k (A, b)$ contains is lost in
+  rounding errors. We need a better basis, and @sec:kr-arnoldi
+  builds one.
+
   #important-box[
     The Krylov subspace
     $cal(K)_j (A, b) = span(b, A b, dots, A^(j-1) b)$ is built with
@@ -258,5 +328,639 @@
     $p(A) b$ with $deg p <= j - 1$, and it contains $A^(-1) b$ as soon
     as it stops growing, at the latest for $j = n$. Krylov methods look
     for an approximate solution in $cal(K)_j (A, b)$ with $j << n$.
+  ]
+
+  == The Arnoldi Algorithm <sec:kr-arnoldi>
+
+  The best basis of a subspace, for computation, is an orthonormal
+  one: if $Q$ has orthonormal columns, then $norm(Q y)_2 = norm(y)_2$
+  for every $y$ (@prop:orthonormal-columns), so working with the
+  coordinates $y$ neither amplifies nor hides errors. We therefore
+  look for a matrix $Q_k = [q_1, dots, q_k] in RR^(n times k)$ with
+  orthonormal columns that span $cal(K)_k (A, b)$. We also want the
+  basis to be _nested_: for every $j <= k$, the first $j$ columns
+  $q_1, dots, q_j$ should span $cal(K)_j (A, b)$. Then going from
+  $cal(K)_k$ to $cal(K)_(k+1)$ only adds one column, and nothing
+  computed before has to change. In this section we assume $b != 0$.
+
+  The first vector has no freedom: $cal(K)_1 (A, b) = span(b)$, so
+  $q_1 = b \/ norm(b)$ (or its opposite, which changes nothing).
+  Suppose now that $q_1, dots, q_j$ are an orthonormal basis of
+  $cal(K)_j (A, b)$. To extend it we need a vector of
+  $cal(K)_(j+1) (A, b)$ that is not in $cal(K)_j (A, b)$. The natural
+  candidate is $w = A q_j$: the last vector multiplied by $A$. We then
+  make $w$ orthogonal to $q_1, dots, q_j$ by subtracting its
+  orthogonal projections onto them, as in the Gram--Schmidt procedure:
+  for $i = 1, dots, j$,
+  $ h_(i j) = q_i^T w, quad w <- w - h_(i j) q_i. $ <nonum-eq>
+  Subtracting multiples of $q_1, dots, q_j$ does not change the span of
+  $q_1, dots, q_j, w$, and after the loop $w$ is orthogonal to every
+  $q_i$. Finally we normalize it:
+  $ h_(j+1, j) = norm(w)_2, quad q_(j+1) = w / h_(j+1, j). $
+  <nonum-eq>
+  The coefficients get names because they will be useful later.
+  @fig:kr-arnoldi-step shows one step in the plane.
+
+  #figure(diagram(length: 2cm, {
+    import cetz.draw: *
+    let r = calc.sqrt(2) / 2
+    fig-axes((-1, -0.3), (1.5, 1.7))
+    line((1.5 * r, 1.5 * r), (r, 2 * r),
+      stroke: (paint: fig-colors.muted, dash: "dashed"))
+    fig-point((1.5 * r, 1.5 * r), label: $h_(11) q_1$,
+      color: fig-colors.muted, label-anchor: "west")
+    fig-vector((0, 0), (r, r), label: $q_1$, label-anchor: "north-west")
+    fig-vector((0, 0), (r, 2 * r), label: $w = A q_1$,
+      color: fig-colors.secondary, label-anchor: "south")
+    fig-vector((0, 0), (-r / 2, r / 2), label: $w - h_(11) q_1$,
+      color: fig-colors.tertiary, label-anchor: "north-east")
+    fig-vector((0, 0), (-r, r), label: $q_2$,
+      color: fig-colors.quaternary, label-anchor: "south-east")
+  }), caption: [One Arnoldi step for $A = diag(1, 2)$ and
+    $b = (1, 1)^T$. The vector $w = A q_1$ is split into its projection
+    $h_(11) q_1$ onto $q_1$ (dashed construction) and the remaining part
+    $w - h_(11) q_1$, which is orthogonal to $q_1$. Normalizing this part
+    gives $q_2$. Here $h_(11) = 3 \/ 2$ and $h_(21) = 1 \/ 2$.])
+  <fig:kr-arnoldi-step>
+
+  In the inner loop, $h_(i j)$ is computed with the current, partly
+  orthogonalized $w$. In exact arithmetic this gives the same number
+  as $q_i^T A q_j$, because the vectors already subtracted are
+  orthogonal to $q_i$; in floating point this variant, called
+  _modified Gram--Schmidt_, is the more accurate one.
+
+  #algorithm(title: "Arnoldi")[
+    Input: $A in RR^(n times n)$, $b in RR^n$ with $b != 0$, a number
+    of steps $k$. Output: $q_1, dots, q_(k+1)$ and the coefficients
+    $h_(i j)$.
+    + Set $q_1 = b \/ norm(b)$.
+    + For $j = 1, dots, k$:
+      + Compute $w = A q_j$.
+      + For $i = 1, dots, j$: set $h_(i j) = q_i^T w$, then
+        $w = w - h_(i j) q_i$.
+      + Set $h_(j+1, j) = norm(w)$. If $h_(j+1, j) = 0$, stop
+        (breakdown, @prop:arnoldi-breakdown).
+      + Set $q_(j+1) = w \/ h_(j+1, j)$.
+  ] <alg:arnoldi>
+
+  #proposition(title: "The Arnoldi basis")[
+    Let $A in RR^(n times n)$ and $b != 0$, and suppose that
+    @alg:arnoldi runs $k$ steps without breakdown. Then for every
+    $j = 1, dots, k + 1$ the vectors $q_1, dots, q_j$ are an
+    orthonormal basis of $cal(K)_j (A, b)$.
+  ] <prop:arnoldi-basis>
+
+  #proof[
+    The idea is induction on $j$. For $j = 1$, $q_1 = b \/ norm(b)$ is a
+    unit vector spanning $cal(K)_1 (A, b)$. Assume the claim for some
+    $j <= k$. By construction $q_(j+1)$ has norm one and is orthogonal
+    to $q_1, dots, q_j$, so it remains to show that
+    $span(q_1, dots, q_(j+1)) = cal(K)_(j+1) (A, b)$. Since
+    $q_j in cal(K)_j$, @prop:kr-polynomial gives $q_j = p(A) b$ with
+    $deg p <= j - 1$. The leading coefficient $c$ of $t^(j-1)$ in $p$
+    is not zero: otherwise $q_j$ would lie in $cal(K)_(j-1)$, which is
+    spanned by $q_1, dots, q_(j-1)$, and a nonzero vector orthogonal to
+    all of them cannot lie in their span. (For $j = 1$, $p = c$ is a
+    nonzero constant.) Then $A q_j = c A^j b + v$ with
+    $v in cal(K)_j$. So $w = A q_j$ lies in $cal(K)_(j+1)$, and
+    $span(q_1, dots, q_j, w)$ contains $cal(K)_j$ and $A^j b$, hence it
+    equals $cal(K)_(j+1)$. Orthogonalizing and normalizing $w$ does not
+    change this span.
+  ]
+
+  #proposition(title: "Cost of the Arnoldi algorithm")[
+    $k$ steps of @alg:arnoldi cost $k$ products by $A$, that is about
+    $2 k op("nnz")(A)$ flops ($2 k n^2$ for a dense matrix), plus about
+    $2 n k^2$ flops for the orthogonalization. In short,
+    $O(k op("nnz")(A) + n k^2)$ flops. The algorithm stores the $k + 1$
+    basis vectors, $n (k + 1)$ numbers.
+  ] <prop:arnoldi-cost>
+
+  #proof[
+    Step $j$ performs one product $A q_j$, then $j$ inner products and
+    $j$ updates $w - h_(i j) q_i$, each costing about $2 n$ flops, so
+    about $4 n j$ flops, plus $O(n)$ for the normalization. Summing
+    $4 n j$ over $j = 1, dots, k$ gives about $2 n k^2$.
+  ]
+
+  The first term is why Krylov methods suit sparse matrices: the cost
+  of the products is proportional to the number of nonzero entries of
+  $A$, which can be far below $n^2$. The second term grows with $k^2$,
+  so the Arnoldi algorithm is efficient only while $k$ stays small.
+
+  === The Arnoldi decomposition
+
+  The coefficients $h_(i j)$ record how the basis was built. After the
+  orthogonalization and the normalization of step $j$ we have
+  $h_(j+1, j) q_(j+1) = A q_j - sum_(i=1)^j h_(i j) q_i$, that is,
+  $ A q_j = sum_(i=1)^(j+1) h_(i j) q_i, quad j = 1, dots, k. $
+  <nonum-eq>
+  Each of these $k$ equations is one column of a matrix identity. The
+  coefficients fill a matrix with a special shape.
+
+  #definition(title: "Upper Hessenberg matrix")[
+    A matrix $H in RR^(m times k)$ is _upper Hessenberg_ if
+    $h_(i j) = 0$ whenever $i > j + 1$: all its entries below the
+    first subdiagonal are zero. In other words, it is upper triangular
+    plus one more diagonal just below the main one.
+  ] <def:hessenberg>
+
+  #proposition(title: "Arnoldi decomposition")[
+    If @alg:arnoldi runs $k$ steps without breakdown, then
+    $ A Q_k = Q_(k+1) underline(H)_k, $ <eq:arnoldi-decomposition>
+    where $Q_k = [q_1, dots, q_k]$, $Q_(k+1) = [Q_k, q_(k+1)]$ and
+    $underline(H)_k in RR^((k+1) times k)$ is the upper Hessenberg
+    matrix of the coefficients:
+    $ underline(H)_k = mat(
+        h_(11), h_(12), dots.c, h_(1 k);
+        h_(21), h_(22), dots.c, h_(2 k);
+        0, h_(32), dots.c, h_(3 k);
+        dots.v, dots.down, dots.down, dots.v;
+        0, dots.c, h_(k, k-1), h_(k k);
+        0, dots.c, 0, h_(k+1, k)
+      ) = mat(H_k; h_(k+1, k) e_k^T). $ <nonum-eq>
+    Here $H_k in RR^(k times k)$ is the square upper Hessenberg matrix
+    formed by the first $k$ rows, and $e_k in RR^k$. Equivalently,
+    $ A Q_k = Q_k H_k + h_(k+1, k) q_(k+1) e_k^T. $
+    <eq:arnoldi-decomposition-alt>
+  ] <prop:arnoldi-decomposition>
+
+  #proof[
+    Column $j$ of $A Q_k$ is $A q_j$. Column $j$ of
+    $Q_(k+1) underline(H)_k$ is the combination of $q_1, dots, q_(k+1)$
+    with the coefficients of column $j$ of $underline(H)_k$, namely
+    $sum_(i=1)^(j+1) h_(i j) q_i$, since the entries below row $j + 1$
+    are zero. The two agree by the equation above. For the second form,
+    split $Q_(k+1) underline(H)_k$ into the first $k$ columns of
+    $Q_(k+1)$ times the first $k$ rows of $underline(H)_k$, which is
+    $Q_k H_k$, plus the last column $q_(k+1)$ times the last row
+    $h_(k+1, k) e_k^T$.
+  ]
+
+  In words: multiplying the basis of $cal(K)_k$ by $A$ gives vectors
+  of $cal(K)_(k+1)$, and $underline(H)_k$ holds their coordinates in
+  the basis $q_1, dots, q_(k+1)$. The second form says that $A Q_k$
+  equals $Q_k H_k$ up to a correction that affects only the last
+  column. @fig:kr-hessenberg shows the shape of $underline(H)_k$.
+
+  #figure(diagram(length: 1cm, {
+    import cetz.draw: *
+    let cell = 0.35
+    let pattern(rows, cols, keep, x0, lab) = {
+      for i in array.range(1, rows + 1) {
+        for j in array.range(1, cols + 1) {
+          if keep(i, j) {
+            circle((x0 + (j - 0.5) * cell, -(i - 0.5) * cell),
+              radius: 0.3 * cell, fill: fig-colors.primary, stroke: none)
+          }
+        }
+      }
+      rect((x0, 0), (x0 + cols * cell, -rows * cell),
+        stroke: fig-colors.muted + 0.5pt)
+      content((x0 + cols * cell / 2, -rows * cell), lab, anchor: "north")
+    }
+    pattern(6, 5, (i, j) => i <= j + 1, 0, $underline(H)_k$)
+    pattern(5, 5, (i, j) => calc.abs(i - j) <= 1, 3, $H_k$)
+  }), caption: [Nonzero patterns for $k = 5$. Left: the
+    $(k+1) times k$ upper Hessenberg matrix $underline(H)_k$ of the
+    Arnoldi decomposition, with zeros below the first subdiagonal.
+    Right: the $k times k$ matrix $H_k$ when $A$ is symmetric
+    (@sec:kr-lanczos); it is tridiagonal, and since it is also
+    symmetric only the diagonal and one off-diagonal need to be
+    stored.]) <fig:kr-hessenberg>
+
+  === Breakdown
+
+  The only step of @alg:arnoldi that can fail is the division by
+  $h_(j+1, j)$. If $h_(j+1, j) = 0$, the algorithm cannot continue.
+  This is called a _breakdown_, and it carries good news.
+
+  #proposition(title: "Breakdown of the Arnoldi algorithm")[
+    Suppose that @alg:arnoldi computes $h_(i+1, i) != 0$ for
+    $i < j$ and $h_(j+1, j) = 0$. Then
+    $cal(K)_(j+1) (A, b) = cal(K)_j (A, b)$, hence
+    $cal(K)_l (A, b) = cal(K)_j (A, b)$ for every $l >= j$. If $A$ is
+    invertible, the solution $x^* = A^(-1) b$ lies in
+    $cal(K)_j (A, b)$.
+  ] <prop:arnoldi-breakdown>
+
+  #proof[
+    If $h_(j+1, j) = 0$, the orthogonalized $w$ is zero, so
+    $A q_j = sum_(i=1)^j h_(i j) q_i in cal(K)_j$. As in the proof of
+    @prop:arnoldi-basis, $A q_j = c A^j b + v$ with $c != 0$ and
+    $v in cal(K)_j$, so $A^j b = (A q_j - v) \/ c in cal(K)_j$. This
+    means $cal(K)_(j+1) = cal(K)_j$, and @prop:kr-invariant gives the
+    remaining claims: once two consecutive Krylov subspaces coincide,
+    multiplying by $A$ never adds anything new, and the solution is
+    already in the subspace.
+  ]
+
+  For the methods of this chapter, which look for $x^*$ in
+  $cal(K)_j (A, b)$, a breakdown means that the exact solution can be
+  found in the current subspace, so the method can stop. It is
+  therefore called a _lucky breakdown_. In floating point,
+  $h_(j+1, j)$ is almost never exactly zero: when $A q_j$ lies in
+  $cal(K)_j$ up to rounding errors, $h_(j+1, j)$ is a tiny number,
+  such as $10^(-16)$ or $10^(-14)$. Implementations therefore declare a
+  breakdown when $h_(j+1, j)$ falls below a small threshold.
+
+  === The compression of $A$ onto the Krylov subspace
+
+  The matrix $H_k$ has a meaning of its own.
+
+  #proposition(title: "Projection of A onto the Krylov subspace")[
+    If @alg:arnoldi runs $k$ steps without breakdown, then
+    $ Q_k^T A Q_k = H_k. $ <nonum-eq>
+  ] <prop:arnoldi-projection>
+
+  #proof[
+    Multiply @eq:arnoldi-decomposition-alt on the left by $Q_k^T$:
+    $ Q_k^T A Q_k = Q_k^T Q_k H_k
+      + h_(k+1, k) (Q_k^T q_(k+1)) e_k^T. $ <nonum-eq>
+    The columns of $Q_k$ are orthonormal, so $Q_k^T Q_k = I_k$. The
+    vector $Q_k^T q_(k+1)$ has entries $q_i^T q_(k+1)$,
+    $i = 1, dots, k$, which are all zero because $q_(k+1)$ is
+    orthogonal to the previous basis vectors. So the second term
+    vanishes and $Q_k^T A Q_k = H_k$.
+  ]
+
+  In other words, $H_k$ describes how $A$ acts on the Krylov subspace:
+  take a vector of $cal(K)_k$ with coordinates $y$, so the vector is
+  $Q_k y$; apply $A$; project the result back onto $cal(K)_k$ and take
+  its coordinates. The result is $H_k y$. The large matrix $A$ is thus
+  replaced by a small $k times k$ matrix that keeps the information
+  relevant to the subspace.
+
+  #example(title: "Arnoldi steps by hand")[
+    Take $A = diag(1, 2, 3)$ and $b = (1, 1, 1)^T$, as in
+    @ex:kr-dimension. Then $q_1 = (1, 1, 1)^T \/ sqrt(3)$.
+
+    Step $j = 1$: $w = A q_1 = (1, 2, 3)^T \/ sqrt(3)$ and
+    $h_(11) = q_1^T w = 6 \/ 3 = 2$. Subtracting $2 q_1$ leaves
+    $w = (-1, 0, 1)^T \/ sqrt(3)$, so $h_(21) = sqrt(2 \/ 3)$ and
+    $q_2 = (-1, 0, 1)^T \/ sqrt(2)$.
+
+    Step $j = 2$: $w = A q_2 = (-1, 0, 3)^T \/ sqrt(2)$. Then
+    $h_(12) = q_1^T w = 2 \/ sqrt(6) = sqrt(2 \/ 3)$, and after
+    subtracting $h_(12) q_1$, $h_(22) = q_2^T w = 2$. What remains is
+    $w = (sqrt(2) \/ 6) (1, -2, 1)^T$, so $h_(32) = 1 \/ sqrt(3)$ and
+    $q_3 = (1, -2, 1)^T \/ sqrt(6)$.
+
+    Step $j = 3$: $w = A q_3 = (1, -4, 3)^T \/ sqrt(6)$, and
+    $h_(13) = 0$, $h_(23) = 1 \/ sqrt(3)$, $h_(33) = 2$. After the
+    subtractions $w = 0$, so $h_(43) = 0$: a breakdown, as expected,
+    because $cal(K)_3 (A, b) = RR^3$ cannot grow. In floating point the
+    computed $h_(43)$ is about $2 dot 10^(-15)$. The result is
+    $ H_3 = mat(2, sqrt(2 \/ 3), 0;
+      sqrt(2 \/ 3), 2, 1 \/ sqrt(3);
+      0, 1 \/ sqrt(3), 2). $ <nonum-eq>
+    It is upper Hessenberg, as it must be, but also symmetric and
+    tridiagonal. This is no accident: $A$ is symmetric, as the next
+    section explains.
+  ] <ex:kr-arnoldi>
+
+  == The Symmetric Case: the Lanczos Algorithm <sec:kr-lanczos>
+
+  When $A$ is symmetric, the Arnoldi algorithm simplifies a lot.
+
+  #proposition(title: "Symmetric matrices give tridiagonal H")[
+    Let $A in RR^(n times n)$ be symmetric, and suppose that
+    @alg:arnoldi runs $k$ steps without breakdown. Then $H_k$ is
+    symmetric and tridiagonal: $h_(i j) = 0$ for $abs(i - j) > 1$, and
+    $h_(j, j+1) = h_(j+1, j)$.
+  ] <prop:lanczos-tridiagonal>
+
+  #proof[
+    By @prop:arnoldi-projection, $H_k = Q_k^T A Q_k$. Its transpose is
+    $(Q_k^T A Q_k)^T = Q_k^T A^T Q_k = Q_k^T A Q_k = H_k$, using
+    $(B C)^T = C^T B^T$ and $A^T = A$. So $H_k$ is symmetric. It is
+    also upper Hessenberg: its entries below the first subdiagonal are
+    zero. By symmetry, the entries above the first superdiagonal are
+    zero too, and only three diagonals remain.
+  ]
+
+  This has a direct consequence for the algorithm. In exact
+  arithmetic $h_(i j) = q_i^T A q_j$, the $(i, j)$ entry of $H_k$, so
+  $h_(i j) = 0$ for $i < j - 1$: the new vector $A q_j$ is already
+  orthogonal to $q_1, dots, q_(j-2)$. It suffices to orthogonalize it
+  against the two previous vectors $q_(j-1)$ and $q_j$. The resulting
+  method is the _Lanczos algorithm_.
+
+  #algorithm(title: "Lanczos")[
+    Input: $A in RR^(n times n)$ symmetric, $b in RR^n$ with $b != 0$,
+    a number of steps $k$. Output: $q_1, dots, q_(k+1)$ and the
+    entries of the tridiagonal $H_k$.
+    + Set $q_1 = b \/ norm(b)$.
+    + For $j = 1, dots, k$:
+      + Compute $w = A q_j$.
+      + If $j > 1$: set $h_(j-1, j) = q_(j-1)^T w$, then
+        $w = w - h_(j-1, j) q_(j-1)$.
+      + Set $h_(j j) = q_j^T w$, then $w = w - h_(j j) q_j$.
+      + Set $h_(j+1, j) = norm(w)$. If $h_(j+1, j) = 0$, stop (lucky
+        breakdown).
+      + Set $q_(j+1) = w \/ h_(j+1, j)$.
+  ] <alg:lanczos>
+
+  Each step still needs one product by $A$, but the orthogonalization
+  now costs $O(n)$ flops instead of $O(n j)$. So $k$ steps cost
+  $O(k op("nnz")(A) + n k)$ flops, against
+  $O(k op("nnz")(A) + n k^2)$ for Arnoldi. How much is gained depends
+  on $op("nnz")(A)$: if the products dominate, the two costs are
+  similar. The matrix $H_k$ is also cheaper to store: an upper
+  Hessenberg $k times k$ matrix has about $k^2 \/ 2$ entries, a
+  tridiagonal one $3 k - 2$, and a symmetric tridiagonal one only
+  $2 k - 1$ (the diagonal and one off-diagonal). Moreover, to compute
+  the next basis vector, only the last two are needed.
+
+  #warning-box[
+    The Lanczos algorithm relies on the exact orthogonality of the
+    basis vectors. In floating point, rounding errors accumulate from
+    step to step, and the computed $q_j$ slowly lose their
+    orthogonality to the older vectors, against which the algorithm
+    never orthogonalizes explicitly. For a Krylov subspace of modest
+    dimension this is usually harmless. For large $k$ one must
+    _re-orthogonalize_ (orthogonalize each new vector again against
+    the previous ones), or simply run the full Arnoldi algorithm even
+    though $A$ is symmetric.
+  ]
+
+  == GMRES <sec:kr-gmres>
+
+  We now have a good basis of the Krylov subspace. The second question
+  is how to choose the approximation inside it. The solution $x^*$ of
+  $A x = b$ is the vector that minimizes $norm(A x - b)_2$ over the
+  whole space $RR^n$, where the minimum value is zero. GMRES makes the
+  same choice, but only among the vectors of the Krylov subspace.
+
+  #definition(title: "GMRES")[
+    Let $A in RR^(n times n)$ be invertible and $b in RR^n$. The $k$-th
+    approximation of the _generalized minimal residual method_ (GMRES)
+    is
+    $ x_k = argmin_(x in cal(K)_k (A, b)) norm(A x - b)_2. $
+    <eq:gmres>
+  ] <def:gmres>
+
+  As $k$ grows the subspaces grow, so the minimum is taken over larger
+  sets: the residual norms $norm(A x_k - b)_2$ never increase. After a
+  lucky breakdown, or at the latest for $k = n$, the subspace contains
+  $x^*$ (@prop:kr-invariant) and GMRES returns the exact solution.
+
+  @eq:gmres is a least squares problem with the constraint
+  $x in cal(K)_k (A, b)$. It is useful only if it is much easier to
+  solve than the original system. The Arnoldi decomposition makes it
+  so.
+
+  #proposition(title: "GMRES as a small least squares problem")[
+    Suppose that @alg:arnoldi runs $k$ steps without breakdown, and let
+    $e_1 in RR^(k+1)$. Then $x_k = Q_k y_k$, where
+    $ y_k = argmin_(y in RR^k)
+      norm(underline(H)_k y - norm(b)_2 e_1)_2, $
+    <eq:gmres-small-ls>
+    and the residual norm is
+    $norm(A x_k - b)_2 = norm(underline(H)_k y_k - norm(b)_2 e_1)_2$.
+  ] <prop:gmres-small-ls>
+
+  #proof[
+    The idea is to rewrite the problem in the coordinates of the
+    Arnoldi basis. By @prop:arnoldi-basis, every
+    $x in cal(K)_k (A, b)$ can be written as $x = Q_k y$ with
+    $y in RR^k$, and every such $Q_k y$ is in the subspace. So the
+    constrained problem in $x$ becomes an unconstrained problem in $y$:
+    we minimize $norm(A Q_k y - b)_2$ over $y in RR^k$. By
+    @eq:arnoldi-decomposition, $A Q_k y = Q_(k+1) underline(H)_k y$.
+    Since $q_1 = b \/ norm(b)_2$ is the first column of $Q_(k+1)$, we
+    have $b = norm(b)_2 Q_(k+1) e_1$. Therefore
+    $ A Q_k y - b = Q_(k+1) (underline(H)_k y - norm(b)_2 e_1). $
+    <nonum-eq>
+    The matrix $Q_(k+1)$ has orthonormal columns, so it does not change
+    the 2-norm (@prop:orthonormal-columns):
+    $norm(A Q_k y - b)_2 = norm(underline(H)_k y - norm(b)_2 e_1)_2$.
+    Minimizing the left side over $y$ is the same as minimizing the
+    right side.
+  ]
+
+  The problem @eq:gmres-small-ls is a least squares problem with a
+  $(k+1) times k$ matrix, tiny compared with the original $n times n$
+  system. Its matrix has full column rank: if
+  $underline(H)_k y = 0$, then $A Q_k y = 0$, so $Q_k y = 0$ because
+  $A$ is invertible, and $y = 0$ because $Q_k$ has orthonormal
+  columns. So $y_k$ is unique, and we can compute it with the QR
+  method of @sec:lsq-qr.
+
+  #algorithm(title: "GMRES")[
+    Input: $A in RR^(n times n)$ invertible, $b in RR^n$ with
+    $b != 0$, a tolerance $"tol"$. Output: an approximate solution of
+    $A x = b$.
+    + Set $q_1 = b \/ norm(b)$.
+    + For $k = 1, 2, dots$:
+      + Perform step $k$ of @alg:arnoldi: compute $q_(k+1)$ and the
+        last column of $underline(H)_k$.
+      + Solve the small least squares problem @eq:gmres-small-ls for
+        $y_k$.
+      + If $norm(underline(H)_k y_k - norm(b) e_1) <= "tol" norm(b)$,
+        or if a breakdown occurred, stop.
+    + Return $x_k = Q_k y_k$.
+  ] <alg:gmres>
+
+  The stopping test uses the relative residual
+  $norm(A x_k - b) \/ norm(b)$, which @prop:gmres-small-ls gives for
+  free from the small problem, so $x_k = Q_k y_k$ needs to be formed
+  only at the end. (Forming it at every step costs $O(n k)$ flops per
+  step, which does not change the order of the total cost below.)
+
+  === Solving the small problems with Givens rotations
+
+  Solving a $(k+1) times k$ least squares problem with Householder QR
+  costs $O(k^3)$ flops. Here we can do better, because
+  $underline(H)_k$ is upper Hessenberg: each column has only one
+  nonzero entry below the diagonal. To make the matrix upper
+  triangular we only need to remove these $k$ entries, and for that a
+  Householder reflector, which acts on a whole column, is more than
+  we need. A _Givens rotation_ acts on two rows only. It equals the
+  identity except for the four entries in rows and columns $i$ and
+  $i + 1$, which form the block
+  $ mat(c, s; -s, c), quad c = a / sqrt(a^2 + beta^2), quad
+    s = beta / sqrt(a^2 + beta^2). $ <nonum-eq>
+  It is orthogonal, since $c^2 + s^2 = 1$, and it maps a vector with
+  entries $a$ and $beta$ in positions $i$ and $i + 1$ to a vector with
+  entries $sqrt(a^2 + beta^2)$ and $0$ there. Applied to a matrix it
+  changes only rows $i$ and $i + 1$, so it costs $O(k)$ flops for a
+  matrix with $k$ columns. With $k$ rotations, one per column, the QR
+  factorization of $underline(H)_k$ costs $O(k^2)$ flops instead of
+  $O(k^3)$.
+
+  There is a further saving. The matrix $underline(H)_(k+1)$ is
+  $underline(H)_k$ with one new column (and a new last row, which is
+  zero except in the new column). So the QR factorization of step $k$
+  can be updated instead of recomputed: we apply the $k$ previous
+  rotations to the new column and compute one new rotation, at a cost
+  of $O(k)$ flops. This is a reason to prefer the QR method here: an
+  SVD cannot be updated in this way, since adding a column changes all
+  the singular values, and the normal equations, which could be
+  updated, are less accurate (@sec:lsq-normal-equations).
+
+  #proposition(title: "Cost of GMRES")[
+    $L$ iterations of GMRES cost $O(L op("nnz")(A) + n L^2)$ flops and
+    store about $n (L + 1)$ numbers for the basis.
+  ] <prop:gmres-cost>
+
+  #proof[
+    The Arnoldi algorithm costs $O(L op("nnz")(A) + n L^2)$ flops
+    (@prop:arnoldi-cost). The small least squares problems cost $O(k^2)$
+    each with Givens rotations, so $O(L^3)$ in total (even $O(L^2)$ with
+    updating; solving each one from scratch with Householder QR would
+    give $O(L^4)$). Since $L <= n$, $L^3 <= n L^2$. Forming $x_L$ costs
+    $O(n L)$. So the Arnoldi algorithm dominates.
+  ]
+
+  When $A$ is symmetric, we replace the Arnoldi algorithm by the
+  Lanczos algorithm and keep everything else; the resulting method is
+  called MINRES (minimal residual). It computes the same
+  approximations as GMRES, with a cheaper basis.
+
+  #example(title: "GMRES by hand")[
+    Continue @ex:kr-arnoldi, with $A = diag(1, 2, 3)$,
+    $b = (1, 1, 1)^T$ and $norm(b) = sqrt(3)$. For $k = 1$ the small
+    problem is
+    $ min_(y in RR) norm(vec(2, sqrt(2 \/ 3)) y - vec(sqrt(3), 0))_2, $
+    <nonum-eq>
+    whose solution is
+    $y_1 = 2 sqrt(3) \/ (4 + 2 \/ 3) = 3 sqrt(3) \/ 7$. So
+    $x_1 = y_1 q_1 = (3 \/ 7) (1, 1, 1)^T$. As a check, this is the
+    multiple $c b$ that minimizes $norm(c A b - b)$, namely
+    $c = (A b)^T b \/ norm(A b)^2 = 6 \/ 14$. The residual is
+    $A x_1 - b = (-4, -1, 2)^T \/ 7$, with relative norm
+    $1 \/ sqrt(7) approx 0.378$. For $k = 2$, solving the $3 times 2$
+    problem gives $x_2 = (16, 11, 6)^T \/ 19$, with
+    $A x_2 - b = (-3, 3, -1)^T \/ 19$ and relative residual
+    $1 \/ sqrt(57) approx 0.132$. For $k = 3$ a lucky breakdown occurs
+    and $x_3 = x^* = (1, 1 \/ 2, 1 \/ 3)^T$.
+  ] <ex:kr-gmres>
+
+  #important-box[
+    Direct methods cost $O(n^3)$ flops for a dense matrix, and for a
+    sparse matrix the factors may fill in. GMRES builds an orthonormal
+    basis of $cal(K)_k (A, b)$ with the Arnoldi algorithm and picks the
+    vector of minimal residual by solving a small
+    $(k+1) times k$ least squares problem. Its cost,
+    $O(k op("nnz")(A) + n k^2)$, is dominated by the Arnoldi algorithm.
+    Even for a dense matrix, if $20$ iterations give a good
+    approximation, the cost is of order $20 n^2$ flops, far below
+    $n^3$.
+  ]
+
+  == Convergence of GMRES <sec:kr-gmres-convergence>
+
+  The third question is when the GMRES approximations are good. The
+  answer involves a number that measures how close a matrix is to
+  being singular.
+
+  #definition(title: "Condition number")[
+    The _condition number_ of an invertible matrix
+    $B in RR^(n times n)$ is
+    $ kappa(B) = norm(B)_2 norm(B^(-1))_2
+      = (sigma_1 (B)) / (sigma_n (B)), $ <nonum-eq>
+    the ratio between the largest and the smallest singular value of
+    $B$.
+  ] <def:condition-number>
+
+  The two expressions agree because $norm(B)_2 = sigma_1 (B)$
+  (@thm:spectral-norm) and $norm(B^(-1))_2 = 1 \/ sigma_n (B)$
+  (@eq:spectral-norm-inverse). Always $kappa(B) >= 1$, since
+  $1 = norm(I)_2 = norm(B B^(-1))_2 <= norm(B)_2 norm(B^(-1))_2$, and
+  $kappa(B) = 1$ for an orthogonal matrix. A large condition number is
+  bad news: by the Eckart--Young theorem (@thm:eckart-young), the
+  nearest singular matrix is at distance $sigma_n (B)$ from $B$ in the
+  2-norm, which relative to $norm(B)_2$ is $1 \/ kappa(B)$. The
+  condition number will play a central role when we study how errors
+  in the data affect the solution of a problem.
+
+  #theorem(title: "Convergence bound for GMRES")[
+    Let $A in RR^(n times n)$ be invertible and diagonalizable,
+    $A = V D V^(-1)$ with $D = diag(lambda_1, dots, lambda_n)$, and
+    let $x_k$ be the $k$-th GMRES approximation of the solution of
+    $A x = b$, $b != 0$. Then
+    $ norm(A x_k - b)_2 / norm(b)_2 <= kappa(V)
+      min_(q in cal(P)_k, q(0) = 1) max_(i = 1, dots, n)
+      abs(q(lambda_i)), $ <eq:gmres-bound>
+    where $cal(P)_k$ is the set of polynomials of degree at most $k$.
+  ] <thm:gmres-bound>
+
+  #proof[
+    The idea is to compare $x_k$ with every other vector of the
+    subspace, using the residual polynomial @eq:kr-residual-polynomial.
+    Let $q in cal(P)_k$ with $q(0) = 1$. Then $q(t) - 1$ vanishes at
+    $t = 0$, so $q(t) = 1 - t p(t)$ for a polynomial $p$ of degree at
+    most $k - 1$. The vector $x = p(A) b$ lies in $cal(K)_k (A, b)$
+    (@prop:kr-polynomial), and $b - A x = q(A) b$. Since $x_k$
+    minimizes the residual over the subspace,
+    $norm(A x_k - b)_2 <= norm(q(A) b)_2$. Now
+    $q(A) = V q(D) V^(-1)$ (@prop:eig-polynomial), so
+    $ norm(q(A) b)_2 <= norm(V)_2 norm(q(D))_2 norm(V^(-1))_2
+      norm(b)_2 = kappa(V) max_i abs(q(lambda_i)) norm(b)_2, $
+    <nonum-eq>
+    because $q(D) = diag(q(lambda_1), dots, q(lambda_n))$ and the
+    spectral norm of a diagonal matrix is its largest entry in absolute
+    value. This holds for every admissible $q$, so it holds for the
+    best one.
+  ]
+
+  If some eigenvalues are complex, $V$ and $D$ are complex and the
+  norms are those of $CC^n$; the statement and the proof do not change.
+  The bound has two factors. The factor $kappa(V)$ depends on the
+  eigenvectors: it amplifies the bound, and with the same eigenvalues a
+  large $kappa(V)$ can make the bound useless. For a symmetric matrix
+  $V$ can be chosen orthogonal, so $kappa(V) = 1$ and only the
+  eigenvalues matter. The second factor is a question about
+  polynomials: find a polynomial of degree at most $k$ that passes
+  through the point $(0, 1)$ and is as small as possible at all the
+  eigenvalues of $A$. For instance, if $A$ has only $m$ distinct
+  eigenvalues $mu_1, dots, mu_m$ (all nonzero, since $A$ is
+  invertible), the polynomial
+  $q(t) = (1 - t \/ mu_1) dots.c (1 - t \/ mu_m)$ has degree $m$,
+  $q(0) = 1$, and vanishes at every eigenvalue: GMRES then finds the
+  exact solution in at most $m$ steps.
+
+  #figure(diagram(plot.plot(..fig-plot-style, x-label: $t$,
+    y-label: $q(t)$, x-min: 0, x-max: 3.3, y-min: -0.4, y-max: 1.1, {
+      plot.add(((0, 0), (3.3, 0)),
+        style: (stroke: fig-colors.muted + 0.5pt))
+      plot.add(domain: (0, 3.3), samples: 50, t => 1 - t / 2,
+        style: (stroke: fig-colors.secondary + 1pt), label: $k = 1$)
+      plot.add(domain: (0, 3.3), samples: 100,
+        t => 1 - 8 * t / 7 + 2 * t * t / 7,
+        style: (stroke: fig-colors.tertiary + 1pt), label: $k = 2$)
+      plot.add(((1, 0), (2, 0), (3, 0)), mark: "o", mark-size: 0.12,
+        style: (stroke: none), mark-style: (fill: fig-colors.primary,
+          stroke: fig-colors.primary))
+    })), caption: [The best polynomials of @ex:kr-gmres-bound for the
+    eigenvalues $1, 2, 3$ (dots). Both pass through $(0, 1)$. The line
+    ($k = 1$) has values of absolute value at most $1 \/ 2$ at the
+    eigenvalues; the parabola ($k = 2$) only $1 \/ 7$. A
+    higher degree allows the polynomial to stay smaller on the
+    eigenvalues.]) <fig:kr-gmres-polynomials>
+
+  #example(title: "The bound in a small case")[
+    For $A = diag(1, 2, 3)$ of @ex:kr-gmres, $V = I$ and
+    $kappa(V) = 1$. For $k = 1$, $q(t) = 1 - c t$, and the largest of
+    $abs(1 - c)$, $abs(1 - 2 c)$, $abs(1 - 3 c)$ is smallest for
+    $c = 1 \/ 2$, where it equals $1 \/ 2$. The bound $0.5$ is above
+    the actual relative residual $0.378$. For $k = 2$, the best
+    polynomial takes the values $1 \/ 7$, $-1 \/ 7$, $1 \/ 7$ at the
+    three eigenvalues; solving these three conditions together with
+    $q(0) = 1$ gives $q(t) = 1 - 8 t \/ 7 + 2 t^2 \/ 7$. The bound
+    $1 \/ 7 approx 0.143$ is above the actual $0.132$. For $k = 3$ the
+    polynomial $(1 - t)(1 - t \/ 2)(1 - t \/ 3)$ gives the bound $0$,
+    and indeed $x_3 = x^*$. @fig:kr-gmres-polynomials shows the two
+    polynomials.
+  ] <ex:kr-gmres-bound>
+
+  #important-box[
+    For a diagonalizable $A = V D V^(-1)$, the relative GMRES residual
+    after $k$ steps is at most $kappa(V)$ times the smallest possible
+    maximum of $abs(q(lambda_i))$ over the eigenvalues, among the
+    polynomials $q$ of degree at most $k$ with $q(0) = 1$. GMRES
+    converges fast when $kappa(V)$ is moderate and such polynomials
+    can be small on the whole spectrum.
   ]
 ]
