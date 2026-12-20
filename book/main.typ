@@ -18,6 +18,7 @@
 
 #part("Numerical Linear Algebra")
 #include "chapters/1-linear-algebra-essentials.typ"
+#include "chapters/2-orthogonality-and-eigenvalues.typ"
 
 // #part("Optimization")
 // #include "chapters/<slug>.typ"

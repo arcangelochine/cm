@@ -25,6 +25,16 @@ the chapters already written (note the change in `meta/ledger.md`).
 | Machine precision | $u$ (unit roundoff) | `u` |
 | Floating-point rounding | $\mathrm{fl}(x)$ | `fl(x)` (from `lib.typ`) |
 | Condition number | $\kappa(A)$ | `kappa(A)` |
+| Canonical basis | $e_1, \dots, e_n$ ($e_i$: 1 in position $i$) | `e_1`, `e_i` |
+| Matrix size | $A \in \mathbb{R}^{m \times n}$: $m$ rows, $n$ columns (lecture 1 wrote $n \times m$; book follows the textbook's $m \times n$) | `RR^(m times n)` |
+| Columns / rows of $A$ | columns $a_1, \dots, a_n \in \mathbb{R}^m$, $A = [a_1, \dots, a_n]$; rows $r_1^T, \dots, r_m^T$ | `a_j`, `r_i^T` |
+| Vector norms | $\lVert v \rVert_1$, $\lVert v \rVert_2$, $\lVert v \rVert_\infty$ | `norm(v)_1`, `norm(v)_oo` |
+| Span / dimension | $\operatorname{span}(v_1, \dots, v_k)$, $\dim V$ | `span(...)`, `dim V` |
+| Default norm | $\lVert x \rVert$ without subscript = Euclidean 2-norm | `norm(x)` |
+| Eigenpairs | $(\lambda_i, v_i)$; $A = V D V^{-1}$, $D = \operatorname{diag}(\lambda_1,\dots,\lambda_n)$, rows of $V^{-1}$ = $w_i^T$; symmetric: $A = U D U^T$; extreme eigenvalues $\lambda_{\min}, \lambda_{\max}$ | `lambda_min`, `lambda_max` |
+| Orthonormal columns | $U = [u_1,\dots,u_k] \in \mathbb{R}^{n \times k}$ | `U`, `u_i` |
+| Outer product | $x y^T$ | `x y^T` |
+| Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
 Operators defined in `book/lib.typ`: `argmin`, `argmax`, `rank`, `tr`, `diag`,
 `span`, `cond`, `dom`, `fl`. Matrices and vectors render with square brackets.
@@ -38,3 +48,20 @@ gradient descent). Record any term whose choice is non-obvious below.
 | Term used in the book | Avoid / synonyms | Notes |
 |-----------------------|------------------|-------|
 | American spelling (color, factorization, analyze) | British spelling | applies to the whole book |
+| unit vector | "normal vector" (for norm 1) | vector with norm 1 |
+| unit ball / unit sphere | "unit circle" for non-Euclidean norms | norm $\le 1$ / $= 1$ |
+| inner product | scalar product, dot product ($v \cdot w$) | write $v^T w$ |
+| canonical basis | standard basis | |
+| flop | elementary / arithmetic operation | defined in sec:la-complexity |
+| linear transformation, linear map | | both used, defined in sec:la-linear-maps |
+| orthogonal matrix | "orthonormal matrix" | square, orthonormal columns |
+| matrix with orthonormal columns | | rectangular (tall) case |
+| SPD / SPSD | positive definite (alone) | symmetric positive (semi)definite |
+| eigendecomposition, diagonalizable | | A = V D V^-1 |
+| quadratic form | | x^T A x |
+| conjugate transpose $A^*$; unitary; Hermitian | $A^H$ (mentioned once) | complex case |
+
+## Template note
+
+Chapter abstracts are bound as `#let chapter-abstract = [...]`, not
+`#let abs`, because `abs` would shadow the absolute-value function in math.
