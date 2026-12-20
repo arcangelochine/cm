@@ -311,9 +311,9 @@
   Finding a global minimum can be very hard, because an algorithm
   usually only sees what happens near its current point. A point that
   is the best in its neighborhood, but not overall, is a local
-  minimum.#extra
+  minimum.
 
-  #definition(title: "Local minimum", extra: true)[
+  #definition(title: "Local minimum")[
     A feasible point $overline(x)$ is a _local minimum_ of
     @eq:mo-problem if there is a radius $epsilon > 0$ such that
     $f(overline(x)) <= f(x)$ for every feasible $x$ with
@@ -323,7 +323,8 @@
   Every global minimum is a local minimum, but the converse is false,
   as @fig:mo-local-global shows. A method that only moves downhill
   from its current point can stop at a local minimum and never see
-  the better one.#extra
+  the better one. @sec:ov-local explains why, in spite of this, local
+  minima are what optimization algorithms look for.
 
   #figure(diagram(plot.plot(..fig-plot-style, x-label: $x$,
     y-label: $f(x)$, x-min: -2.1, x-max: 2.1, y-min: -4, y-max: 4, {
