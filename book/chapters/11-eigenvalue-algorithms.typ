@@ -46,7 +46,7 @@
   matrix, for instance of its _companion matrix_. If a finite
   algorithm could compute the eigenvalues of every matrix exactly, it
   would also solve every polynomial equation exactly, which is
-  impossible.
+  impossible.#extra
 
   So every eigenvalue algorithm is iterative: it produces a sequence of
   approximations that converges to the eigenvalues, and it stops when
@@ -57,7 +57,7 @@
   accurate as the data in floating point allow. The relation between
   matrices and polynomials is in fact used in the other direction:
   the Octave function `roots` computes the roots of a polynomial as the
-  eigenvalues of its companion matrix.
+  eigenvalues of its companion matrix.#extra
 
   == The Schur Decomposition <sec:eig-schur>
 
@@ -87,7 +87,7 @@
   $A |-> Q^T A Q$ is an _orthogonal similarity_. Orthogonal
   similarities are preferred in computations because they do not
   amplify errors: $norm(Q^T E Q)_2 = norm(E)_2$ for every matrix $E$
-  (@cor:spectral-unitary-invariance).
+  (@cor:spectral-unitary-invariance).#extra
 
   #proposition(title: "Eigenvalues of a triangular matrix")[
     The eigenvalues of an upper (or lower) triangular matrix
@@ -126,7 +126,7 @@
     with $Q$ unitary and $T$ upper triangular.
   ] <thm:schur>
 
-  #proof[
+  #proof(extra: true)[
     The idea is to split off one eigenvalue at a time, by induction on
     $n$. For $n = 1$ take $Q = 1$, $T = A$. Let $n > 1$. The
     characteristic polynomial has at least one complex root $lambda$,
@@ -152,7 +152,7 @@
   numbers there is a variant that avoids complex arithmetic. We state
   it without proof; it follows from the same induction, where a pair of
   complex conjugate eigenvalues is split off together, using a real
-  two-dimensional subspace that $A$ maps into itself.
+  two-dimensional subspace that $A$ maps into itself.#extra
 
   #theorem(title: "Real Schur form")[
     Every $A in RR^(n times n)$ can be written $A = Q T Q^T$ with
@@ -165,15 +165,15 @@
 
   For a symmetric matrix the triangular factor is diagonal, and the
   Schur decomposition becomes the spectral decomposition. This gives a
-  proof of the spectral theorem (@thm:spectral).
+  proof of the spectral theorem (@thm:spectral).#extra
 
-  #corollary(title: "Schur decomposition of a symmetric matrix")[
+  #corollary(title: "Schur decomposition of a symmetric matrix", extra: true)[
     Let $A in RR^(n times n)$ be symmetric. Then all eigenvalues of $A$
     are real, and $A = Q D Q^T$ with $Q$ real orthogonal and $D$ real
     diagonal.
   ] <cor:schur-symmetric>
 
-  #proof[
+  #proof(extra: true)[
     First, the eigenvalues are real. Let $A v = lambda v$ with
     $v in CC^n$, $v != 0$. Then $v^* A v = lambda v^* v$. The number
     $v^* A v$ is real, because it equals its own complex conjugate:
@@ -264,9 +264,9 @@
   slow when two of them are close. If $A$ is symmetric, every $A_k$ is
   symmetric (it is orthogonally similar to $A$), so the limit is
   diagonal, as in @cor:schur-symmetric, and the columns of $hat(Q)_k$
-  approximate orthonormal eigenvectors of $A$.
+  approximate orthonormal eigenvectors of $A$.#extra
 
-  #example(title: "The QR algorithm on a 2-by-2 matrix")[
+  #example(title: "The QR algorithm on a 2-by-2 matrix", extra: true)[
     Let $A = mat(2, 1; 1, 2)$, with eigenvalues $3$ and $1$ and
     eigenvectors $(1, 1)$ and $(-1, 1)$. The QR factorization of
     $A_0 = A$ with positive diagonal in $R_0$ is
@@ -317,7 +317,7 @@
 
   Each step of @alg:qr-algorithm costs a QR factorization of an
   $n times n$ matrix, about $4/3 n^3$ flops with Householder reflectors
-  (@prop:householder-cost), plus the product $R_k Q_k$. With many steps
+  (@prop:householder-cost), plus the product $R_k Q_k$.#extra With many steps
   this basic version is expensive. Practical implementations, used for
   instance by the Octave function `eig` for general matrices, add two
   refinements: a
@@ -364,16 +364,16 @@
   multiplication combines all the columns of $H_1 A$, including the
   first one, and the new zeros are lost. It has to fail: a finite
   procedure that reached triangular form would give the eigenvalues
-  exactly, and @sec:eig-approximation shows that this is impossible.
+  exactly, and @sec:eig-approximation shows that this is impossible.#extra
 
   The fix is to ask for one zero less. Take a reflector that acts only
   on rows $2, dots, n$ and creates zeros in rows $3, dots, n$ of the
   first column. Its multiplication on the right then acts only on
   columns $2, dots, n$, so it leaves the first column, and its zeros,
   untouched. Repeating this step on the columns $2, dots, n - 2$ gives
-  the following algorithm, in the notation of @alg:householder-qr.
+  the following algorithm, in the notation of @alg:householder-qr.#extra
 
-  #algorithm(title: "Reduction to Hessenberg form")[
+  #algorithm(title: "Reduction to Hessenberg form", extra: true)[
     Input: $A in RR^(n times n)$. Output: $A$ overwritten by an upper
     Hessenberg matrix $H = Q^T A Q$, with $Q$ orthogonal.
     + For $k = 1, dots, n - 2$:
@@ -398,7 +398,7 @@
   $4/3 n^3 + 2 n^3 = 10/3 n^3$ flops. If $A$ is symmetric, then $H$ is
   symmetric and upper Hessenberg, hence tridiagonal (as in
   @prop:lanczos-tridiagonal), and exploiting the symmetry the
-  reduction costs about $4/3 n^3$ flops.
+  reduction costs about $4/3 n^3$ flops.#extra
 
   The QR algorithm is then applied to $H$ instead of $A$. This pays off
   because the Hessenberg form is preserved by the iteration, and a
@@ -408,10 +408,10 @@
     Let $A_k in RR^(n times n)$ be upper Hessenberg. A QR factorization
     $A_k = Q_k R_k$ can be computed with $n - 1$ Givens rotations, and
     $A_(k+1) = R_k Q_k$ is again upper Hessenberg. The whole step costs
-    about $6 n^2$ flops instead of $O(n^3)$.
+    about $6 n^2$ flops instead of $O(n^3)$.#extra
   ] <prop:hessenberg-qr-step>
 
-  #proof[
+  #proof(extra: true)[
     The idea is to remove the subdiagonal one entry at a time. A Givens
     rotation $G_i$ acting on rows $i$ and $i + 1$ (@sec:kr-gmres) can be
     chosen to make the entry in position $(i + 1, i)$ zero. Apply
@@ -442,7 +442,7 @@
   ]
 
   For a symmetric tridiagonal matrix the same argument shows that the
-  iterates stay tridiagonal, and one step costs only $O(n)$ flops.
+  iterates stay tridiagonal, and one step costs only $O(n)$ flops.#extra
 
   === Shifts and deflation
 
@@ -469,7 +469,7 @@
       + Set $A_(k+1) = R_k Q_k + mu_k I$.
       + If $abs((A_(k+1))_(n, n-1))$ is negligible, accept
         $(A_(k+1))_(n n)$ as an eigenvalue and continue with the
-        leading $(n - 1) times (n - 1)$ block of $A_(k+1)$.
+        leading $(n - 1) times (n - 1)$ block of $A_(k+1)$.#extra
   ] <alg:qr-algorithm-shifts>
 
   #proposition(title: "Shifted QR steps are similarities")[
@@ -478,7 +478,7 @@
     of them are upper Hessenberg and have the eigenvalues of $A$.
   ] <prop:qr-shift-similarity>
 
-  #proof[
+  #proof(extra: true)[
     Multiplying $A_k - mu_k I = Q_k R_k$ on the left by $Q_k^T$ gives
     $R_k = Q_k^T (A_k - mu_k I)$. Hence
     $ A_(k+1) = Q_k^T (A_k - mu_k I) Q_k + mu_k I
@@ -506,9 +506,9 @@
   of $u$ times the neighboring diagonal entries. The iteration then
   continues on $B$, a smaller matrix. In the same way, if any
   subdiagonal entry becomes negligible, the problem splits into two
-  smaller ones.
+  smaller ones.#extra
 
-  #example(title: "The effect of a shift")[
+  #example(title: "The effect of a shift", extra: true)[
     Let $A = mat(2, 1, 0; 1, 3, 1; 0, 1, 4)$, which is symmetric and
     already tridiagonal, with eigenvalues $3 - sqrt(3) approx 1.268$,
     $3$ and $3 + sqrt(3) approx 4.732$. Without shifts, the entry
@@ -529,10 +529,10 @@
   convergence is eventually quadratic for general matrices and cubic
   for symmetric ones (we do not prove this), against the linear
   convergence of the basic algorithm. In practice a few steps per
-  eigenvalue suffice.
+  eigenvalue suffice.#extra
 
   #warning-box[
-    The simple shift $mu_k = (A_k)_(n n)$ can fail. For
+    The simple shift $mu_k = (A_k)_(n n)$ can fail.#extra For
     $A = mat(2, 1; 1, 2)$ it gives $mu_0 = 2$, and
     $A - 2 I = mat(0, 1; 1, 0)$ is already orthogonal, with $Q_0 = A - 2 I$
     and $R_0 = I$. Then $A_1 = R_0 Q_0 + 2 I = A$: the iteration does
@@ -547,16 +547,16 @@
   arranged so that all computations stay in real arithmetic (the
   _double-shift_ or Francis step). The iterates then converge to the
   real Schur form of @thm:real-schur, with $2 times 2$ diagonal blocks
-  for the pairs of complex eigenvalues.
+  for the pairs of complex eigenvalues.#extra
 
   Let us collect the costs. The reduction to Hessenberg form costs
-  $10/3 n^3$ flops once. Each shifted step costs $O(n^2)$ flops on a
+  $10/3 n^3$ flops once.#extra Each shifted step costs $O(n^2)$ flops on a
   matrix that shrinks with every deflation, and only a few steps are
   needed per eigenvalue, so the iteration costs $O(n^3)$ flops as well.
   Overall, all the eigenvalues of a general matrix cost about $10 n^3$
   flops, and those of a symmetric matrix about $4/3 n^3$, dominated by
   the reduction to tridiagonal form; computing the eigenvectors too
-  costs a few times more, still $O(n^3)$.
+  costs a few times more, still $O(n^3)$.#extra
 
   #important-box[
     The practical QR algorithm first reduces $A$ to upper Hessenberg
@@ -615,9 +615,9 @@
   always a good approximation, so we need a way to check it. The
   natural test is the residual $A z - theta z$, which is zero exactly
   when $(theta, z)$ is an eigenpair. Remarkably, its norm can be read
-  off the Arnoldi decomposition without forming $z$.
+  off the Arnoldi decomposition without forming $z$.#extra
 
-  #proposition(title: "Residual of a Ritz pair")[
+  #proposition(title: "Residual of a Ritz pair", extra: true)[
     Let $(theta, z)$ be a Ritz pair with $z = Q_k w$ and
     $norm(w)_2 = 1$. Then
     $ A z - theta z = h_(k+1, k) (e_k^T w) q_(k+1), quad "so" quad
@@ -628,7 +628,7 @@
     an exact eigenpair of $A$.
   ] <prop:ritz-residual>
 
-  #proof[
+  #proof(extra: true)[
     Multiply the Arnoldi decomposition on the right by $w$:
     $A Q_k w = Q_k H_k w + h_(k+1, k) q_(k+1) (e_k^T w)$. Here
     $Q_k w = z$ and $H_k w = theta w$, so $Q_k H_k w = theta z$, and
@@ -641,15 +641,15 @@
   orthogonal to the Krylov subspace. In this sense the Ritz pairs are
   the best that the subspace can offer: no vector of $cal(K)_k$ can
   detect the error. For a symmetric matrix the residual also bounds the
-  error in the eigenvalue.
+  error in the eigenvalue.#extra
 
-  #proposition(title: "Residual bound for symmetric matrices")[
+  #proposition(title: "Residual bound for symmetric matrices", extra: true)[
     Let $A in RR^(n times n)$ be symmetric, $theta in RR$ and
     $z in RR^n$ with $norm(z)_2 = 1$. Then $A$ has an eigenvalue
     $lambda$ with $abs(lambda - theta) <= norm(A z - theta z)_2$.
   ] <prop:residual-bound-symmetric>
 
-  #proof[
+  #proof(extra: true)[
     The idea is to expand $z$ in an orthonormal basis of eigenvectors.
     By the spectral theorem (@thm:spectral) $A = U D U^T$ with $U$
     orthogonal, and $z = sum_i c_i u_i$ with $c = U^T z$, so
@@ -734,7 +734,7 @@
   $0.05$, while the Ritz values inside $[2, 8]$ are still
   meaningless.]) <fig:eig-ritz>
 
-  #example(title: "Ritz values by hand")[
+  #example(title: "Ritz values by hand", extra: true)[
     Continue @ex:kr-arnoldi, with $A = diag(1, 2, 3)$ and
     $b = (1, 1, 1)^T$ (not random, to keep the numbers simple). After
     $k = 2$ steps,
@@ -779,9 +779,9 @@
   symmetric matrix the Lanczos algorithm (@sec:kr-lanczos) replaces
   Arnoldi, $H_k$ is tridiagonal, and the method is cheaper still, with
   the loss of orthogonality discussed there as the main practical
-  difficulty. The Octave function `eigs`, which computes a few
+  difficulty.#extra The Octave function `eigs`, which computes a few
   eigenvalues of a large sparse matrix, is based on refined versions
-  of these methods with restarting.
+  of these methods with restarting.#extra
 
   #important-box[
     To approximate a few eigenvalues of a large matrix, run $k << n$
