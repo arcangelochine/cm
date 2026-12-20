@@ -28,6 +28,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-4_transcript_raw.txt | — | homogeneous quadratics recap (PSD by modelling choice; NP-hard meaning); non-homogeneous 1/2 x^T Q x + q^T x: non-singular (translation, x* = -Q^-1 q, saddle), singular (kernel/image of symmetric Q, q = q_0 + q_+); optimality condition Qx = -q; two halves of the course; iterative algorithms, minimizing sequences, monotone methods; gradient as stopping test and descent direction; exact step; gradient method, cost; 2-D demos (identity, eigenvalues 8/4, elongated, singular bounded/unbounded) | 14-linear-and-quadratic-functions (extended), 15-the-gradient-method (new) | 2026-12-20 |
 | opt-5_transcript_raw.txt | — | gradient method convergence (Q PD): homogeneous error, exact one-step factor, 1 - 1/kappa bound, Kantorovich rate; experiments (2x2, random 100x100); dimension independence; output/input space; complexity of linear convergence; linear/sublinear/superlinear/quadratic rates; singular PSD: unboundedness test g^T Q g <= 0, sublinear O(1/k) bound, n = 1000 demo; lessons, lower bounds | 15-the-gradient-method (extended) | 2026-12-20 |
 | opt-6_transcript_raw.txt | — | general functions of one variable: computability assumption; Lipschitz continuity (global/local), continuity; grid search on an interval (L D/(2 eps)), lower bound, no free lunch; local vs global minima, unimodality, attraction basin; derivatives, differentiability, C^1/C^2, rules, chain rule; first-order condition, stationary points, second-order test, saddle; intermediate value theorem; bisection, L-smooth, log complexity; demos | 13-mathematical-models-and-optimization-problems (unmarked def:local-minimum), 16-minimizing-functions-of-one-variable (new) | 2026-12-20 |
+| opt-7_transcript_raw.txt | — | faster local 1-D methods: model idea, quadratic interpolation (secant formula), starting interval (doubling, coercive), safeguards sigma, local superlinear order 1.618, cubic interpolation; Newton's method (demos, failures, root-finding view, globalization, local quadratic convergence proof); convexity in 1-D, local = global; global optimization with convex lower models (branch and bound idea) | 16-minimizing-functions-of-one-variable (extended), 13-mathematical-models-and-optimization-problems (markers) | 2026-12-21 |
 
 ## Notes
 
@@ -505,3 +506,33 @@ changes to the book (chapters split, merged or moved).
   optimization next time; faster 1-D methods (12-18 iterations instead of 26);
   many variables much worse bounds; relation between |f'| <= eps and gap;
   non-differentiable functions later (ML); CG view with the other lecturer.
+- opt-7: extended 16-minimizing-functions-of-one-variable with three sections:
+  Faster Local Methods: Models of the Function (quadratic interpolation,
+  starting interval, trusting the model too much, safeguards, fast local
+  convergence), Newton's Method (root-finding view, behavior, local quadratic
+  convergence with proof), Convexity and Global Optimization (=== global
+  optimization with convex models). Abstract rewritten. sec:ov-local sentence
+  on global optimization now points to sec:ov-convexity. Ch. 13:
+  prop:mo-convex-local-global statement unmarked (lectured), its proof now
+  marked extra; "#extra" removed after "found a global one" (+ pointer to
+  sec:ov-convexity). Corrections: minimizer of a x^2 + b x is -b/(2a)
+  (lecturer hesitated); safeguard worst-case rate is 1 - sigma (lecturer: "1
+  over delta"); second phase is superlinear (once said "sublinearly"); f'' of
+  a x^2 + bx + c is 2a (lecturer: "a"). Lecturer named the safeguard parameter
+  both delta and sigma: book uses sigma (delta is the interval tolerance).
+  Garbled name "method of full positional second formula" -> secant formula /
+  method of false position. The golden-ratio theorem was stated for "this
+  algorithm": book states it for the secant iteration on the two most recent
+  points and adds (extra) that with a fixed endpoint false position may stay
+  linear. "CBX" -> CVX (lecturer could not recall the name). Branch-and-bound
+  name not said in class (marked extra). Newton demo start "-0.05" read as
+  -0.5 (left end of the demo interval [-0.5, 3]). Book adds (extra):
+  coercive-implies-positive-derivative remark, p^2 = p + 1 heuristic,
+  ex:ov-interpolation, tab:ov-sigma, ex:ov-newton (all on the ex:ov-poly
+  polynomial, numbers checked with python), |x| example, agreement with
+  def:convex, construction of the convex model in fig:ov-lower-model. Newton
+  local-convergence proof reconstructed in full from the slide sketch
+  (constants K_1, K_2). Unused demo data: right-endpoint sequence "9.8, 9.4,
+  ..." inconsistent with [-0.5, 3]. Announced: line search in many variables
+  (1-D methods reused); multidimensional Newton with automatic globalization;
+  convex functions/calculus and non-differentiable convex functions later.
