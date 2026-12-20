@@ -24,6 +24,7 @@
 #include "chapters/5-the-qr-factorization.typ"
 #include "chapters/6-direct-methods-for-linear-systems.typ"
 #include "chapters/7-sparse-linear-systems.typ"
+#include "chapters/8-linear-least-squares-problems.typ"
 
 // #part("Optimization")
 // #include "chapters/<slug>.typ"

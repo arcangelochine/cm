@@ -15,6 +15,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-6_transcript_raw.txt | — | QR factorization (shapes, thin, uses); Householder reflectors (orthogonality of I - alpha v v^T, inverse, O(n) application, geometry); mapping x to y of equal norm; sign choice and cancellation (Octave demo); Householder QR algorithm, cost, forming Q; non-uniqueness; 3x3 example | 5-the-qr-factorization (new) | 2026-12-20 |
 | algebra-7_transcript_raw.txt | — | linear systems: solvability, kernel, invertibility, never form inverse (backslash); diagonal/triangular/orthogonal systems, forward/backward substitution (n^2); direct vs iterative; LU via Gaussian elimination, Gauss matrices, cost 2/3 n^3; zero/small pivots, permutations, PA = LU, backward error, partial pivoting, growth, complete pivoting; solving with QR and SVD; cost comparison | 6-direct-methods-for-linear-systems (new) | 2026-12-20 |
 | algebra-8_transcript_raw.txt | — | LDL^T for symmetric, Cholesky for SPD, costs; sparse matrices (storage, sum, matvec), adjacency matrix; LU of tridiagonal/banded, O(n) solve; sparse triangular solve; envelope theorem; arrow matrices and reordering; elimination game; minimum degree; reverse Cuthill–McKee | 6-direct-methods-for-linear-systems (extended), 7-sparse-linear-systems (new) | 2026-12-20 |
+| algebra-9_transcript_raw.txt | — | linear least squares: definition, residual, examples (unreachable target, diet, NBA salaries, polynomial fitting/Vandermonde); full column rank <=> A^T A SPD; normal equations via gradient, Cholesky algorithm and cost; QR method (thin QR, R_0 x = Q_0^T b), cost; geometric picture (orthogonal projection) | 8-linear-least-squares-problems (new) | 2026-12-20 |
 
 ## Notes
 
@@ -149,3 +150,21 @@ changes to the book (chapters split, merged or moved).
   `sparse`, `chol`, `symamd`, `symrcm` in prose only (Octave not
   installed, not run). Announced: none explicit; transcript ends cut
   off ("there also will be a couple of ... which will be").
+- algebra-9: created chapter 8-linear-least-squares-problems (prefix `lsq`;
+  least squares gets its own chapter after ch. 7). Lecturer wrote A as n×m (n
+  rows); book keeps m×n. Corrections: diet food 2 protein said "40 g" then
+  used 10 (lecturer noted the 130 g sum is impossible), book uses 10;
+  back-substitution cost said "O(n m^2)" (is O(n^2)); example 1 residual said
+  (0,0,1,2), book uses r = Ax - b = (0,0,-1,-2). Diet solution (0.743, 0.498),
+  residual norm 33.96, min-norm solution of example 1 (8/9, 16/9, 20/9), QR
+  example and fit coefficients checked with numpy. Polynomial demo
+  reconstructed (shown, not dictated): true cubic 0.02 t^3 - t + 1, book uses
+  25 points in [-8, 8] (interval not stated; lecture used 100 points), Octave
+  `V \ y`. NBA data/coefficients not dictated: model only. Book adds: proof of
+  the normal-equations theorem for every A (expansion argument), constants for
+  both costs, Läuchli-type instability example (eps = 1e-8), proposition on
+  orthogonal projection with Pythagoras, small 4×2 QR example. Lecture used a
+  library lstsq returning solution, residual, rank and singular values
+  (minimum-norm solution); book mentions Octave `pinv(A) * b`. Announced: SVD
+  method for rank-deficient problems next lecture (merge into ch. 8), better
+  projection picture, stability of normal equations later.

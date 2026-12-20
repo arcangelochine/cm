@@ -46,6 +46,7 @@ the chapters already written (note the change in `meta/ledger.md`).
 | Linear systems / LU | $A x = b$; $P A = L U$ ($L$ unit lower triangular, entries = multipliers $\ell_{ik}$; $U$ upper triangular); Gauss matrices $E_k = I - \ell_k e_k^T$; permutation matrix $P$; complete pivoting $P A Q = L U$ | `ell_(i k)`, `E_k`, `P` |
 | Symmetric / SPD factorizations | $A = L D L^T$ ($L$ unit lower triangular, $D$ = pivots $d_k$); Cholesky $A = L L^T$ ($L$ lower triangular, positive diagonal); next to $L D L^T$ the Cholesky factor is $\tilde L = L D^{1/2}$; Octave `chol` gives $R = L^T$ | `L D L^T`, `tilde(L)`, `D^(1/2)` |
 | Sparse matrices | $\operatorname{nnz}(A)$ number of nonzeros; $J_i(A)$ leftmost nonzero column of row $i$; envelope $\operatorname{Env}(A)$; bandwidth $p$; reordered matrix $\tilde A = P A P^T$ | `op("nnz")(A)`, `J_i (A)`, `op("Env")(A)`, `tilde(A)` |
+| Least squares | $\min_x \lVert Ax-b\rVert_2$, $A \in \mathbb{R}^{m\times n}$ ($m \ge n$ when full column rank); residual $r = Ax - b$ (this sign); solution $x^*$; normal equations $A^T A x = A^T b$; QR blocks $Q = [Q_0, Q_1]$, $R = [R_0; 0]$; Vandermonde $V$, coefficients $c$ | `x^*`, `r`, `Q_1`, `V c - y` |
 | Submatrix indexing | $A(k{:}m, j)$ (Octave-style, rows $k..m$ of column $j$), used in algorithms | `A(k:m, j)` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
@@ -100,6 +101,7 @@ gradient descent). Record any term whose choice is non-obvious below.
 | adjacency matrix; graph of a symmetric matrix; neighbors; degree; clique | | def:adjacency-matrix, def:matrix-graph |
 | envelope | profile (not used) | def:envelope |
 | elimination game; minimum degree ordering (AMD for approximate); reverse Cuthill–McKee (RCM) | | sec:sp-elimination-game, sec:sp-orderings |
+| linear least squares problem; residual; full column rank; normal equations; Vandermonde matrix; orthogonal projection | least-squares (hyphen only as adjective, not used) | sec:lsq-problem, def:full-column-rank, thm:normal-equations, sec:lsq-geometry |
 
 ## Template note
 
