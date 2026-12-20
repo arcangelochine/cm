@@ -358,7 +358,7 @@
     unique solution $x^* = (A^T A)^(-1) A^T b$.
   ] <thm:normal-equations>
 
-  #proof[
+  #proof(extra: true)[
     The idea is to compare $f$ at $x$ and at a nearby point $x + y$.
     For any $x, y in RR^n$, expanding the square as above gives
     $ f(x + y) = norm((A x - b) + A y)_2^2
@@ -384,7 +384,7 @@
 
   Note that the first part of the theorem does not need full column
   rank: the minimizers are always the solutions of the normal
-  equations. Without full column rank, however, $A^T A$ is singular and
+  equations.#extra Without full column rank, however, $A^T A$ is singular and
   the solution is not unique, as in @ex:lsq-unreachable. The name
   "normal" anticipates a geometric fact that we prove in
   @sec:lsq-geometry: the equations $A^T (A x - b) = 0$ say that the
@@ -403,7 +403,7 @@
     + Solve $L^T x = z$ by backward substitution, and return $x$.
   ] <alg:lsq-normal-equations>
 
-  #example(title: "The diet problem via the normal equations")[
+  #example(title: "The diet problem via the normal equations", extra: true)[
     For the diet problem of @ex:lsq-diet,
     $ A^T A = mat(30, 0, 2; 40, 50, 10) mat(30, 40; 0, 50; 2, 10)
       = mat(904, 1220; 1220, 4200), quad
@@ -456,7 +456,7 @@
     below the machine precision $u approx 1.1 dot 10^(-16)$, so the
     computed value of $1 + epsilon^2$ is exactly $1$, and the computed
     $A^T A$ is the singular matrix with all entries equal to $1$. The
-    Cholesky factorization then breaks down. A precise analysis needs
+    Cholesky factorization then breaks down.#extra A precise analysis needs
     the notion of conditioning (@sec:cs-least-squares); the QR method
     of the next section avoids forming $A^T A$ and is the standard
     choice.
@@ -575,7 +575,7 @@
     cheaper but can lose accuracy; the QR method is the standard choice.
   ]
 
-  #example(title: "A least squares problem solved with QR")[
+  #example(title: "A least squares problem solved with QR", extra: true)[
     Let
     $ A = mat(1, 1; 1, -1; 1, 1; 1, -1), quad b = vec(1, 2, 3, 4). $
     <nonum-eq>
@@ -658,13 +658,13 @@
     $A^T r^* = -R_0^T Q_0^T Q_1 Q_1^T b = 0$. Since $A^T r^* = 0$ means
     that $r^*$ is orthogonal to every column of $A$, it is orthogonal
     to every combination of them, that is, to $Im(A)$. This is the same
-    as the normal equations $A^T (A x^* - b) = 0$.
+    as the normal equations $A^T (A x^* - b) = 0$.#extra
 
     (iii) Write $z - b = (z - A x^*) + r^*$. The first vector lies in
     $Im(A)$, because both $z$ and $A x^*$ do, and by (ii) it is
     orthogonal to $r^*$. By the theorem of Pythagoras for orthogonal
     vectors, $norm(z - b)_2^2 = norm(z - A x^*)_2^2 + norm(r^*)_2^2 >=
-    norm(r^*)_2^2$, with equality only for $z = A x^*$.
+    norm(r^*)_2^2$, with equality only for $z = A x^*$.#extra
   ]
 
   The proposition splits $b$ into two orthogonal pieces:
@@ -776,7 +776,7 @@
   costs $n$ flops, and the product with the $n times n$ matrix $V$
   costs about $2 n^2$ flops. So, once the SVD is known, the solution
   costs $O(m n)$ flops. Forming the matrix $A^dagger$ first would cost
-  $O(m n^2)$ flops and is never needed. The dominant cost is the thin
+  $O(m n^2)$ flops and is never needed.#extra The dominant cost is the thin
   SVD itself, which costs $O(m n^2)$ flops (@sec:svd-thin) with a
   larger constant than Householder QR. So for a matrix with full column
   rank the three methods rank, from cheapest to most expensive: normal
@@ -806,7 +806,7 @@
     Let $A in RR^(m times n)$ be any matrix, of rank $r$, with SVD
     $A = U Sigma V^T$, and let $b in RR^m$. Then:
     (i) $x$ solves the least squares problem @eq:lsq-problem if and only
-    if $x = A^dagger b + w$ for some $w in ker(A)$;
+    if $x = A^dagger b + w$ for some $w in ker(A)$;#extra
     (ii) among all solutions, $x^dagger = A^dagger b$ is the unique one
     of minimum norm, and
     $ x^dagger = A^dagger b = sum_(i=1)^r (u_i^T b) / sigma_i v_i; $
@@ -848,23 +848,23 @@
     $x = A^dagger b + sum_(i=r+1)^n y_i v_i$, and the vectors
     $v_(r+1), dots, v_n$ are a basis of $ker(A)$
     (@thm:svd-subspaces), so the second part is an arbitrary vector of
-    $ker(A)$. This proves (i).
+    $ker(A)$. This proves (i).#extra
   ]
 
   The theorem holds for every shape and every rank. When $A$ has full
   column rank, $r = n$, the kernel is ${0}$ and we recover
   @thm:lsq-svd. When $A$ is wide with $r = m$, the minimum value is
   zero: the system $A x = b$ has infinitely many exact solutions, and
-  $A^dagger b$ is the one of minimum norm. The sum @eq:lsq-min-norm
+  $A^dagger b$ is the one of minimum norm.#extra The sum @eq:lsq-min-norm
   also gives a geometric picture. The vector $A^dagger b$ is a
   combination of $v_1, dots, v_r$, so it is orthogonal to
   $v_(r+1), dots, v_n$, that is, to $ker(A)$. The set of solutions is a
   copy of $ker(A)$ shifted to pass through $A^dagger b$, and
   $A^dagger b$ is the point of this set where it meets the orthogonal
-  complement of $ker(A)$, which is the point closest to the origin.
+  complement of $ker(A)$, which is the point closest to the origin.#extra
   @fig:lsq-min-norm shows this in the plane.
 
-  #example(title: "A rank-deficient problem")[
+  #example(title: "A rank-deficient problem", extra: true)[
     Let
     $ A = mat(1, 1; 1, 1), quad b = vec(1, 3). $ <nonum-eq>
     Both equations ask for a value of $x_1 + x_2$, one asks for $1$ and
@@ -919,7 +919,7 @@
   9 t^2 - 16 t + 16$, smallest at $t = 8 \/ 9$, which gives the
   minimum-norm solution $(8\/9, 16\/9, 20\/9)^T$ announced there. One
   checks that it is orthogonal to the kernel vector $(1, 2, -2)^T$:
-  $8 + 32 - 40 = 0$.
+  $8 + 32 - 40 = 0$.#extra
 
   #important-box[
     For every matrix $A$, the least squares solution of minimum norm is
@@ -975,7 +975,7 @@
   perturbations of size $tau$". In Octave, `rank(A)` uses by default
   $tau = max(m, n) dot sigma_1 dot 2 u$, where
   $2 u approx 2.2 dot 10^(-16)$ is the value returned by `eps`; a
-  different tolerance can be passed as `rank(A, tau)`.
+  different tolerance can be passed as `rank(A, tau)`.#extra
 
   === Sensitivity to small singular values
 
@@ -1039,7 +1039,7 @@
   The first term asks for a small residual, the second for a small
   solution, and $alpha$ sets the balance between the two. In
   statistics and machine learning the same method is called _ridge
-  regression_. For $alpha > 0$ it is a different problem from the
+  regression_.#extra For $alpha > 0$ it is a different problem from the
   original one, but it is again a least squares problem.
 
   #proposition(title: "Tikhonov regularization as least squares")[
@@ -1076,7 +1076,7 @@
   Compared with the normal equations @eq:normal-equations, the only
   change is the term $alpha^2 I_n$. The augmented matrix is only
   slightly larger than $A$: with Householder QR the cost becomes about
-  $2 (m + n) n^2 - 2/3 n^3$ flops, a moderate increase when $m >= n$.
+  $2 (m + n) n^2 - 2/3 n^3$ flops, a moderate increase when $m >= n$.#extra
   Since it has full column rank, any of the methods of this chapter can
   be used. To see what the regularization does, we look at singular
   values.
@@ -1123,7 +1123,7 @@
   (@fig:lsq-tikhonov-filter). As $alpha -> 0$, each factor with
   $sigma_i > 0$ tends to $1 \/ sigma_i$ and the terms with
   $sigma_i = 0$ vanish, so $x_alpha -> A^dagger b$: the regularized
-  solution is a smoothed version of the minimum-norm solution.
+  solution is a smoothed version of the minimum-norm solution.#extra
 
   #figure(diagram(plot.plot(..fig-plot-style, x-label: $sigma$,
     y-label: [factor], y-min: 0, y-max: 4, x-min: 0, x-max: 3, {
@@ -1141,7 +1141,7 @@
     second stays below $1 \/ (2 alpha) = 1$ and goes to zero.])
   <fig:lsq-tikhonov-filter>
 
-  #example(title: "Regularizing a rank-deficient problem")[
+  #example(title: "Regularizing a rank-deficient problem", extra: true)[
     For the problem of @ex:lsq-rank-deficient, $A^T A = mat(2, 2; 2, 2)$
     and $A^T b = (4, 4)^T$. By symmetry we try $x = s (1, 1)^T$ in
     @eq:tikhonov-normal: $(4 + alpha^2) s = 4$, so
@@ -1177,7 +1177,7 @@
       [$2 m n^2 + 11 n^3$],
       [minimum-norm solution; shows the numerical rank],
       [Tikhonov, via QR (@eq:tikhonov-augmented)], [$alpha > 0$],
-      [$2 (m + n) n^2 - 2/3 n^3$],
+      [$2 (m + n) n^2 - 2/3 n^3$#extra],
       [changes the problem; less sensitive to small $sigma_i$],
     ),
     caption: [Methods for the least squares problem with
