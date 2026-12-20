@@ -1,19 +1,20 @@
 #import "../lib.typ": *
 
 #let chapter-abstract = [
-  Since no algorithm can minimize every function, we start from the
-  other end of the scale: functions so simple that their minima can be
-  found exactly, by inspection. This chapter treats linear and
-  quadratic functions of one real variable. A linear function
-  $b x$ has no minimum on the real line unless it is constant, but on
-  a box its minimum is always at an endpoint, chosen by the sign of
-  the slope. A quadratic function $a x^2$ with positive curvature has
-  its minimum at the origin, and on a box the minimum is the point of
-  the box closest to the origin. A general quadratic $a x^2 + b x$ is
-  reduced to the homogeneous case by a translation of the variable.
-  This change of variables, which turns a problem we cannot solve
-  into one we can, is a first instance of an idea that returns in
-  many later methods.
+  Since no algorithm can minimize every function, we start from
+  functions so simple that their minima can be found exactly. In one
+  variable, a linear function $b x$ on a box is minimized at an
+  endpoint, a quadratic $a x^2$ with $a > 0$ at the point closest to its
+  vertex, and a general quadratic is reduced to $a x^2$ by a change of
+  variables. With many variables, pictures fail, so we introduce three
+  tools: the angle given by the inner product, level sets, and
+  tomographies, the restrictions of a function to a line. The level sets
+  of a linear function $b^T x$ are orthogonal to $b$, and $-b$ is its
+  direction of fastest decrease. For a quadratic form $x^T Q x$, with
+  $Q$ symmetric, the eigenvalues tell everything: whether a minimum
+  exists, the steepness along each direction, and the axes of its
+  elliptical level sets. With box constraints, however, the problem
+  becomes NP-hard.
 ]
 
 #chapter(
@@ -30,8 +31,10 @@
   move step by step to more complicated ones. The simple cases are
   worth the time: the terminology, the ideas and the tricks that solve
   them return, in more complicated forms, in the methods of the
-  following chapters. In this chapter the variable is a single real
-  number $x$, so that every function can be drawn.
+  following chapters. We begin with functions of a single real number
+  $x$, which can be drawn, and then move to linear and quadratic
+  functions of many variables, where new tools are needed to picture
+  them.
 
   Every statement below is a mathematical statement and has a proof.
   For these functions the proofs are short, and a picture already
@@ -316,5 +319,711 @@
   solvable but easy, when the functions are simple enough. The rest of
   this part of the book moves slowly away from this situation: a
   little more complexity makes problems somewhat harder, and a little
-  more, if we are not careful, makes them very hard.
+  more, if we are not careful, makes them very hard. The first step
+  away is to let the function depend on many variables.
+
+  == Functions of Many Variables <sec:lq-many-variables>
+
+  The functions of real applications do not depend on one variable but
+  on $n$ of them, and $n$ can be huge: in the largest machine learning
+  models it is in the billions or more. For most of the theory, the
+  exact value of $n$ does not matter; what matters is that $n > 1$. We
+  will draw examples with $n = 2$ or $n = 3$, simply because these are
+  the only cases we can draw, but the reader should keep in mind that
+  the same ideas must work when $n$ is very large.
+
+  Adding variables is not free. The space $RR^n$ is the Cartesian
+  product of $n$ copies of $RR$, and every new variable multiplies the
+  number of places where the minimum could be. A simple count makes
+  this concrete. Suppose that we know that the minimum lies in the
+  unit box $[0, 1]^n$, and suppose, even more, that each variable can
+  only take the value $0$ or $1$. Then the candidates are the corners
+  of the box, and there are $2^n$ of them: the number of points to
+  check doubles with every new variable. With $n = 10$ there are about
+  a thousand corners, with $n = 30$ about a billion, and with $n = 100$
+  about $10^30$, far more than any computer will ever examine one by
+  one.#extra
+
+  A second difficulty is our intuition, which does not work beyond two
+  or three dimensions. We cannot imagine a space with ten thousand
+  dimensions. So we need tools that let us study, in two or three
+  dimensions, what happens in many. This section introduces three of
+  them: the geometric meaning of the inner product, level sets, and
+  the restriction of a function to a line.
+
+  === Angles and the inner product
+
+  The inner product $x^T y$ of two vectors of $RR^n$
+  (@def:inner-product) is a single number, and for optimization its
+  most important meaning is geometric: it tells whether, and how much,
+  two vectors point in the same direction. For non-zero vectors, the
+  Cauchy--Schwarz inequality (@thm:cauchy-schwarz) says that
+  $x^T y \/ (norm(x)_2 norm(y)_2)$ lies between $-1$ and $1$, so there
+  is exactly one angle $theta in [0, pi]$ with
+  $ x^T y = norm(x)_2 norm(y)_2 cos theta. $ <eq:lq-cosine>
+  This $theta$ is the _angle_ between $x$ and $y$. In the plane and in
+  space it is the usual angle between two arrows; in $RR^n$, formula
+  @eq:lq-cosine is its definition. For unit vectors the norms are $1$,
+  and the inner product is just $cos theta$.
+
+  The sign of the inner product therefore has a simple meaning. If
+  $x^T y > 0$, the angle is less than $90$ degrees: the two vectors
+  point roughly in the same direction, and the larger $x^T y$ (for
+  fixed norms), the better they agree. If $x^T y = 0$, they are
+  orthogonal. If $x^T y < 0$, the angle is more than $90$ degrees: they
+  point in roughly opposite directions, and exactly opposite when
+  $cos theta = -1$. This reading of the inner product will be used
+  again and again to decide in which direction to move.
+
+  === Graphs, level sets and contour plots
+
+  The graph of $f: RR^n -> RR$ is a subset of $RR^(n+1)$, one dimension
+  more than the space of the variables. So we can draw it only for
+  $n = 2$, as a surface in three-dimensional space. The level sets
+  $L(f, v)$ of @def:level-set, instead, live in the space of the
+  variables $RR^n$. For $n = 2$ they are curves in the plane, and for
+  $n = 3$ surfaces in space. A _contour plot_ shows several level sets
+  together, usually for equally spaced values $v$. It works exactly
+  like the contour lines of a topographic map, drawn every $100$
+  meters of altitude: where the lines are close together, the function
+  changes quickly, as on a steep slope; where they are far apart, it
+  changes slowly.
+
+  === Tomography
+
+  The third tool reduces a function of many variables to a function of
+  one variable, which we know how to picture. It comes from the way an
+  algorithm works. An algorithm that minimizes $f$ sits at some point
+  $x$ and asks whether there is a better point nearby. Any other point
+  can be reached from $x$ by moving along some direction $d$. (How to
+  choose $d$ is the subject of later chapters.) So it is natural to
+  forget all of $RR^n$ except the line through $x$ along $d$, and to
+  look at what $f$ does on that line.
+
+  #definition(title: "Tomography")[
+    Let $f: RR^n -> RR$, a point $x in RR^n$ and a direction
+    $d in RR^n$, $d != 0$. The _tomography_ of $f$ at $x$ along $d$ is
+    the function of one real variable
+    $ phi_(x, d) (alpha) = f(x + alpha d), quad alpha in RR. $ <eq:lq-tomography>
+  ] <def:tomography>
+
+  The number $alpha$ is the step: how far we move from $x$ along $d$.
+  Often only positive steps interest us, and then $alpha >= 0$ and we
+  look at a half-line. The name is not universal; the same object is
+  often simply called the restriction of $f$ to a line.#extra It comes
+  from computed tomography (CT) in medicine, where a scanner takes many
+  images of thin slices of the body and puts them together to show
+  what is inside. Here each tomography is a slice of the graph of $f$:
+  the intersection of the graph with the vertical plane that contains
+  the line ${x + alpha d : alpha in RR}$. By looking at the slices
+  along enough directions, we get a sense of the shape of $f$. A
+  special case is $d = e_i$, a vector of the canonical basis: then all
+  the variables except $x_i$ are kept fixed, and we see how $f$ changes
+  when only $x_i$ changes.
+
+  Only the direction of $d$ matters, not its length. If we replace $d$
+  by $c d$ with $c > 0$, then $phi_(x, c d) (alpha) = f(x + alpha c d)
+  = phi_(x, d) (c alpha)$: the same points are reached with a step $c$
+  times shorter, and the graph of the tomography is only compressed
+  horizontally. For this reason we usually take $norm(d)_2 = 1$.
+
+  == Linear Functions of Several Variables <sec:lq-linear-n>
+
+  The linear function $b x$ of @sec:lq-linear has a direct analogue
+  with many variables. Since $x$ is now a vector, the fixed coefficient
+  must be a vector too, and the product becomes an inner product:
+  $ f(x) = b^T x = b_1 x_1 + b_2 x_2 + dots.c + b_n x_n, $ <eq:lq-linear-n>
+  with $b in RR^n$ fixed. In other words, a linear function of $n$
+  variables is a sum of $n$ linear functions of one variable each.
+  There is also a second, more abstract definition: $f$ is linear if
+  $f(alpha x) = alpha f(x)$ and $f(x + z) = f(x) + f(z)$ for all
+  $x, z in RR^n$ and $alpha in RR$. The two definitions agree.
+
+  #proposition(title: "The two definitions of a linear function agree")[
+    A function $f: RR^n -> RR$ satisfies $f(alpha x) = alpha f(x)$ and
+    $f(x + z) = f(x) + f(z)$ for all $x, z in RR^n$ and $alpha in RR$ if
+    and only if there is a vector $b in RR^n$ with $f(x) = b^T x$ for
+    every $x$. This vector is unique, and $b_i = f(e_i)$.
+  ] <prop:lq-linear-characterization>
+
+  #proof(extra: true)[
+    If $f(x) = b^T x$, the two properties follow from the rules of the
+    inner product: $b^T (alpha x) = alpha b^T x$ and
+    $b^T (x + z) = b^T x + b^T z$. Conversely, assume the two properties
+    and set $b_i = f(e_i)$. Every $x$ is the combination
+    $x = x_1 e_1 + dots.c + x_n e_n$ of the canonical basis. Applying
+    additivity $n - 1$ times and then homogeneity to each term gives
+    $ f(x) = f(x_1 e_1) + dots.c + f(x_n e_n)
+      = x_1 f(e_1) + dots.c + x_n f(e_n) = b^T x. $ <nonum-eq>
+    The vector is unique because any $b$ with $f(x) = b^T x$ must
+    satisfy $b_i = b^T e_i = f(e_i)$.
+  ]
+
+  For $n = 2$ the graph of a linear function is a plane through the
+  origin in three-dimensional space. Its level sets are more
+  informative: for equally spaced values they are parallel, equally
+  spaced lines, all orthogonal to the vector $b$ (@fig:lq-linear-levels).
+
+  #proposition(title: "Level sets of a linear function")[
+    Let $f(x) = b^T x$ with $b != 0$. If $x$ and $z$ belong to the same
+    level set of $f$, then $b^T (z - x) = 0$: every level set is
+    orthogonal to $b$. For $n = 2$ the level sets are parallel lines,
+    and the level sets for equally spaced values are equally spaced.
+  ] <prop:lq-linear-levels>
+
+  #proof[
+    If $x$ and $z$ are in $L(f, v)$, then $b^T x = v = b^T z$, so
+    $b^T z - b^T x = b^T (z - x) = 0$: the segment from $x$ to $z$ is
+    orthogonal to $b$. For $n = 2$, the set ${x : b^T x = v}$ is
+    therefore the line through any one of its points orthogonal to $b$,
+    and the lines for different $v$ are parallel. The point
+    $v b \/ norm(b)_2^2$ belongs to $L(f, v)$ and lies on the line
+    spanned by $b$, at distance $abs(v) \/ norm(b)_2$ from the origin;
+    so increasing $v$ by a fixed amount always moves the line by the
+    same distance.#extra
+  ]
+
+  #figure(diagram(length: 1.2cm, {
+    import cetz.draw: *
+    fig-axes((-2.4, -2.4), (2.4, 2.4))
+    for v in (-4, -2, 0, 2, 4) {
+      let lo = calc.max(-2.2, (v - 2.2) / 2)
+      let hi = calc.min(2.2, (v + 2.2) / 2)
+      line((lo, v - 2 * lo), (hi, v - 2 * hi), stroke: fig-colors.muted)
+    }
+    content((-2.2, 0.4), $f = -4$, anchor: "east")
+    content((-1.1, 2.2), $f = 0$, anchor: "south")
+    content((0.9, 2.2), $f = 4$, anchor: "south")
+    fig-vector((0, 0), (2, 1), label: $b$)
+    fig-vector((0, 0), (-0.894, -0.447), label: $-b \/ norm(b)_2$,
+      color: fig-colors.secondary, label-anchor: "north-east")
+  }), caption: [Level sets of the linear function $f(x) = 2 x_1 + x_2$,
+  that is, $b = [2, 1]^T$, for the values $-4, -2, 0, 2, 4$. They are
+  parallel, equally spaced lines orthogonal to $b$, and the function
+  increases in the direction of $b$. The unit vector $-b \/ norm(b)_2$
+  is the direction along which $f$ decreases fastest.])
+  <fig:lq-linear-levels>
+
+  A linear function looks the same everywhere: the picture around any
+  point is the same as around the origin. So, to compute its
+  tomographies, we may as well start at $x = 0$. For any direction $d$,
+  by @eq:lq-cosine,
+  $ phi_(0, d) (alpha) = b^T (alpha d) = alpha thin b^T d
+    = alpha norm(b)_2 norm(d)_2 cos theta, $ <nonum-eq>
+  where $theta$ is the angle between $d$ and $b$. (From any other point
+  $x$ the tomography is the same line shifted up by the constant
+  $f(x)$.) For a fixed direction, this is a linear function of the
+  step $alpha$, with slope $norm(b)_2 norm(d)_2 cos theta$. This is no
+  surprise: the graph of $f$ is a plane, the tomography is its
+  intersection with a vertical plane, and two planes meet in a line.
+
+  Now let the direction $d$, of unit length, turn around the origin,
+  like the beam of a radar. When $d$ points along $b$, $theta = 0$ and
+  the slope is $norm(b)_2$: the tomography is the steepest increasing
+  line. As $d$ turns away from $b$, $cos theta$ decreases and the line
+  becomes less steep, until $d$ is orthogonal to $b$: then the slope is
+  $0$ and the tomography is flat, since $d$ runs along a level set.
+  Turning further, the slope becomes negative, and when $d$ points
+  exactly against $b$, $theta = pi$, the tomography is the steepest
+  decreasing line, with slope $-norm(b)_2$. Then the slope grows again
+  until it becomes positive.
+
+  A linear function with $b != 0$ has no minimum on $RR^n$. But
+  suppose that we must take one step of a fixed length from the
+  current point, and may only choose its direction. Which direction
+  gives the smallest value? The sweep above answers the question: the
+  slope of the tomography is smallest when $cos theta = -1$.
+
+  #proposition(title: "Steepest decrease of a linear function")[
+    Let $f(x) = b^T x$ with $b != 0$. Among all directions $d$ with
+    $norm(d)_2 = 1$, the slope $b^T d$ of the tomography is smallest
+    for $d = -b \/ norm(b)_2$, where it equals $-norm(b)_2$; it is
+    largest for $d = b \/ norm(b)_2$, where it equals $norm(b)_2$.
+  ] <prop:lq-steepest-linear>
+
+  #proof[
+    By @eq:lq-cosine, $b^T d = norm(b)_2 cos theta$, and
+    $-1 <= cos theta <= 1$. The value $cos theta = -1$ is reached only
+    when $d$ points exactly against $b$, that is, $d = -b \/ norm(b)_2$,
+    and the value $cos theta = 1$ only for $d = b \/ norm(b)_2$.
+  ]
+
+  So a step of length $1$ along $-b \/ norm(b)_2$ decreases $f$ by
+  $norm(b)_2$, the most that any step of that length can achieve; a
+  step orthogonal to $b$ leaves the value unchanged; a step along $b$
+  increases it as much as possible. We will see later that $b$ is the
+  gradient of $f$, and that moving against the gradient is the basic
+  idea of the simplest minimization method.
+
+  #important-box[
+    For a linear function $b^T x$, the level sets are orthogonal to
+    $b$, the function grows fastest along $b$, and it decreases fastest
+    along $-b$. The inner product $b^T d = norm(b)_2 norm(d)_2 cos theta$
+    tells, through the sign of $cos theta$, whether a direction $d$ goes
+    up, stays level, or goes down.
+  ]
+
+  == Quadratic Forms <sec:lq-quadratic-forms>
+
+  Linear functions are too simple to be interesting: they have no
+  minimum at all. The next step is quadratic functions. The most
+  direct analogue of @eq:lq-linear-n is a sum of quadratic functions of
+  one variable each,
+  $ f(x) = sum_(i=1)^n (a_i x_i^2 + b_i x_i), $ <nonum-eq>
+  which we call _separable_, because each variable appears in its own
+  term. The most important example is the squared Euclidean norm
+  $norm(x)_2^2 = x_1^2 + dots.c + x_n^2$. (The norm $norm(x)_2$ and its
+  square have the same level sets, so we often do not distinguish
+  them.) If all $a_i != 0$, the linear terms can be removed by the
+  change of variables of @sec:lq-change-variables, applied to each
+  variable separately: $z_i = x_i + b_i \/ (2 a_i)$ moves the origin to
+  the point where every term has its vertex. So we may look only at
+  homogeneous functions, centered at the origin.
+
+  Consider, for $n = 2$, the family $f(x) = a x_1^2 + x_2^2$ with
+  $a > 0$. For $a = 1$ the function is the squared norm, and its level
+  sets are circles centered at the origin. For $a != 1$ they are
+  ellipses. The level set $f = 1$ meets the $x_1$ axis at
+  $x_1 = plus.minus 1 \/ sqrt(a)$ and the $x_2$ axis at
+  $x_2 = plus.minus 1$. So if $a < 1$, the function grows more slowly
+  along $x_1$ than along $x_2$, the level set reaches farther along
+  $x_1$, and the ellipses are stretched horizontally; if $a > 1$ they
+  are stretched vertically. The farther $a$ is from $1$, the more
+  elongated the ellipses.
+
+  These separable functions are not the general quadratic functions.
+  The general _homogeneous quadratic function_ of $n$ variables is
+  $ f(x) = x^T Q x = sum_(i=1)^n sum_(j=1)^n q_(i j) x_i x_j, $ <eq:lq-quadratic-form>
+  where $Q in RR^(n times n)$ is a fixed square matrix. This is the
+  quadratic form of $Q$ already met in @sec:oe-spectral. For example,
+  with
+  $ Q = mat(1, 2; 2, 3), quad
+    Q x = mat(x_1 + 2 x_2; 2 x_1 + 3 x_2), quad
+    x^T Q x = x_1^2 + 4 x_1 x_2 + 3 x_2^2. $ <nonum-eq>
+  Besides the squares $x_1^2$ and $x_2^2$, which come from the diagonal
+  entries of $Q$, there is a _cross term_ $x_1 x_2$, which comes from
+  the off-diagonal entries. A separable homogeneous quadratic is the
+  special case of a diagonal matrix $Q$: no cross terms.
+
+  The matrix $Q$ can always be taken symmetric. This is a small
+  observation with large consequences.
+
+  #proposition(title: "Symmetrizing a quadratic form")[
+    For every $Q in RR^(n times n)$ and every $x in RR^n$,
+    $ x^T Q x = x^T ((Q + Q^T) / 2) x, $ <eq:lq-symmetrize>
+    and the matrix $(Q + Q^T) \/ 2$ is symmetric.
+  ] <prop:lq-symmetrize>
+
+  #proof[
+    The idea is that a number is equal to its own transpose. The
+    product $x^T Q x$ is a number, that is, a $1 times 1$ matrix, and
+    the transpose of a $1 times 1$ matrix is the matrix itself. So,
+    using $(A B C)^T = C^T B^T A^T$,
+    $ x^T Q x = (x^T Q x)^T = x^T Q^T x. $ <nonum-eq>
+    A number is also the average of itself with itself, so
+    $ x^T Q x = 1 / 2 (x^T Q x + x^T Q^T x) = x^T ((Q + Q^T) / 2) x. $ <nonum-eq>
+    Finally, $((Q + Q^T) \/ 2)^T = (Q^T + Q) \/ 2$, so the matrix is
+    symmetric.
+  ]
+
+  For instance, the non-symmetric matrix $mat(1, 3; 1, 3)$ gives
+  $x_1^2 + 4 x_1 x_2 + 3 x_2^2$, the same function as the symmetric
+  matrix of the example above, which is its symmetrized version.#extra
+  Symmetrizing changes the matrix but not the function. So in the rest
+  of this part of the book _every square matrix $Q$ that defines a
+  quadratic function is symmetric_: if it is not, we replace it by
+  $(Q + Q^T) \/ 2$. As a small bonus, a symmetric matrix needs only
+  about half the memory, since the entries below the diagonal repeat
+  those above it. The real reward, as we will see now, is that
+  symmetric matrices have real eigenvalues and orthonormal
+  eigenvectors (@thm:spectral).
+
+  The function $x^T Q x$ is a multivariate parabola, and like the
+  parabola $a x^2$ it is symmetric with respect to the origin:
+  $ f(-x) = (-x)^T Q (-x) = x^T Q x = f(x), $ <nonum-eq>
+  because the two minus signs cancel. So the origin is the natural
+  center from which to look at $f$. Its tomographies at $x = 0$ are
+  $ phi_(0, d) (alpha) = (alpha d)^T Q (alpha d)
+    = alpha^2 thin d^T Q d. $ <eq:lq-quadratic-tomography>
+  Each of them is a homogeneous quadratic function of one variable, as
+  in @sec:lq-quadratic, with curvature $d^T Q d$. This number depends
+  only on $Q$ and on the direction $d$. Its sign says whether the
+  parabola along $d$ opens upward or downward, and its size how steep
+  it is. To understand $f$, we must understand which values $d^T Q d$
+  can take as $d$ changes, and this is exactly what the eigenvalues of
+  $Q$ tell us.
+
+  == Eigenvalues and the Shape of a Quadratic Form <sec:lq-quadratic-shape>
+
+  Recall that an eigenvector of $Q$ is a vector $v != 0$ with
+  $Q v = lambda v$ (@def:eigenvalue): a direction that $Q$ maps onto
+  itself, only stretched by the factor $lambda$. If $v$ is an
+  eigenvector, so is $-v$, with the same eigenvalue, so the sign of an
+  eigenvector does not matter. Since $Q$ is symmetric, the spectral
+  theorem (@thm:spectral) gives
+  $ Q = U D U^T = sum_(i=1)^n lambda_i u_i u_i^T,
+    quad D = diag(lambda_1, dots, lambda_n), $ <nonum-eq>
+  where the eigenvalues are real and the eigenvectors $u_1, dots, u_n$,
+  the columns of the orthogonal matrix $U$, form an orthonormal basis
+  of $RR^n$. Non-symmetric matrices may have complex eigenvalues, which
+  are pairs of real numbers and cannot be ordered: one more reason to
+  work only with symmetric matrices. We order the eigenvalues from the
+  largest to the smallest,
+  $ lambda_1 >= lambda_2 >= dots.c >= lambda_n, $ <nonum-eq>
+  so that $lambda_max = lambda_1$ and $lambda_min = lambda_n$.
+
+  The spectral theorem has a simple geometric meaning for quadratic
+  functions. In the rotated coordinates $z = U^T x$, which measure $x$
+  along the eigenvectors, we have $x = U z$ and
+  $ x^T Q x = z^T U^T U D U^T U z = z^T D z
+    = sum_(i=1)^n lambda_i z_i^2. $ <eq:lq-rotated>
+  So every quadratic form is separable after a rotation of the space.
+  If all the eigenvalues are positive, a further stretch of each axis,
+  $w_i = sqrt(lambda_i) thin z_i$, turns it into $norm(w)_2^2$, whose
+  level sets are circles. We will use this change of space many times.
+
+  The eigenvalues also give the range of the curvatures $d^T Q d$ in
+  @eq:lq-quadratic-tomography. Since $(c d)^T Q (c d) = c^2 d^T Q d$
+  and $(c d)^T (c d) = c^2 d^T d$, only the direction of $d$ matters if
+  we divide by $d^T d$, or, equivalently, take $norm(d)_2 = 1$.
+
+  #proposition(title: "Variational characterization of the extreme eigenvalues")[
+    Let $Q in RR^(n times n)$ be symmetric with eigenvalues
+    $lambda_1 >= dots.c >= lambda_n$ and orthonormal eigenvectors
+    $u_1, dots, u_n$. Then
+    $ lambda_n = min_(d != 0) (d^T Q d) / (d^T d)
+      = min_(norm(d)_2 = 1) d^T Q d, quad
+      lambda_1 = max_(d != 0) (d^T Q d) / (d^T d)
+      = max_(norm(d)_2 = 1) d^T Q d. $ <nonum-eq>
+    The minimum is attained at $d = plus.minus u_n$ and the maximum at
+    $d = plus.minus u_1$. More generally, $u_i^T Q u_i = lambda_i$ for
+    every $i$.
+  ] <prop:lq-rayleigh>
+
+  #proof[
+    By @thm:quadratic-form-bounds,
+    $lambda_n norm(d)_2^2 <= d^T Q d <= lambda_1 norm(d)_2^2$ for every
+    $d$, so for $d != 0$ the ratio lies between $lambda_n$ and
+    $lambda_1$. The bounds are attained: for a unit eigenvector $u_i$,
+    using $Q u_i = lambda_i u_i$,
+    $ u_i^T Q u_i = u_i^T (lambda_i u_i) = lambda_i norm(u_i)_2^2
+      = lambda_i. $ <nonum-eq>
+    With $i = n$ and $i = 1$ this gives the minimum and the maximum, and
+    $-u_i$ gives the same value.
+  ]
+
+  The ratio $d^T Q d \/ d^T d$ is called the _Rayleigh quotient_ of
+  $Q$.#extra In terms of tomographies, the proposition says that along
+  any unit direction $d$ the tomography at the origin is the parabola
+  $alpha^2 d^T Q d$, with a curvature between $lambda_n$ and
+  $lambda_1$; it is exactly $lambda_i$ along the eigenvector $u_i$.
+  The eigenvalues tell us how steep the tomographies can be, and with
+  which sign. The signs are so important that the possible cases have
+  names.
+
+  #definition(title: "Definite, semidefinite and indefinite matrices")[
+    A symmetric matrix $Q$ with eigenvalues
+    $lambda_1 >= dots.c >= lambda_n$ is _positive definite_, written
+    $Q succ 0$, if $lambda_n > 0$, that is, if all its eigenvalues are
+    positive. It is _positive semidefinite_, written $Q succ.eq 0$, if
+    $lambda_n >= 0$. It is _negative definite_, written $Q prec 0$, if
+    $lambda_1 < 0$, and _negative semidefinite_, written
+    $Q prec.eq 0$, if $lambda_1 <= 0$. It is _indefinite_ if it has
+    both positive and negative eigenvalues, that is, if
+    $lambda_1 > 0 > lambda_n$.
+  ] <def:definiteness>
+
+  The first two cases are the SPD and SPSD matrices of @def:spd, and
+  by @prop:spd-quadratic-form $Q succ 0$ means $x^T Q x > 0$ for all
+  $x != 0$. A matrix is negative (semi)definite exactly when $-Q$ is
+  positive (semi)definite. A matrix can be both positive and negative
+  semidefinite only if all its eigenvalues are $0$, that is, $Q = 0$.
+
+  Let us now look at the four main cases on matrices of size $2$ that
+  share the same eigenvectors, so that only the eigenvalues change.
+
+  #example(title: "Tomographies of three quadratic forms")[
+    Take the orthonormal eigenvectors
+    $u_1 = [1, 1]^T \/ sqrt(2)$ and $u_2 = [-1, 1]^T \/ sqrt(2)$, and
+    three choices of eigenvalues:
+    $ Q_1 = mat(6, 2; 2, 6) quad (lambda = 8, 4), quad
+      Q_2 = mat(4, 4; 4, 4) quad (lambda = 8, 0), quad
+      Q_3 = mat(2, 6; 6, 2) quad (lambda = 8, -4). $ <nonum-eq>
+    One checks directly that $Q_1 u_1 = 8 u_1$ and
+    $Q_1 u_2 = 4 u_2$, and similarly for the others. Along the unit
+    direction $d = [cos theta, sin theta]^T$, the curvature of the
+    tomography at the origin is
+    $ d^T Q d = lambda_1 cos^2 (theta - pi \/ 4)
+      + lambda_2 sin^2 (theta - pi \/ 4), $ <nonum-eq>
+    because $theta - pi \/ 4$ is the angle between $d$ and $u_1$.
+    @fig:lq-curvature-sweep plots it for the three matrices. For
+    instance, along $d = e_1$ the curvatures are the entries
+    $(Q_k)_(1 1)$, that is $6$, $4$ and $2$; along $u_1$ they are all
+    $8$, and along $u_2$ they are $4$, $0$ and $-4$.
+  ] <ex:lq-three-forms>
+
+  #figure(diagram(plot.plot(..fig-plot-style, x-label: [$theta$ (degrees)],
+    y-label: $d^T Q d$, x-min: 0, x-max: 180,
+    y-min: -6, y-max: 11, x-tick-step: 45, y-tick-step: 4,
+    legend: "inner-north-east", {
+      let curv(l1, l2) = t => {
+        let s = (t - 45) * calc.pi / 180
+        l1 * calc.pow(calc.cos(s), 2) + l2 * calc.pow(calc.sin(s), 2)
+      }
+      plot.add(((0, 0), (180, 0)), style: (stroke: (paint:
+        fig-colors.muted, dash: "dashed")))
+      plot.add(domain: (0, 180), samples: 90, curv(8, 4),
+        style: (stroke: fig-colors.primary + 1pt), label: $Q_1$)
+      plot.add(domain: (0, 180), samples: 90, curv(8, 0),
+        style: (stroke: fig-colors.secondary + 1pt), label: $Q_2$)
+      plot.add(domain: (0, 180), samples: 90, curv(8, -4),
+        style: (stroke: fig-colors.tertiary + 1pt), label: $Q_3$)
+    })), caption: [Curvature $d^T Q d$ of the tomography at the origin
+  along the unit direction $d = [cos theta, sin theta]^T$, for the three
+  matrices of @ex:lq-three-forms. All curves reach their maximum
+  $lambda_1 = 8$ along $u_1$ ($theta = 45$ degrees) and their minimum
+  $lambda_2$ along $u_2$ ($theta = 135$ degrees). For $Q_1$ every
+  parabola opens upward; for $Q_2$ one direction gives a flat
+  tomography; for $Q_3$ the directions near $u_2$ give parabolas that
+  open downward.]) <fig:lq-curvature-sweep>
+
+  In the positive definite case $Q_1$, every tomography at the origin
+  is a parabola that opens upward. Turning $d$ only changes its
+  curvature, between the flattest one, $4 alpha^2$ along $plus.minus
+  u_2$, and the steepest one, $8 alpha^2$ along $plus.minus u_1$.
+  Moving away from $0$ in any direction, the function grows, so the
+  origin is the unique minimum, and there is no maximum.
+
+  In the positive semidefinite case $Q_2$, the picture is the same,
+  except that along $plus.minus u_2$ the curvature is $0$: the
+  tomography is completely flat. Indeed
+  $x^T Q_2 x = 4 (x_1 + x_2)^2$, which is $0$ on the whole line
+  $x_2 = -x_1$ spanned by $u_2$. The minimum value is still $0$, but
+  now every point of this line is a minimum: the optimal value is
+  unique, and the optimal solutions are infinitely many, as anticipated
+  in @sec:mo-optimization-problems.
+
+  In the indefinite case $Q_3$, the curvature $d^T Q_3 d$ is positive
+  for some directions, negative for others, and zero in between, where
+  the tomography is flat. Along $u_2$ the tomography is
+  $-4 alpha^2$, the steepest parabola that opens downward, so going
+  far enough along $u_2$ makes $f$ as negative as we like; along $u_1$
+  it is $8 alpha^2$, and $f$ becomes as large as we like. There is
+  neither a minimum nor a maximum. Finally, if both eigenvalues are
+  negative, all the tomographies are parabolas that open downward,
+  the steepest along the eigenvector of the most negative eigenvalue.
+  Then there is no minimum, and the maximum is $0$, at the origin.
+
+  #theorem(title: "Minima and maxima of a homogeneous quadratic function")[
+    Let $Q in RR^(n times n)$ be symmetric and $f(x) = x^T Q x$ on
+    $RR^n$. If $Q succ 0$, the unique minimum is $x^* = 0$, with
+    $f^* = 0$, and $f$ is unbounded above. If $Q succ.eq 0$, the minimum
+    value is $f^* = 0$, attained at $x = 0$ and possibly at other
+    points, and $f$ is unbounded above unless $Q = 0$. If $Q prec 0$ or
+    $Q prec.eq 0$, the same holds with minimum and maximum exchanged:
+    the maximum value is $0$ and the minimum is $-infinity$ (unless
+    $Q = 0$). If $Q$ is indefinite, $f$ has neither a minimum nor a
+    maximum.
+  ] <thm:lq-homogeneous-min>
+
+  #proof[
+    By @thm:quadratic-form-bounds,
+    $lambda_n norm(x)_2^2 <= f(x) <= lambda_1 norm(x)_2^2$. If
+    $Q succ.eq 0$, then $lambda_n >= 0$, so $f(x) >= 0 = f(0)$ for every
+    $x$: the minimum value is $0$, at the origin. If moreover
+    $Q succ 0$, then $f(x) >= lambda_n norm(x)_2^2 > 0$ for every
+    $x != 0$, so the origin is the only minimum. In both cases, if
+    $lambda_1 > 0$, the tomography along $u_1$ is
+    $f(alpha u_1) = lambda_1 alpha^2$ by @prop:lq-rayleigh, which grows
+    to $+infinity$, so there is no maximum. If $Q$ is indefinite, then
+    $f(alpha u_n) = lambda_n alpha^2 -> -infinity$ and
+    $f(alpha u_1) = lambda_1 alpha^2 -> +infinity$ as
+    $alpha -> infinity$, so neither a minimum nor a maximum exists. The
+    negative cases follow by applying the positive ones to $-f$, whose
+    matrix is $-Q$.
+  ]
+
+  In the semidefinite case, the theorem says "possibly at other
+  points". These other points can be described exactly: they form the
+  kernel of $Q$. Indeed, in the rotated coordinates @eq:lq-rotated,
+  $f(x) = sum_i lambda_i z_i^2$ with all $lambda_i >= 0$, so $f(x) = 0$
+  if and only if $z_i = 0$ for every $i$ with $lambda_i > 0$, that is,
+  $D z = 0$, which is the same as $Q x = U D z = 0$. So the set of
+  minima is $ker(Q)$, the span of the eigenvectors with eigenvalue
+  $0$.#extra
+
+  === Level sets: ellipses and their axes
+
+  The eigenvalues also describe the level sets of $f$. For $Q = I$,
+  the function is $norm(x)_2^2$, all the eigenvalues are $1$, every
+  direction is an eigenvector, and the level sets are circles: no
+  direction is special. For a positive definite $Q$ with different
+  eigenvalues, the level sets are ellipses (ellipsoids for $n > 2$),
+  as in @fig:lq-ellipses. A level set passes through points at the
+  same height. If it reaches farther from the origin in one direction
+  than in another, the function grows more slowly in that direction.
+  The slowest growth is along the eigenvector of the smallest
+  eigenvalue and the fastest along the eigenvector of the largest, so
+  the long axis of the ellipse lies along $u_n$ and the short axis
+  along $u_1$.
+
+  #proposition(title: "Axes of the level sets")[
+    Let $Q succ 0$ with eigenvalues $lambda_1 >= dots.c >= lambda_n > 0$
+    and orthonormal eigenvectors $u_1, dots, u_n$, and let $c > 0$. The
+    level set $L(f, c)$ of $f(x) = x^T Q x$ is an ellipsoid centered at
+    the origin, whose axes point along the eigenvectors; the half-axis
+    along $u_i$ has length $sqrt(c \/ lambda_i)$.
+  ] <prop:lq-ellipse-axes>
+
+  #proof[
+    The idea is to move along one eigenvector and find where the
+    function reaches the value $c$. By @prop:lq-rayleigh, the
+    tomography along the unit eigenvector $u_i$ is
+    $ phi_(0, u_i) (alpha) = alpha^2 u_i^T Q u_i = lambda_i alpha^2. $ <nonum-eq>
+    It equals $c$ when $lambda_i alpha^2 = c$, that is, for
+    $alpha = plus.minus sqrt(c \/ lambda_i)$. So the level set meets the
+    line spanned by $u_i$ at distance $sqrt(c \/ lambda_i)$ from the
+    origin, on both sides. To see that the whole level set is an
+    ellipsoid with these axes, use the rotated coordinates
+    @eq:lq-rotated: the equation $f(x) = c$ becomes
+    $ sum_(i=1)^n z_i^2 / (c \/ lambda_i) = 1, $ <nonum-eq>
+    the equation of an ellipsoid with half-axes $sqrt(c \/ lambda_i)$
+    along the coordinate axes of $z$, which are the directions
+    $u_i$.#extra
+  ]
+
+  #figure(diagram(length: 1.6cm, {
+    import cetz.draw: *
+    fig-axes((-1.8, -1.8), (1.8, 1.8))
+    let r = 1 / calc.sqrt(2)
+    for c in (1, 4, 9) {
+      let a1 = calc.sqrt(c / 8)
+      let a2 = calc.sqrt(c / 4)
+      let pts = range(0, 73).map(k => {
+        let t = k * 2 * calc.pi / 72
+        let z1 = a1 * calc.cos(t)
+        let z2 = a2 * calc.sin(t)
+        ((z1 - z2) * r, (z1 + z2) * r)
+      })
+      line(..pts, close: true, stroke: fig-colors.primary)
+    }
+    fig-vector((0, 0), (r, r), label: $u_1$,
+      color: fig-colors.secondary, label-anchor: "west")
+    fig-vector((0, 0), (-r, r), label: $u_2$,
+      color: fig-colors.tertiary, label-anchor: "east")
+  }), caption: [Level sets $f = 1, 4, 9$ of $f(x) = x^T Q_1 x$ with
+  $Q_1 = mat(6, 2; 2, 6)$, whose eigenvalues are $8$ (eigenvector $u_1$)
+  and $4$ (eigenvector $u_2$). The axes of the ellipses lie along the
+  eigenvectors. Along $u_1$ the function grows faster, so the half-axes
+  are shorter: $sqrt(c \/ 8)$, against $sqrt(c \/ 4)$ along $u_2$.])
+  <fig:lq-ellipses>
+
+  The half-axis $sqrt(c \/ lambda_i)$ grows when $lambda_i$ shrinks: the
+  closer an eigenvalue is to $0$, the more the ellipse is stretched in
+  the direction of its eigenvector, and when the eigenvalue becomes $0$
+  the axis becomes infinitely long. This is the positive semidefinite
+  case. For $Q_2$ of @ex:lq-three-forms the level set $f = c$ is the
+  pair of parallel lines $x_1 + x_2 = plus.minus sqrt(c) \/ 2$: an
+  "ellipse" with one infinite axis along $u_2$ (left part of
+  @fig:lq-degenerate). The graph is a degenerate paraboloid: a
+  parabola across the lines and flat along them. Note that the lines
+  for equally spaced values are not equally spaced, as they would be
+  for a linear function: the function grows faster and faster as we
+  move away from the line $x_2 = -x_1$.
+
+  In three dimensions the same happens with surfaces. Take $Q_1$ in the
+  variables $x_1, x_2$ and add a third, independent variable with its
+  own eigenvalue $lambda$ and eigenvector $e_3 = [0, 0, 1]^T$. The level
+  set $f = 1$ is an ellipsoid. As $lambda$ shrinks, the ellipsoid
+  becomes longer and longer in the vertical direction, and when
+  $lambda = 0$ it becomes an infinite elliptic cylinder around the
+  $x_3$ axis. With $n$ variables, several eigenvalues can be zero, and
+  the level sets are then infinite in several directions.
+
+  In the indefinite case, the graph is shaped like a saddle. A
+  horse's saddle curves up from front to back, to hold the rider in
+  place, and curves down from side to side, to sit on the horse. In
+  the same way, the graph of $x^T Q_3 x$ curves up along $u_1$ and
+  down along the orthogonal direction $u_2$. Its level sets are
+  hyperbolas (right part of @fig:lq-degenerate). Points of this kind,
+  called _saddle points_, will appear again later. Finally, for a
+  negative definite matrix, the graph is a paraboloid upside down, and
+  the level sets are again ellipses.
+
+  #figure(grid(columns: 2, column-gutter: 1.5em,
+    diagram(length: 1.1cm, {
+      import cetz.draw: *
+      fig-axes((-1.8, -1.8), (1.8, 1.8))
+      for c in (1, 2, 3, 4) {
+        for sgn in (-1, 1) {
+          let s = sgn * calc.sqrt(c) / 2
+          let lo = calc.max(-1.6, s - 1.6)
+          let hi = calc.min(1.6, s + 1.6)
+          line((lo, s - lo), (hi, s - hi), stroke: fig-colors.primary)
+        }
+      }
+      line((-1.6, 1.6), (1.6, -1.6),
+        stroke: (paint: fig-colors.tertiary, dash: "dashed"))
+      content((-1.6, 1.6), text(fill: fig-colors.tertiary, $ker(Q_2)$),
+        anchor: "south")
+    }),
+    diagram(length: 1.1cm, {
+      import cetz.draw: *
+      fig-axes((-1.8, -1.8), (1.8, 1.8))
+      let r = 1 / calc.sqrt(2)
+      let rot(z1, z2) = ((z1 - z2) * r, (z1 + z2) * r)
+      for sgn in (-1, 1) {
+        let p4 = range(0, 41).map(k => {
+          let z2 = -1.3 + k * 2.6 / 40
+          rot(sgn * calc.sqrt((4 + 4 * z2 * z2) / 8), z2)
+        })
+        line(..p4, stroke: fig-colors.primary)
+        let m4 = range(0, 41).map(k => {
+          let z1 = -0.9 + k * 1.8 / 40
+          rot(z1, sgn * calc.sqrt(1 + 2 * z1 * z1))
+        })
+        line(..m4, stroke: fig-colors.secondary)
+        line(rot(-1.1, sgn * -1.1 * calc.sqrt(2)),
+          rot(1.1, sgn * 1.1 * calc.sqrt(2)),
+          stroke: (paint: fig-colors.muted, dash: "dashed"))
+      }
+      content(rot(calc.sqrt(0.5), 0), text(fill: fig-colors.primary,
+        $f = 4$), anchor: "south-west")
+      content(rot(0, 1), text(fill: fig-colors.secondary, $f = -4$),
+        anchor: "south-east")
+    })),
+    caption: [Left: level sets $f = 1, 2, 3, 4$ of the positive
+    semidefinite form $f(x) = x^T Q_2 x = 4 (x_1 + x_2)^2$. Each is a
+    pair of parallel lines, and they get closer together as $f$ grows;
+    $f$ is zero on the whole dashed line, the kernel of $Q_2$. Right:
+    level sets $f = 4$ and $f = -4$ of the indefinite form
+    $x^T Q_3 x = 8 z_1^2 - 4 z_2^2$, where $z_i$ is the coordinate along
+    $u_i$. They are hyperbolas, separated by the dashed lines on which
+    $f = 0$.]) <fig:lq-degenerate>
+
+  #important-box[
+    For a homogeneous quadratic function $x^T Q x$ with $Q$ symmetric,
+    the eigenvalues tell everything. Their signs say whether there is a
+    minimum (all $lambda_i >= 0$), a maximum (all $lambda_i <= 0$) or
+    neither (indefinite). Along the eigenvector $u_i$ the function is
+    the parabola $lambda_i alpha^2$, and the level sets of a positive
+    definite form are ellipsoids with axes along the eigenvectors and
+    half-axes proportional to $1 \/ sqrt(lambda_i)$: a small eigenvalue
+    means a long, stretched ellipsoid.
+  ]
+
+  === Boxes make things hard
+
+  For one variable, once the unconstrained problem was solved, the
+  problem on a box was easy too (@prop:lq-quadratic-box). One might
+  expect the same here. It is not so: minimizing an indefinite
+  quadratic function over a box is NP-hard, even when the function is
+  homogeneous, so no efficient algorithm for it is known. We do not
+  prove this result, but its source is easy to see. If $Q$ is negative
+  definite, the minimum over a box is attained at one of its corners,
+  and a box in $RR^n$ has $2^n$ corners, the count we met at the start
+  of @sec:lq-many-variables. Essentially, no method is known that
+  avoids examining a number of candidates that grows exponentially
+  with $n$. So for a long time we will not consider constraints, not
+  even boxes, and we will first study unconstrained problems.
 ]

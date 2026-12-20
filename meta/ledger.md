@@ -24,6 +24,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-15_transcript_raw.txt | — | numerical examples of kappa for 2x2 systems; LS conditioning (angle theta); QR vs SVD vs normal equations on nearly dependent columns; kappa(A^T A) = kappa(A)^2; cost/stability table of LS methods; inner product forward/backward error analysis; matrix product error, multiplication by invertible / orthogonal matrix | 12-conditioning-and-stability (extended), 8-linear-least-squares-problems (small edits), 1-linear-algebra-essentials (remark) | 2026-12-20 |
 | opt-1_transcript_raw.txt | — | course introduction: mathematical models (analytic vs data-driven); examples: linear estimation, low-rank approximation, SVM (margin, lifting, duality), clustering (k-means objective, reformulation, alternating algorithm); convex vs non-convex, easy vs hard problems, heuristics; optimality conditions before algorithms; theory vs practice | 13-mathematical-models-and-optimization-problems (new) | 2026-12-20 |
 | opt-2_transcript_raw.txt | — | optimization terminology: graph, image, level sets, optimal value/solution, argmin; reformulations (max/min, constants, scaling); constraints, feasible region, g_i(x) <= 0, bounds/boxes; nonexistence (unbounded, infimum); finite precision, epsilon-optimality, absolute/relative gap; adversarial functions; 1-D linear and quadratic functions on boxes; change of variables | 13-mathematical-models-and-optimization-problems (extended), 14-linear-and-quadratic-functions (new) | 2026-12-20 |
+| opt-3_transcript_raw.txt | — | cost of many variables (2^n corners); multi-objective problems (portfolio, dominance, Pareto frontier, scalarization, budgeting, ML regularization); inner product as cosine; graph/level sets/contour plots; tomography phi(alpha) = f(x + alpha d); linear functions of n variables (level sets orthogonal to b, steepest decrease along -b); separable quadratics; quadratic forms x^T Q x, symmetrization; eigenvalues, Rayleigh characterization, definiteness; tomographies/level sets for PD, PSD, indefinite, ND; ellipse half-axes 1/sqrt(lambda); min/max of homogeneous quadratics; box-constrained quadratics NP-hard | 13-mathematical-models-and-optimization-problems (extended), 14-linear-and-quadratic-functions (extended) | 2026-12-20 |
 
 ## Notes
 
@@ -368,3 +369,41 @@ changes to the book (chapters split, merged or moved).
   than x_-"); student question on shrinking intervals garbled. Figures
   (fig:mo-optimal-set, fig:mo-adversarial, fig:lq-linear,
   fig:lq-quadratic-box) not yet rendered/checked. No code shown.
+- opt-3: extended 13-mathematical-models-and-optimization-problems (new
+  sec:mo-multi-objective between sec:mo-optimization-problems and
+  sec:mo-linear-estimation: total order of R, ex:mo-portfolio, def:pareto,
+  fig:mo-pareto, scalarization eq:mo-scalarization, budgeting eq:mo-budgeting,
+  ML regularization parameter; abstract extended). Extended
+  14-linear-and-quadratic-functions with four new sections after
+  sec:lq-change-variables: sec:lq-many-variables (2^n corners, ===
+  angles/inner product, === graphs/level sets/contour plots, === tomography
+  def:tomography), sec:lq-linear-n, sec:lq-quadratic-forms,
+  sec:lq-quadratic-shape (=== level sets: ellipses; === boxes make things
+  hard); intro sentence of sec:lq-simple and closing paragraph of
+  sec:lq-change-variables adapted; abstract rewritten. Notation:
+  eigen-decomposition kept as the book's Q = U D U^T with u_i (lecturer: Q = H
+  Lambda H^T, h_i); eigenvalues ordered lambda_1 >= ... >= lambda_n
+  (lecturer's convention); definiteness symbols Q succ 0 etc. (lecturer used
+  symbols, including an invented one for "indefinite" that was not readable:
+  book uses only the word). "Tomography" is the lecturer's own term (book says
+  so, gives "restriction to a line" as synonym). Corrections: example matrix
+  heard "1, 3, 2, 2" but computed as [1 2; 2 3] (book: [1 2; 2 3], x1^2 + 4 x1
+  x2 + 3 x2^2); separable contour family "a less than 0" read as a < 1; axis
+  length first said 1/lambda then corrected to 1/sqrt(lambda); "eigenvector"
+  said for "eigenvalue" repeatedly. Example matrices Q1 = [6 2; 2 6] (8, 4),
+  Q2 = [4 4; 4 4] (8, 0), Q3 = [2 6; 6 2] (8, -4) reconstructed from the
+  stated eigenpairs (u1 along (1,1), u2 along (-1,1)); only 8, 4 and the
+  eigenvectors were given. Book adds (marked extra): numbers 2^10, 2^30,
+  2^100; proof of the linear-function characterization (lecturer: "in the
+  notes"); equal spacing of linear level sets; synonym "restriction to a
+  line"; nonsymmetric [1 3; 1 3] example; name Rayleigh quotient; kernel = set
+  of minima in the PSD case (student remark, "we will get to the kernel");
+  ellipsoid equation in rotated coordinates; scalarization minimizer is Pareto
+  optimal (proof) and non-convex frontier caveat; Tikhonov as scalarization.
+  Not extra but completed: rotated coordinates z = U^T x (lecturer: "stretch
+  and rotate the space so level sets become circles"). NP-hardness of
+  box-constrained indefinite QP stated without proof (lecturer cites the
+  notes). Uncertain: see report (symbol for indefinite; exact separable
+  family). No code shown. Announced: non-homogeneous quadratics of n variables
+  next (via change of variables); saddle points later; anti-gradient later;
+  constraints (even boxes) postponed for a long time.

@@ -64,6 +64,10 @@ the chapters already written (note the change in `meta/ledger.md`).
 | Level sets / optimal set (ch. 13) | level set $L(f,v) = \{x : f(x) = v\}$, sublevel set $S(f,v) = \{x : f(x) \le v\}$; optimal set $X^* = L(f, f^*) \cap X$, $x^* \in \operatorname{argmin}$; constraints $g_i(x) \le 0$, $i = 1..m$ (equality $g(x) = 0$); infimum $\inf_{x \in X} f(x)$ | `L(f, v)`, `S(f, v)`, `X^*`, `g_i (x)`, `inf_(x in X)` |
 | Boxes / approximate solutions | box $[x_-, x_+]$ (endpoints may be $\pm\infty$; always closed); absolute gap $f(x) - f^*$, relative gap $(f(x) - f^*)/\lvert f^*\rvert$; $\epsilon$-optimal | `x_(-)`, `x_(+)` (parenthesized subscripts), `epsilon` |
 | 1-D linear / quadratic (ch. 14) | $f(x) = b x$ ($b$ slope = linear coefficient); $f(x) = a x^2 + b x$ (+ constant $d$), $a$ curvature = quadratic coefficient; translation $z = x + s$, $s = b/(2a)$ (not $\bar x$: reserved for local minima) | `b x`, `a x^2 + b x + d`, `z = x + s` |
+| Multi-objective (ch. 13) | objectives $f_1, \dots, f_k$; scalarization weight $\alpha > 0$ ($f_1 + \alpha f_2$); budgets $\beta_1, \beta_2$; ML regularization parameter $\lambda$ | `alpha`, `beta_2`, `lambda` |
+| Angle / tomography (ch. 14) | $x^T y = \lVert x\rVert_2 \lVert y\rVert_2 \cos\theta$, $\theta \in [0, \pi]$; tomography $\varphi_{x,d}(\alpha) = f(x + \alpha d)$, step $\alpha$, direction $d$ (usually unit) | `cos theta`, `phi_(x, d) (alpha)` |
+| Quadratic forms (Part II) | $f(x) = x^T Q x$, $Q$ always symmetric (symmetrize $(Q+Q^T)/2$); $Q = U D U^T$, eigenvectors $u_i$, $\lambda_1 \ge \dots \ge \lambda_n$ ($\lambda_{\max} = \lambda_1$, $\lambda_{\min} = \lambda_n$); rotated coordinates $z = U^T x$. Lecturer writes $Q = H \Lambda H^T$, $h_i$: book keeps $U$, $D$, $u_i$ of thm:spectral | `Q`, `u_i`, `z = U^T x` |
+| Definiteness | $Q \succ 0$, $Q \succeq 0$, $Q \prec 0$, $Q \preceq 0$; indefinite has no symbol (lecturer's invented symbol not used) | `Q succ 0`, `Q succ.eq 0`, `Q prec 0`, `Q prec.eq 0` |
 | Submatrix indexing | $A(k{:}m, j)$ (Octave-style, rows $k..m$ of column $j$), used in algorithms | `A(k:m, j)` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
@@ -143,6 +147,8 @@ gradient descent). Record any term whose choice is non-obvious below.
 | level set, sublevel set; feasible set (feasible region as synonym); feasible / infeasible point; reformulation; equality / inequality constraint; bound, box constraint; unbounded below; infimum; extended real numbers | "unfeasible" (lecturer) | sec:mo-optimization-problems |
 | epsilon-optimal solution; absolute gap / relative gap; oracle (black box); adversarial function | epsilon-optimum (informal) | sec:mo-approximate |
 | linear coefficient (slope); quadratic coefficient (curvature); homogeneous / non-homogeneous quadratic function; degenerate box; change of variables | | ch. 14 |
+| several objectives; total order; dominance (dominates); Pareto optimal; Pareto frontier; scalarization; budgeting; portfolio, expected return, risk | multi-criteria; Pareto front (not used) | sec:mo-multi-objective |
+| angle (between vectors); contour plot; tomography (lecturer's term; "restriction to a line" as synonym, once); linear function of several variables; separable (quadratic) function; homogeneous quadratic function = quadratic form; cross term; symmetrization; Rayleigh quotient; positive/negative (semi)definite, indefinite; saddle (shape), saddle point (announced) | ridge/valley (not used) | ch. 14 sec:lq-many-variables ... sec:lq-quadratic-shape |
 | similar matrices, similarity transformation, orthogonal similarity; Schur decomposition; real Schur form; QR algorithm (not "QR iteration"); companion matrix | Schur form (also used) | ch. 11 |
 
 ## Template note
