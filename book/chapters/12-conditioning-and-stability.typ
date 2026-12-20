@@ -90,7 +90,7 @@
   is always $1$, so it need not be stored. The two remaining values of
   the exponent, $e = 0$ and $e = 2047$, are reserved for zero, for some
   very small numbers, for infinity and for "not a number" results such
-  as $0 \/ 0$. The smallest positive number of the form
+  as $0 \/ 0$.#extra The smallest positive number of the form
   @eq:cs-double is $2^(-1022) approx 2.225 dot 10^(-308)$, and the
   largest is $(2 - 2^(-52)) dot 2^(1023) approx 1.798 dot 10^308$.
 
@@ -101,7 +101,7 @@
   floating-point number, which is $1$. Between two consecutive powers
   of two, $2^p$ and $2^(p+1)$, the floating-point numbers are equally
   spaced, with spacing $2^(p - 52)$; the spacing doubles at each power
-  of two. @fig:cs-fp-spacing shows the same structure for a toy format
+  of two.#extra @fig:cs-fp-spacing shows the same structure for a toy format
   with only two fraction bits.
 
   #figure(diagram(length: 1.4cm, {
@@ -150,7 +150,7 @@
     $abs(delta) <= u$.
   ] <thm:cs-rounding>
 
-  #proof[
+  #proof(extra: true)[
     The idea is that the gap between neighbors is proportional to the
     size of the numbers. We may assume $x > 0$. Let $p$ be the integer
     with $2^p <= x < 2^(p+1)$. In this interval the floating-point
@@ -202,7 +202,7 @@
   only when they accumulate over many operations, or when they are
   amplified, as we see next.
 
-  #example(title: "Decimal numbers are rounded")[
+  #example(title: "Decimal numbers are rounded", extra: true)[
     The number $0.1$ has the infinite binary expansion
     $(0.000110011001100 dots)_2$, so it is not a floating-point number
     and is stored with a relative error below $u$. The same holds for
@@ -231,7 +231,7 @@
       [$1.2 dot 10^(-38)$], [$3.4 dot 10^38$],
     [half], [16 (5, 10)], [$2^(-11) approx 4.9 dot 10^(-4)$],
       [$6.1 dot 10^(-5)$], [$65504$],
-  ), caption: [IEEE floating-point formats. Each also has one sign
+  ), caption: [IEEE floating-point formats.#extra Each also has one sign
   bit.]) <tab:cs-formats>
 
   Numerical linear algebra usually aims at results with a relative
@@ -303,7 +303,7 @@
   factor by which a small relative change of the input can be
   amplified in the output. For $F(x) = x^2$ it is
   $2 abs(x) dot abs(x) \/ x^2 = 2$: squaring doubles relative errors,
-  whatever $x$ is.
+  whatever $x$ is.#extra
 
   For a differentiable function the condition number can be computed
   from derivatives. The _Jacobian matrix_ of $F$ at $x$ is the
@@ -323,7 +323,7 @@
     (@def:induced-norm).
   ] <prop:cs-condition-jacobian>
 
-  #proof[
+  #proof(extra: true)[
     Write $J = J_F (x)$. By differentiability,
     $F(x + delta) - F(x) = J delta + o(norm(delta))$, and
     $norm(J delta) <= norm(J) norm(delta)$ (@eq:norm-compatible). So
@@ -336,7 +336,7 @@
     $kappa_"rel"$ follows from @eq:cs-relative-condition.
   ]
 
-  #example(title: "Subtraction of nearly equal numbers")[
+  #example(title: "Subtraction of nearly equal numbers", extra: true)[
     Let $F(x_1, x_2) = x_1 - x_2$, from $RR^2$ to $RR$. Its Jacobian is
     the $1 times 2$ matrix $J = [1, -1]$, with $norm(J)_2 = sqrt(2)$.
     So $kappa_"abs" = sqrt(2)$ everywhere, but
@@ -422,9 +422,9 @@
   _nearby_ problem: an input that differs from the given one by a
   relative perturbation of the order of the unit roundoff. Since the
   data are affected by errors of this size anyway, such an answer is as
-  good as the data deserve. Backward stability is the stronger notion.
+  good as the data deserve. Backward stability is the stronger notion.#extra
 
-  #proposition(title: "Backward stability implies stability")[
+  #proposition(title: "Backward stability implies stability", extra: true)[
     A backward stable algorithm is stable, up to higher-order terms: its
     output satisfies
     $norm(hat(y) - y) \/ norm(y) <= kappa_"rel" (F, x) dot O(u)
@@ -445,7 +445,7 @@
   factors are the exact factors of $A + Delta A$, with $Delta A = Q R -
   A$ a perturbation of relative size $u$ (provided the computed $Q$ is
   orthogonal to working precision, which is also true). The precise
-  analysis of the algorithms of the previous chapters is the next step.
+  analysis of the algorithms of the previous chapters is the next step.#extra
 
   Not every algorithm is stable, and stability is not the only
   criterion. We have already met unstable methods: Gaussian elimination
@@ -521,9 +521,9 @@
   $b |-> A^(-1) b$ is linear with Jacobian $A^(-1)$, so by
   @prop:cs-condition-jacobian its relative condition number at $b$ is
   $norm(A^(-1)) norm(b) \/ norm(x^*)$, which is at most $kappa(A)$ and
-  equals $kappa(A)$ for the worst right-hand sides.
+  equals $kappa(A)$ for the worst right-hand sides.#extra
 
-  #example(title: "An ill-conditioned system")[
+  #example(title: "An ill-conditioned system", extra: true)[
     Let
     $ A = mat(1, 1; 1, 1.1), quad b = vec(2, 2.1), quad
       tilde(b) = vec(2, 2.2). $ <nonum-eq>
@@ -545,7 +545,7 @@
   large condition number means here, a small shift of one line moves
   the intersection point far away. For an orthogonal matrix, with
   $kappa = 1$, the lines are perpendicular and the intersection moves
-  no more than the lines do.
+  no more than the lines do.#extra
 
   #figure(diagram(length: 1.5cm, {
     import cetz.draw: *
@@ -564,7 +564,7 @@
       $tilde(ell)_2$), anchor: "south")
     fig-point((1, 1), label: $x^*$, label-anchor: "north-east")
     fig-point((0, 2), label: $tilde(x)^*$, label-anchor: "north-east")
-  }), caption: [The system of @ex:cs-ill-conditioned. The solution
+  }), caption: [The system of @ex:cs-ill-conditioned.#extra The solution
   $x^* = (1, 1)$ is the intersection of the lines
   $ell_1 : x_1 + x_2 = 2$ and $ell_2 : x_1 + 1.1 x_2 = 2.1$. Changing
   the right-hand side $2.1$ to $2.2$ shifts $ell_2$ only slightly, to
@@ -591,7 +591,7 @@
       lt.tilde kappa(A) norm(E) / norm(A). $ <eq:cs-perturb-matrix>
     Exactly, if $A + E$ is invertible,
     $norm(tilde(x)^* - x^*) \/ norm(tilde(x)^*) <= kappa(A)
-    norm(E) \/ norm(A)$.
+    norm(E) \/ norm(A)$.#extra
   ] <prop:cs-perturb-matrix>
 
   #proof[
@@ -606,7 +606,7 @@
     $A (tilde(x)^* - x^*) = -E tilde(x)^*$, so
     $tilde(x)^* - x^* = -A^(-1) E tilde(x)^*$ with no approximation,
     and the same estimate with $norm(tilde(x)^*)$ in place of
-    $norm(x^*)$ follows.
+    $norm(x^*)$ follows.#extra
   ]
 
   Again the amplification factor is $kappa(A)$: the relative change of
@@ -621,7 +621,7 @@
   solution with relative error of order $kappa(A) u$. The condition
   number is invariant under scaling, $kappa(c A) = kappa(A)$ for
   $c != 0$, so multiplying $A$ by $10^16$ as in @ex:cs-qr-scaled
-  changes nothing.
+  changes nothing.#extra
 
   A small experiment shows that the bound @eq:cs-perturb-rhs is not
   only an upper limit but also a realistic prediction.
@@ -706,7 +706,7 @@
   By Pythagoras, part (iii) of @prop:lsq-projection with $z = 0$,
   $norm(b)^2 = norm(A x^*)^2 + norm(r^*)^2$, so also
   $sin theta = norm(r^*) \/ norm(b)$ and
-  $tan theta = norm(r^*) \/ norm(A x^*)$. The angle is $0$ when $b$ is
+  $tan theta = norm(r^*) \/ norm(A x^*)$.#extra The angle is $0$ when $b$ is
   in $Im(A)$ and the residual vanishes; it is close to $pi \/ 2$ when
   $b$ is almost orthogonal to $Im(A)$, so that its projection, and
   with it $x^*$, is tiny compared with $b$. We assume
@@ -755,7 +755,7 @@
     <eq:cs-lsq-conditioning>
   ] <thm:cs-lsq-conditioning>
 
-  #proof[
+  #proof(extra: true)[
     The idea is to write $x^*$ with the normal equations,
     $x^* = (A^T A)^(-1) A^T b$ (@thm:normal-equations), and to bound
     the change of this formula as in @sec:cs-linear-systems. We need
@@ -876,7 +876,7 @@
     relative error of order $1$, for instance about $(8, 9, 0)^T$: not
     a single correct digit. Note that $A (8, 9, 0)^T$ differs from $b$
     only by $5 dot 10^(-8)$ in the last entry, because every vector
-    $x^* + t (1, 1, -1)^T$ almost solves the problem. This is what
+    $x^* + t (1, 1, -1)^T$ almost solves the problem.#extra This is what
     ill-conditioning means here.
   ] <ex:cs-lsq-three-methods>
 
@@ -960,7 +960,7 @@
   $m >= n$: about $m n^2 + 1/3 n^3$ flops for the normal equations
   (@prop:lsq-normal-cost), $2 m n^2 - 2/3 n^3$ for QR
   (@prop:lsq-qr-cost), and about $2 m n^2 + 11 n^3$ for the SVD with
-  the standard algorithms (we do not derive this count). All three are
+  the standard algorithms (we do not derive this count).#extra All three are
   $O(m n^2)$; only the constants differ.
 
   #figure(
@@ -987,7 +987,7 @@
   prove it here): the computed solution is the exact solution of a
   problem with data perturbed by relative amounts of order $u$. By
   @prop:cs-backward-forward and @thm:cs-lsq-conditioning, their error
-  is therefore of order $(kappa(A) + kappa(A)^2 tan theta) u$. The SVD
+  is therefore of order $(kappa(A) + kappa(A)^2 tan theta) u$.#extra The SVD
   is the most expensive method when $m$ and $n$ are comparable, but it
   is the only one of the three that also handles a matrix without full
   column rank, through the minimum-norm solution (@thm:lsq-min-norm).
@@ -996,7 +996,7 @@
   So when the residual is large, even QR can lose about
   $log_10 kappa(A)^2$ digits, because the problem itself is that
   sensitive to changes of $A$; the advantage of QR over the normal
-  equations is largest when the residual is small. In practice: if
+  equations is largest when the residual is small.#extra In practice: if
   $A$ is well conditioned, the normal equations are a fast and
   acceptable choice; otherwise use QR, and use the SVD when $A$ may be
   rank deficient or when its numerical rank must be detected.
@@ -1048,7 +1048,7 @@
     <eq:cs-inner-product-forward>
   ] <prop:cs-inner-product-forward>
 
-  #proof[
+  #proof(extra: true)[
     As in the case $n = 3$, the term $a_k b_k$ is multiplied by one
     factor $1 + delta$ for its multiplication and by one for each
     addition it takes part in: $n - 1$ additions for $k = 1$ and
@@ -1108,7 +1108,7 @@
     Under the assumptions of @prop:cs-inner-product-forward,
     $hat(y) = a^T hat(b)$ exactly, for a vector $hat(b)$ with entries
     $hat(b)_k = b_k (1 + eta_k)$ and
-    $abs(eta_k) <= (1 + u)^n - 1 = n u + O(u^2)$. In particular,
+    $abs(eta_k) <= (1 + u)^n - 1 = n u + O(u^2)$.#extra In particular,
     $ norm(hat(b) - b) / norm(b) <= n u + O(u^2), $ <nonum-eq>
     so the inner product computed in this way is backward stable.
   ] <prop:cs-inner-product-backward>
@@ -1125,7 +1125,7 @@
     product $1 + eta_k$ satisfies
     $abs(eta_k) <= (1 + u)^n - 1 = n u + O(u^2)$. Finally,
     $norm(hat(b) - b)^2 = sum_k eta_k^2 b_k^2
-    <= max_k eta_k^2 norm(b)^2$; take square roots. (For $n = 3$ the
+    <= max_k eta_k^2 norm(b)^2$; take square roots.#extra (For $n = 3$ the
     sharper first-order count gives $norm(hat(b) - b)^2 <=
     9 u^2 (b_1^2 + b_2^2) + 4 u^2 b_3^2 <= 9 u^2 norm(b)^2$, that is,
     a relative perturbation of at most $3 u$.)
@@ -1159,7 +1159,7 @@
     <eq:cs-matmul-forward>
   ] <prop:cs-matmul-forward>
 
-  #proof[
+  #proof(extra: true)[
     The entrywise bound is @eq:cs-inner-product-forward applied to
     $r_i^T b_j$. By the Cauchy--Schwarz inequality
     (@thm:cauchy-schwarz), $abs(r_i)^T abs(b_j) <= norm(r_i)
