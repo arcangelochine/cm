@@ -245,9 +245,72 @@
       norm(x_0 - x^*)_A. $ <eq:gd-bound>
   ] <thm:gd-convergence>
 
-  We omit the proof, which needs an inequality on quadratic forms
-  (the Kantorovich inequality) that we do not use elsewhere. The next
-  example shows that the bound cannot be improved: there are starting
+  The proof rests on an inequality on quadratic forms, which says how
+  far apart $x^T A x$ and $x^T A^(-1) x$ can be.
+
+  #lemma(title: "Kantorovich inequality", extra: true)[
+    Let $A in RR^(n times n)$ be SPD with smallest and largest
+    eigenvalues $lambda_min$ and $lambda_max$. Then for every
+    $x in RR^n$,
+    $ (x^T A x) (x^T A^(-1) x)
+      <= (lambda_min + lambda_max)^2 / (4 lambda_min lambda_max)
+      (x^T x)^2. $ <eq:kantorovich>
+  ] <lem:kantorovich>
+
+  #proof(extra: true)[
+    The idea is to pass to the eigenvector basis, where both quadratic
+    forms become weighted averages, and to use a one-line inequality on
+    numbers. For $x = 0$ there is nothing to prove, and both sides
+    scale like $norm(x)^4$, so we may assume $norm(x)_2 = 1$. Write
+    $A = U D U^T$ with $U$ orthogonal and $D = diag(lambda_1, dots,
+    lambda_n)$ (@thm:spectral), and let $c = U^T x$. Then
+    $A^(-1) = U D^(-1) U^T$, and with the weights $w_i = c_i^2$, which
+    are nonnegative and sum to $norm(c)^2 = norm(x)^2 = 1$,
+    $ x^T A x = sum_i w_i lambda_i, quad
+      x^T A^(-1) x = sum_i w_i / lambda_i. $ <nonum-eq>
+    Write $a = lambda_min$ and $B = lambda_max$. Every eigenvalue
+    lies in $[a, B]$, so $(lambda_i - a)(lambda_i - B) <= 0$, that is
+    $lambda_i^2 - (a + B) lambda_i + a B <= 0$. Dividing by
+    $lambda_i > 0$ gives $lambda_i + a B \/ lambda_i <= a + B$.
+    Multiplying by $w_i$ and summing over $i$:
+    $ sum_i w_i lambda_i + a B sum_i w_i / lambda_i <= a + B. $
+    <nonum-eq>
+    For two nonnegative numbers $p, q$ we have $2 sqrt(p q) <= p + q$
+    (because $(sqrt(p) - sqrt(q))^2 >= 0$). With
+    $p = sum_i w_i lambda_i$ and $q = a B sum_i w_i \/ lambda_i$ this
+    gives $2 sqrt(a B (x^T A x)(x^T A^(-1) x)) <= a + B$. Squaring and
+    dividing by $4 a B$ gives @eq:kantorovich.
+  ]
+
+  #proof(title: [of @thm:gd-convergence], extra: true)[
+    The idea is to compute exactly how much one step reduces the error,
+    and then to bound this reduction with @lem:kantorovich. Let
+    $e_k = x_k - x^*$, so that $r_k = A x_k - b = A e_k$. If
+    $r_(k-1) = 0$ then $x_(k-1) = x^*$ and the bound is trivial, so let
+    $r = r_(k-1) != 0$ and $alpha = r^T r \/ (r^T A r)$. One step gives
+    $e_k = e_(k-1) - alpha r$, hence
+    $ norm(e_k)_A^2 = norm(e_(k-1))_A^2 - 2 alpha r^T A e_(k-1)
+      + alpha^2 r^T A r. $ <nonum-eq>
+    Since $A e_(k-1) = r$, the middle term is $-2 alpha r^T r$; with
+    the value of $alpha$, the last two terms add up to
+    $-(r^T r)^2 \/ (r^T A r)$. Moreover
+    $norm(e_(k-1))_A^2 = e_(k-1)^T A e_(k-1) = r^T A^(-1) r$, because
+    $e_(k-1) = A^(-1) r$. Therefore
+    $ norm(e_k)_A^2 = norm(e_(k-1))_A^2 (1 - (r^T r)^2 /
+      ((r^T A r)(r^T A^(-1) r))). $ <nonum-eq>
+    By @lem:kantorovich the fraction is at least
+    $4 lambda_min lambda_max \/ (lambda_min + lambda_max)^2$, so the
+    bracket is at most
+    $ 1 - (4 lambda_min lambda_max) / (lambda_min + lambda_max)^2
+      = ((lambda_max - lambda_min) / (lambda_max + lambda_min))^2
+      = ((kappa(A) - 1) / (kappa(A) + 1))^2, $ <nonum-eq>
+    where in the last step we divided numerator and denominator by
+    $lambda_min$. Taking square roots, each step reduces
+    $norm(e)_A$ by at least the factor $(kappa - 1) \/ (kappa + 1)$,
+    and applying this $k$ times gives @eq:gd-bound.
+  ]
+
+  The next example shows that the bound cannot be improved: there are starting
   points for which every step reduces the error by exactly the factor
   in @eq:gd-bound. Since $kappa(A) >= 1$, the factor
   $(kappa - 1) \/ (kappa + 1)$ is smaller than $1$, so gradient descent
@@ -346,10 +409,70 @@
   remarkable fact is that A-orthogonality to $d_(j-1)$ alone implies
   A-orthogonality to all older directions, so that
   @eq:cg-conjugate-directions holds with no extra work. This is proved
-  by induction on $j$ from the recurrences; the computation is long and
-  we omit it. (Many texts write the method with the opposite signs,
-  $r = b - A x$ and directions $p_j = -d_j$; the iterates are the
-  same.)
+  by induction on $j$ in @prop:cg-orthogonality below. (Many texts
+  write the method with the opposite signs, $r = b - A x$ and
+  directions $p_j = -d_j$; the iterates are the same.)
+
+  #proposition(title: "Orthogonality relations of CG", extra: true)[
+    Run @alg:cg in exact arithmetic and suppose
+    $r_0, dots, r_(j-1) != 0$, so that the vectors
+    $r_0, dots, r_j$ and $d_0, dots, d_j$ are defined by the
+    recurrences. Then for all $0 <= i < k <= j$
+    $ r_k^T r_i = 0, quad r_k^T d_i = 0, quad d_k^T A d_i = 0. $
+    <eq:cg-orthogonality>
+    Moreover $beta_k = r_k^T A d_(k-1) \/ (d_(k-1)^T A d_(k-1))$ for
+    $1 <= k <= j$.
+  ] <prop:cg-orthogonality>
+
+  #proof(extra: true)[
+    The idea is to check the three relations for the newest vectors
+    $r_(k+1)$ and $d_(k+1)$, assuming them for all older ones; each
+    check uses one recurrence of @alg:cg and the hypothesis. We use
+    the recurrences $r_(k+1) = r_k + alpha_(k+1) A d_k$ and
+    $d_(k+1) = -r_(k+1) + beta_(k+1) d_k$, with
+    $alpha_(k+1) = r_k^T r_k \/ (d_k^T A d_k)$,
+    $beta_(k+1) = r_(k+1)^T r_(k+1) \/ (r_k^T r_k)$ and $d_0 = -r_0$.
+
+    _Two preliminary facts._ First, $r_k^T d_k = -r_k^T r_k$ for
+    every $k$: for $k = 0$ because $d_0 = -r_0$, and for $k >= 1$
+    because $r_k^T d_k = -r_k^T r_k + beta_k r_k^T d_(k-1)$ and the
+    last product is $0$ by the hypothesis below. Second, if
+    $r_k != 0$ then $d_k != 0$ (since $r_k^T d_k != 0$), so
+    $d_k^T A d_k > 0$ and $alpha_(k+1) > 0$ is well defined.
+
+    _Induction._ For $j = 0$ there is nothing to prove. Assume
+    @eq:cg-orthogonality for all indices up to $k < j$; we prove it
+    for pairs $(i, k + 1)$ with $i <= k$.
+
+    The residual against old directions. We have
+    $r_(k+1)^T d_i = r_k^T d_i + alpha_(k+1) d_k^T A d_i$. For $i < k$
+    both terms vanish by hypothesis. For $i = k$ the sum is
+    $-r_k^T r_k + alpha_(k+1) d_k^T A d_k = -r_k^T r_k + r_k^T r_k = 0$
+    by the first preliminary fact and the value of $alpha_(k+1)$.
+
+    The residual against old residuals. From the recurrence for the
+    directions, $r_i = -d_i + beta_i d_(i-1)$ (with $r_0 = -d_0$), so
+    $r_(k+1)^T r_i$ is a combination of $r_(k+1)^T d_i$ and
+    $r_(k+1)^T d_(i-1)$, which we just proved to be $0$.
+
+    The new direction against old directions. For $i <= k$,
+    $A d_i = (r_(i+1) - r_i) \/ alpha_(i+1)$, so
+    $ r_(k+1)^T A d_i = (r_(k+1)^T r_(i+1) - r_(k+1)^T r_i) /
+      alpha_(i+1). $ <nonum-eq>
+    For $i < k$ both products vanish (just proved), and
+    $d_(k+1)^T A d_i = -r_(k+1)^T A d_i + beta_(k+1) d_k^T A d_i = 0$.
+    For $i = k$ only the first product survives:
+    $r_(k+1)^T A d_k = r_(k+1)^T r_(k+1) \/ alpha_(k+1)
+    = beta_(k+1) d_k^T A d_k$, after inserting $alpha_(k+1)$ and
+    $beta_(k+1)$. Hence
+    $d_(k+1)^T A d_k = -beta_(k+1) d_k^T A d_k + beta_(k+1) d_k^T A d_k
+    = 0$, and the last identity is exactly the claimed formula for
+    $beta_(k+1)$.
+  ]
+
+  In words: CG needs to make each new direction A-orthogonal only to the
+  previous one, and the short recurrences take care of all the others.
+  This is why the method stores only a few vectors.#extra
 
   #example(title: "CG on a small system")[
     Take again $A = diag(1, 4)$, $b = (4, 4)$, $x_0 = 0$. Then
@@ -459,10 +582,8 @@
 
   #proof[
     The two minimization problems have the same solution by
-    @eq:cg-energy-identity. The recurrences of @alg:cg imply, by an
-    induction on $j$ that we omit (the same computation that gives
-    @eq:cg-conjugate-directions), that the residuals are mutually
-    orthogonal: $r_j^T r_i = 0$ for $i < j$. The residuals
+    @eq:cg-energy-identity. By @prop:cg-orthogonality the residuals
+    are mutually orthogonal: $r_j^T r_i = 0$ for $i < j$. The residuals
     $r_0, dots, r_(j-1)$ are nonzero and orthogonal, hence linearly
     independent, and they lie in $cal(K)_j (A, b)$ by
     @prop:cg-krylov, a subspace of dimension at most $j$. So they form
@@ -557,9 +678,52 @@
       norm(x_0 - x^*)_A. $ <eq:cg-kappa-bound>
   ] <thm:cg-kappa-bound>
 
-  We omit the proof, which consists of evaluating the Chebyshev
-  polynomial mentioned above on $[lambda_min, lambda_max]$ and
-  inserting it in @eq:cg-polynomial-bound. The result has the same
+  #proof(extra: true)[
+    The idea is to insert into @eq:cg-polynomial-bound one good
+    polynomial: a rescaled Chebyshev polynomial, which stays small on
+    the whole interval $[lambda_min, lambda_max]$ while being $1$ at
+    $0$. If $kappa = 1$, then $A = lambda I$ and
+    $q(t) = 1 - t \/ lambda$ gives the bound $0$ for every $j >= 1$, as
+    claimed; so let $kappa > 1$.
+
+    _Chebyshev polynomials._ Define $T_0(t) = 1$, $T_1(t) = t$ and
+    $T_(j+1)(t) = 2 t T_j(t) - T_(j-1)(t)$. By induction $T_j$ is a
+    polynomial of degree $j$. For every nonzero $z$ (real or complex)
+    we have
+    $ T_j (1/2 (z + z^(-1))) = 1/2 (z^j + z^(-j)), $ <eq:chebyshev-z>
+    because both sides are equal for $j = 0, 1$ and satisfy the same
+    recurrence:
+    $(z + z^(-1)) dot 1/2 (z^j + z^(-j)) - 1/2 (z^(j-1) + z^(-(j-1)))
+    = 1/2 (z^(j+1) + z^(-(j+1)))$. For $t in [-1, 1]$ write
+    $t = cos theta$ and take $z = e^(i theta)$: then
+    $1/2 (z + z^(-1)) = cos theta$ and @eq:chebyshev-z gives
+    $T_j (cos theta) = cos(j theta)$, so $abs(T_j (t)) <= 1$ on
+    $[-1, 1]$.
+
+    _The polynomial._ Let $a = lambda_min$, $B = lambda_max$ and
+    $tau = (B + a) \/ (B - a) = (kappa + 1) \/ (kappa - 1) > 1$. The
+    map $lambda |-> (B + a - 2 lambda) \/ (B - a)$ sends $[a, B]$ onto
+    $[-1, 1]$ and $0$ to $tau$. So
+    $ q(lambda) = T_j ((B + a - 2 lambda) / (B - a)) / T_j (tau) $
+    <nonum-eq>
+    has degree $j$, satisfies $q(0) = 1$, and
+    $abs(q(lambda_i)) <= 1 \/ T_j (tau)$ for every eigenvalue.
+
+    _Evaluating $T_j (tau)$._ Choose $z > 1$ with
+    $1/2 (z + z^(-1)) = tau$, that is
+    $z = tau + sqrt(tau^2 - 1)$. Since
+    $tau^2 - 1 = 4 kappa \/ (kappa - 1)^2$,
+    $ z = (kappa + 1 + 2 sqrt(kappa)) / (kappa - 1)
+      = (sqrt(kappa) + 1)^2 / ((sqrt(kappa) - 1)(sqrt(kappa) + 1))
+      = (sqrt(kappa) + 1) / (sqrt(kappa) - 1). $ <nonum-eq>
+    By @eq:chebyshev-z, $T_j (tau) = 1/2 (z^j + z^(-j)) >= 1/2 z^j$, so
+    $ max_i abs(q(lambda_i)) <= 2 z^(-j)
+      = 2 ((sqrt(kappa) - 1) / (sqrt(kappa) + 1))^j. $ <nonum-eq>
+    Inserting this $q$ in @eq:cg-polynomial-bound gives
+    @eq:cg-kappa-bound.
+  ]
+
+  The bound has the same
   shape as @eq:gd-bound for gradient descent, with one decisive
   difference: $kappa$ is replaced by $sqrt(kappa)$. Since
   $kappa >= 1$, the factor $(sqrt(kappa) - 1) \/ (sqrt(kappa) + 1)$ is
