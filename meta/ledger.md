@@ -29,6 +29,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-5_transcript_raw.txt | — | gradient method convergence (Q PD): homogeneous error, exact one-step factor, 1 - 1/kappa bound, Kantorovich rate; experiments (2x2, random 100x100); dimension independence; output/input space; complexity of linear convergence; linear/sublinear/superlinear/quadratic rates; singular PSD: unboundedness test g^T Q g <= 0, sublinear O(1/k) bound, n = 1000 demo; lessons, lower bounds | 15-the-gradient-method (extended) | 2026-12-20 |
 | opt-6_transcript_raw.txt | — | general functions of one variable: computability assumption; Lipschitz continuity (global/local), continuity; grid search on an interval (L D/(2 eps)), lower bound, no free lunch; local vs global minima, unimodality, attraction basin; derivatives, differentiability, C^1/C^2, rules, chain rule; first-order condition, stationary points, second-order test, saddle; intermediate value theorem; bisection, L-smooth, log complexity; demos | 13-mathematical-models-and-optimization-problems (unmarked def:local-minimum), 16-minimizing-functions-of-one-variable (new) | 2026-12-20 |
 | opt-7_transcript_raw.txt | — | faster local 1-D methods: model idea, quadratic interpolation (secant formula), starting interval (doubling, coercive), safeguards sigma, local superlinear order 1.618, cubic interpolation; Newton's method (demos, failures, root-finding view, globalization, local quadratic convergence proof); convexity in 1-D, local = global; global optimization with convex lower models (branch and bound idea) | 16-minimizing-functions-of-one-variable (extended), 13-mathematical-models-and-optimization-problems (markers) | 2026-12-21 |
+| opt-8_transcript_raw.txt | — | functions of n variables: global opt. cost (L D/eps)^n, hyperparameter grid search; dimension-independent local methods, O(n)/O(n^2)/O(n^3) per iteration; limits and continuity in R^n (path-dependent limit); directional/partial derivatives, gradient; differentiability, first-order model, C^1; non-differentiable examples; gradient geometry (tangent plane, steepest descent, orthogonal to level sets, smoothness); Jacobian, Hessian, symmetry, C^2, second-order model; automatic differentiation; first-order condition (proof), second-order necessary/sufficient; convexity in n-D (chord def, first-order and Hessian tests, convex calculus) | 17-derivatives-and-optimality-conditions-in-several-variables (new), 13 (def:convex unmarked), 15 (gradient pointer), 16 (markers, pointer) | 2026-12-21 |
 
 ## Notes
 
@@ -536,3 +537,42 @@ changes to the book (chapters split, merged or moved).
   ..." inconsistent with [-0.5, 3]. Announced: line search in many variables
   (1-D methods reused); multidimensional Newton with automatic globalization;
   convex functions/calculus and non-differentiable convex functions later.
+- opt-8: created chapter 17-derivatives-and-optimality-conditions-in-
+  several-variables (prefix `mv`), registered in main.typ after ch. 16.
+  Sections: From One to Many Variables (=== global optimization out of reach;
+  === local optimization dimension-independent), Limits and Continuity,
+  Directional and Partial Derivatives, Differentiability (=== when derivatives
+  do not exist), The Geometry of the Gradient, Second Derivatives (===
+  Jacobian; === Hessian; === second-order model; === automatic
+  differentiation), Optimality Conditions (=== first-order; === second-order),
+  Convex Functions. Other chapters: ch. 13 def:convex unmarked (chord
+  definition now lectured; convex-set sentence still extra); ch. 15 #extra
+  removed from "gradient = vector of partial derivatives" (+ pointer to
+  sec:mv-partial); ch. 16 #extra removed from "agrees with def:convex" and
+  "|x| convex" (lectured), "We will study this later" -> pointer to
+  sec:mv-convexity. Corrections: "Hessian eigenvalues are positive" -> real
+  (symmetric); lecturer briefly stated the converse of the second-order
+  necessary condition and self-corrected; "both convex and concave = linear"
+  written as linear plus a constant. Reconstructions: discontinuous example
+  x1^4 x2^2/(x1^4+x2^2)^2 (from "0 fourth ... to the square", limit 1/4 along
+  (1/k,1/k^2); all directional derivatives 0); the continuous
+  non-differentiable example's formula was never said: book uses x1^2
+  x2/(x1^2+x2^2) (level set 0 = the axes, matching the lectured "non-smooth
+  level set at 0"); Octave symbolic snippet f = exp(x - y^2)*sqrt(x*y) is a
+  minimal reconstruction (Octave not installed, not run). Book adds (extra):
+  Lipschitz in R^n sentence, 10^14 illustration, proof of prop:mv-directional,
+  differentiable => continuous argument, normal vector (grad f, -1),
+  chain-rule reason for orthogonality to level sets, Schwarz name,
+  second-order error numbers, proof of the sufficient condition,
+  ex:mv-gradient / ex:mv-first-order-model / ex:mv-stationary (f = x1^4 + x1
+  x2 + x2^2, checked with sympy: saddle at 0, minima +-(-sqrt2/4, sqrt2/8), f
+  = -1/64), proof of first-order convexity test, Hessian test sketch,
+  monotone-gradient formula (lecturer only named "monotone"), proof that
+  pointwise max preserves convexity, |x| and 1-norm as max/sum. Lecture gave
+  the first-order condition proof in full (stressed), the second-order
+  necessary proof as idea (written in full). Demo of an AD tool on the Ackley
+  and Langermann test functions reported qualitatively, no tool named.
+  Announced: Lipschitz definition in n-D (said "later"); step choice for the
+  gradient method on general functions; non-differentiable functions (L1,
+  ReLU) later; Jacobians for constrained optimization; affine "both convex and
+  concave" later; multidimensional methods next.
