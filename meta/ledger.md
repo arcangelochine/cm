@@ -20,6 +20,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-11_transcript_raw.txt | — | Krylov plan; monomial vs normalized basis (Octave demo); Arnoldi algorithm, cost, decomposition, upper Hessenberg, breakdown; Q_k^T A Q_k = H_k; Lanczos (tridiagonal, cost, loss of orthogonality); GMRES via small Hessenberg LS, Givens, cost; MINRES; condition number; GMRES convergence bound | 9-krylov-subspace-methods (extended) | 2026-12-20 |
 | algebra-12_transcript_raw.txt | — | GMRES bound unpacked (polynomial reformulation, diagonal spectral norm); few distinct eigenvalues, clusters far from / near 0; preconditioning announced; CG for SPD: energy norm, equivalence with 2-norm; quadratic f, gradient, Hessian; gradient descent, exact step, kappa bound; CG algorithm, cost; CG iterates in Krylov subspaces, A-norm optimality; CG polynomial and sqrt(kappa) bounds; termination in n steps | 9-krylov-subspace-methods (extended), 10-the-conjugate-gradient-method (new) | 2026-12-20 |
 | algebra-13_transcript_raw.txt | — | CG polynomial bound (proof); sqrt(kappa) bound as worst case, spectra with same kappa; numerical examples GMRES/CG/GD; preconditioning (left, right, symmetric; Jacobi, triangular, ILU, incomplete Cholesky; Poisson); choosing a solver; eigenvalues not exactly computable; Schur decomposition; QR algorithm | 9-krylov-subspace-methods (notation), 10-the-conjugate-gradient-method (extended), 11-eigenvalue-algorithms (new) | 2026-12-20 |
+| algebra-14_transcript_raw.txt | — | QR algorithm recap; Hessenberg reduction, O(n^2) steps; shifts; Arnoldi for a few eigenvalues (Ritz values/vectors, residual check, cost); trusting results (QR of 1e16*randn); IEEE double, unit roundoff, machine epsilon; absolute/relative condition number, Jacobian; intrinsic error; forward and backward stability; conditioning of linear systems (perturb b, perturb A) | 11-eigenvalue-algorithms (extended), 12-conditioning-and-stability (new) | 2026-12-20 |
 
 ## Notes
 
@@ -271,3 +272,33 @@ changes to the book (chapters split, merged or moved).
   accuracy 10^-6" read as machine precision; diag / "upper triangular part"
   read as P^-1. Announced: more on the QR algorithm (practical version),
   methods for a few eigenvalues based on Krylov methods.
+- algebra-14: extended 11-eigenvalue-algorithms (new sections
+  sec:eig-practical-qr: Hessenberg reduction, QR step on Hessenberg via
+  Givens, shifts, deflation, Wilkinson-shift warning, double shift;
+  sec:eig-ritz: Arnoldi for a few eigenvalues, Ritz pairs; abstract rewritten;
+  closes the "Hessenberg/shifts/Krylov for eigenvalues" open thread). Created
+  chapter 12-conditioning-and-stability (prefix `cs`; the announced
+  conditioning/stability chapter; kappa(A) referenced via
+  def:condition-number, not redefined). Ritz values written theta_i (lecturer:
+  mu_i, clashes with shifts mu_k). Corrections: exponent base "10^(e-1023)" is
+  2^(e-1023); delta ~ A^-1 E x* missing minus (fixed in class); "RQ not
+  Hessenberg but reducible in O(n^2)" (RQ is Hessenberg, proved). Terminology:
+  lecturer calls 2u = 2^-52 "machine precision"; book keeps u = unit roundoff
+  = "machine precision" (as in earlier chapters) and names 2u machine epsilon
+  (Octave `eps`). Book adds: Hessenberg algorithm and 10/3 n^3 cost, proof
+  that Hessenberg form is preserved, shifted-step similarity proof, 3x3 shift
+  example (numpy: unshifted ratio 0.42, shifted cubic), Ritz residual formula
+  |h_(k+1,k)| |e_k^T w| (lecturer formed z_i explicitly), symmetric residual
+  bound, Ritz example diag(1,2,3), figure from numpy (44x44, k = 4/8/12),
+  proof of the rounding theorem, IEEE operation model fl(x op y), format
+  table, 0.1+0.2 example, kappa_rel of x^2 and of subtraction, Jacobian
+  proposition with proof (lecturer stated it), backward => forward stability,
+  sharpness of the kappa bound via SVD, exact version of the
+  matrix-perturbation bound, 2x2 ill-conditioned example with figure. Octave
+  snippet of the QR experiment is a reconstruction (shown in MATLAB, not
+  dictated; output 5.9 random; numpy gives 2.6..8 and ~1e-16 relative). No
+  other code shown. Uncertain: none beyond the above. Announced: more on
+  conditioning of linear systems, least squares conditioning, backward
+  stability of the algorithms (next lecture; merge into ch. 12, do not
+  redefine). Ch. 8 open thread (normal equations vs QR stability) still to be
+  closed there.

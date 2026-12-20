@@ -56,6 +56,8 @@ the chapters already written (note the change in `meta/ledger.md`).
 | Conjugate gradient | $A$ SPD, $x^* = A^{-1}b$; energy norm $\lVert x\rVert_A = \sqrt{x^T A x}$; $f(x) = \tfrac12 x^T A x - b^T x$; residual $r_j = A x_j - b = \nabla f(x_j)$; search directions $d_j$ (descent directions, $d_0 = -r_0$); steps $\alpha_j > 0$, $\beta_j$; iteration index $j$; $\kappa(A) = \lambda_{\max}/\lambda_{\min}$ for SPD | `norm(x)_A`, `d_j`, `alpha_j`, `beta_j` |
 | Preconditioning | preconditioner $P$ (invertible, multiplies the system): left $PAx = Pb$, right $APy = b$, $x = Py$, symmetric $PAP^T y = Pb$, $x = P^T y$; incomplete factors $\tilde L$, $\tilde U$ ($P = \tilde U^{-1}\tilde L^{-1}$; IC: $P = \tilde L^{-1}$). Replaces the $M^{-1}$ once used in ch. 9 | `P`, `tilde(L)`, `tilde(U)` |
 | Eigenvalue algorithms | Schur $A = Q T Q^T$ (complex $Q T Q^*$); QR algorithm iterates $A_k = Q_k R_k$, $A_{k+1} = R_k Q_k$, accumulated $\hat Q_k = Q_0 \cdots Q_{k-1}$ (ch. 11 only; $Q_k$ there is not the Krylov basis of ch. 9) | `A_k`, `hat(Q)_k`, `T` |
+| Practical QR / Ritz | Hessenberg reduction $H = Q^T A Q$ with $P_k = \operatorname{diag}(I_k, H_{v_k})$; shifts $\mu_k$, $A_k - \mu_k I = Q_k R_k$, $A_{k+1} = R_k Q_k + \mu_k I$; Givens $G_i$ on rows $i, i+1$; Ritz pairs $(\theta_i, z_i = Q_k w_i)$, eigenpairs $(\theta_i, w_i)$ of $H_k$ (Arnoldi $Q_k$, $H_k$ in sec:eig-ritz), residual $\rho_i$, tolerance $\tau$ | `mu_k`, `theta_i`, `z_i`, `w_i`, `rho_i` |
+| Conditioning / stability | exact output $y = F(x)$; rounded input $\tilde x = \mathrm{fl}(x)$, $\tilde y = F(\tilde x)$; computed output $\hat y$; backward input $\hat x$; $\kappa_{\rm abs}(F, x)$, $\kappa_{\rm rel}(F, x)$; Jacobian $J_F(x)$; unit roundoff $u = 2^{-53}$, machine epsilon $\epsilon_{\rm mach} = 2u$; perturbed systems $A\tilde x^* = \tilde b$, $(A+E)\tilde x^* = b$; operation symbol $\star$ in fl$(x \star y)$ | `kappa_"abs" (F, x)`, `J_F (x)`, `hat(y)`, `epsilon_"mach"` |
 | Submatrix indexing | $A(k{:}m, j)$ (Octave-style, rows $k..m$ of column $j$), used in algorithms | `A(k:m, j)` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
@@ -101,9 +103,9 @@ gradient descent). Record any term whose choice is non-obvious below.
 | forward / backward substitution | | sec:ls-easy |
 | LU factorization; Gaussian elimination; pivot; multiplier; elementary Gauss matrix | LU decomposition | sec:ls-gaussian-elimination |
 | partial pivoting / complete pivoting; permutation matrix | | sec:ls-pivoting |
-| machine precision $u$ | machine epsilon | introduced informally in sec:ls-pivoting |
+| machine precision $u$ (unit roundoff) | machine epsilon (= 2u, defined separately) | sec:ls-pivoting informally; def:cs-unit-roundoff |
 | direct / iterative methods | | sec:ls-direct-iterative |
-| backward stable | | announced only; to be defined |
+| backward stable | | def:cs-backward-stable |
 | LDL^T factorization; Cholesky factorization, Cholesky factor | LDL decomposition, Cholesky decomposition | sec:ls-symmetric |
 | sparse / dense matrix; sparsity pattern; coordinate format; fill-in | | sec:sp-sparse, def:fill-in |
 | tridiagonal, bidiagonal, banded matrix; bandwidth | | def:banded |
@@ -123,6 +125,9 @@ gradient descent). Record any term whose choice is non-obvious below.
 | conjugate gradient method (CG) | | alg:cg |
 | clustered eigenvalues; preconditioning, preconditioner | | sec:kr-gmres-convergence, sec:cg-preconditioning |
 | left / right / symmetric preconditioning; Jacobi preconditioner; incomplete LU (ILU, ILU(0)); incomplete Cholesky | | sec:cg-preconditioning |
+| Hessenberg reduction (reduction to Hessenberg form); shift, Wilkinson shift, double shift (Francis step); deflation; Ritz value / Ritz vector / Ritz pair; stable matrix (no eigenvalue with positive real part; unrelated to algorithmic stability) | | sec:eig-practical-qr, sec:eig-ritz |
+| floating-point number; double / single / half precision; unit roundoff $u$ (= "machine precision" in this book); machine epsilon $\epsilon_{\rm mach} = 2u$ | lecturer: "machine precision" for 2u | sec:cs-floating-point |
+| absolute / relative error; absolute / relative condition number; well / ill conditioned; intrinsic error; (forward) stable; backward stable | | ch. 12 |
 | similar matrices, similarity transformation, orthogonal similarity; Schur decomposition; real Schur form; QR algorithm (not "QR iteration"); companion matrix | Schur form (also used) | ch. 11 |
 
 ## Template note

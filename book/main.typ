@@ -28,6 +28,7 @@
 #include "chapters/9-krylov-subspace-methods.typ"
 #include "chapters/10-the-conjugate-gradient-method.typ"
 #include "chapters/11-eigenvalue-algorithms.typ"
+#include "chapters/12-conditioning-and-stability.typ"
 
 // #part("Optimization")
 // #include "chapters/<slug>.typ"
