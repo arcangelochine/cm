@@ -26,6 +26,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-2_transcript_raw.txt | — | optimization terminology: graph, image, level sets, optimal value/solution, argmin; reformulations (max/min, constants, scaling); constraints, feasible region, g_i(x) <= 0, bounds/boxes; nonexistence (unbounded, infimum); finite precision, epsilon-optimality, absolute/relative gap; adversarial functions; 1-D linear and quadratic functions on boxes; change of variables | 13-mathematical-models-and-optimization-problems (extended), 14-linear-and-quadratic-functions (new) | 2026-12-20 |
 | opt-3_transcript_raw.txt | — | cost of many variables (2^n corners); multi-objective problems (portfolio, dominance, Pareto frontier, scalarization, budgeting, ML regularization); inner product as cosine; graph/level sets/contour plots; tomography phi(alpha) = f(x + alpha d); linear functions of n variables (level sets orthogonal to b, steepest decrease along -b); separable quadratics; quadratic forms x^T Q x, symmetrization; eigenvalues, Rayleigh characterization, definiteness; tomographies/level sets for PD, PSD, indefinite, ND; ellipse half-axes 1/sqrt(lambda); min/max of homogeneous quadratics; box-constrained quadratics NP-hard | 13-mathematical-models-and-optimization-problems (extended), 14-linear-and-quadratic-functions (extended) | 2026-12-20 |
 | opt-4_transcript_raw.txt | — | homogeneous quadratics recap (PSD by modelling choice; NP-hard meaning); non-homogeneous 1/2 x^T Q x + q^T x: non-singular (translation, x* = -Q^-1 q, saddle), singular (kernel/image of symmetric Q, q = q_0 + q_+); optimality condition Qx = -q; two halves of the course; iterative algorithms, minimizing sequences, monotone methods; gradient as stopping test and descent direction; exact step; gradient method, cost; 2-D demos (identity, eigenvalues 8/4, elongated, singular bounded/unbounded) | 14-linear-and-quadratic-functions (extended), 15-the-gradient-method (new) | 2026-12-20 |
+| opt-5_transcript_raw.txt | — | gradient method convergence (Q PD): homogeneous error, exact one-step factor, 1 - 1/kappa bound, Kantorovich rate; experiments (2x2, random 100x100); dimension independence; output/input space; complexity of linear convergence; linear/sublinear/superlinear/quadratic rates; singular PSD: unboundedness test g^T Q g <= 0, sublinear O(1/k) bound, n = 1000 demo; lessons, lower bounds | 15-the-gradient-method (extended) | 2026-12-20 |
 
 ## Notes
 
@@ -439,3 +440,36 @@ changes to the book (chapters split, merged or moved).
   efficiency of the gradient method (next lecture: merge into ch. 15, reuse
   thm:gd-convergence of ch. 10); saddle points; choice of epsilon; detecting
   unboundedness; box / constrained quadratics much later.
+- opt-5: extended 15-the-gradient-method with three sections:
+  sec:gm-convergence (prop:gm-homogeneous, thm:gm-one-step with extra proof,
+  thm:gm-linear 1 - 1/kappa proved as in class, eq:gm-kantorovich-rate
+  pointing to thm:gd-convergence/lem:kantorovich of ch. 10 for the proof;
+  tab:gm-rates, fig:gm-linear-rates; dimension-independence box), sec:gm-rates
+  (output vs input space, eq:gm-linear-complexity, def:convergence-rate,
+  fig:gm-rates), sec:gm-not-pd (prop:gm-unbounded-test, thm:gm-sublinear,
+  remark on exact zero eigenvalues, n = 1000 PSD demo, lessons box). Existing
+  text changed: alg:gradient-method now accepts any symmetric Q and stops with
+  "unbounded" when g^T w <= 0 (lectured: demo code does this); #extra removed
+  from the PSD/kernel unboundedness remarks and from the constant factor 0.043
+  (both now lectured). Corrections: the Rayleigh bounds were said as "less
+  than 1/lambda_max" and "less than lambda_min" (they are lower bounds, >=);
+  C/sqrt(k) example "1,100 iterations to 1e-3" read as 100; "1e-12 in 35
+  iterations" for 0.5^k is ~40. Demo numbers recomputed with numpy (q =
+  (10,5), eps = 1e-6): heard rates "0.97" (8,4 from (1,0)) = 0.098 and "0.43"
+  (8,2 from (1,0)) = 0.344 (must be <= bound 0.36); eigenvalues 100,1 matrix
+  reconstructed as [50.5 49.5; 49.5 50.5] (gives exactly 0.898 and 283
+  iterations as in class); start at 1.0001 x*: 5 vs 11 iterations (lecture
+  said 6 vs 12). 100x100 random demo (lambda_max ~50, lambda_min ~0.04, ~4000
+  iterations, error 1e-13) reported qualitatively, rates heard there
+  ("0.0995") inconsistent with the bound and omitted. Singular-case bound:
+  lecture showed a C/(k-1)-type bound without proof; book states f(x_k) - f*
+  <= lambda_max R^2/(2k) with an extra proof, plus an extra remark that
+  exactly zero eigenvalues are harmless in exact arithmetic (iterates stay in
+  x_0 + Im(Q), linear with lambda_max/lambda_+): the observed sublinear
+  behavior comes from tiny positive / numerically zero eigenvalues. Lecturer's
+  claim that with the g^T Q g check the method "works all the time" (also for
+  indefinite Q) qualified with extra examples (q = (4,0) never triggers;
+  saddle example diag(1,-1)). Superlinear defined as p = 1, r = 0 (standard);
+  lecturer's 1 < p < 2 and r^(k^2) pictures kept in prose. Announced: faster
+  gradient-like method (next lecture, other lecturer), lower-bound theorems
+  (C/sqrt(k) optimal for some classes), non-quadratic functions.
