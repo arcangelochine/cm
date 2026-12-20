@@ -2,19 +2,18 @@
 
 #let chapter-abstract = [
   Solving a linear system $A x = b$ is the most common task of numerical
-  linear algebra. This chapter first explains when a system has no
-  solution, infinitely many solutions or exactly one, and why the
-  inverse matrix should never be formed to solve it. It then treats the
-  systems that are easy to solve: diagonal, triangular (by forward and
-  backward substitution, in $n^2$ flops) and orthogonal ones, and it
-  contrasts direct and iterative methods. The core of the chapter is
-  the LU factorization: we show how Gaussian elimination computes it,
-  with elementary Gauss matrices that record the row operations, and
-  that it costs about $2/3 n^3$ flops. Elimination can break down on a
-  zero pivot and becomes inaccurate with small pivots; row exchanges,
-  described by permutation matrices, fix both problems and lead to the
-  factorization $P A = L U$ with partial pivoting. Finally we solve
-  systems with the QR factorization and the SVD and compare the costs.
+  linear algebra. This chapter explains when a system has no solution,
+  infinitely many or exactly one, and why the inverse matrix should
+  never be formed. It treats the easy cases: diagonal, triangular (by
+  forward and backward substitution, in $n^2$ flops) and orthogonal
+  systems, and contrasts direct and iterative methods. The core is the
+  LU factorization: Gaussian elimination computes it with elementary
+  Gauss matrices, in about $2/3 n^3$ flops. Zero or small pivots are
+  handled by row exchanges, which lead to $P A = L U$ with partial
+  pivoting. We then solve systems with the QR factorization and the
+  SVD and compare the costs. Finally, symmetric matrices admit the
+  factorization $L D L^T$, and SPD matrices the Cholesky factorization
+  $L L^T$, which needs no pivoting and costs about $1/3 n^3$ flops.
 ]
 
 #chapter(
@@ -313,9 +312,9 @@
   and medium-sized matrices, while very large matrices call for
   iterative methods. A second kind of structure, _sparsity_ (most
   entries are zero), also changes the picture, since it makes products
-  with $A$ much cheaper than $n^2$ flops. Some methods of both families
-  work for every invertible matrix; others apply only to special
-  classes of matrices.
+  with $A$ much cheaper than $n^2$ flops (@sec:sp-sparse). Some
+  methods of both families work for every invertible matrix; others
+  apply only to special classes of matrices.
 
   == The LU Factorization <sec:ls-lu>
 
@@ -788,4 +787,217 @@
   When $A$ has more structure, for instance when it is symmetric or
   symmetric positive definite, Gaussian elimination can exploit it and
   becomes cheaper still. This is the next topic.
+
+  == Symmetric and Positive Definite Systems <sec:ls-symmetric>
+
+  Many matrices met in practice are symmetric, and many of them are even
+  symmetric positive definite (SPD, @def:spd): covariance matrices,
+  Gram matrices $B^T B$ (@prop:gram-spsd), or the matrices that come
+  from the discretization of physical problems. For a symmetric matrix
+  the general LU factorization wastes work and memory, because $L$ and
+  $U$ are not independent of each other. In this section we see how
+  they are related, and how this halves the cost.
+
+  === The LDL#super[T] factorization
+
+  Let $A in RR^(n times n)$ be symmetric, and run Gaussian elimination
+  without pivoting. The first step computes $E_1 A$: the first row is
+  unchanged, and the first column becomes zero below the pivot
+  $a_(1 1)$. Since $A$ is symmetric, its first row contains the same
+  numbers as its first column. So the same operations, applied to the
+  columns instead of the rows, create zeros to the right of the pivot.
+  Applying an operation to the columns means multiplying on the right,
+  and the column version of $E_1$ is $E_1^T$. After one step we
+  therefore have a matrix of the form
+  $ A_1 = E_1 A E_1^T = mat(a_(1 1), 0, dots.c, 0;
+    0, *, dots.c, *; dots.v, dots.v, , dots.v; 0, *, dots.c, *). $
+  <nonum-eq>
+  The next step does the same on the trailing $(n - 1) times (n - 1)$
+  block, $A_2 = E_2 A_1 E_2^T$, and so on. Ordinary elimination stops
+  when the matrix is upper triangular. Here, after $n - 1$ steps, the
+  matrix is both upper and lower triangular, that is, _diagonal_.
+
+  #theorem(title: [$L D L^T$ factorization])[
+    Let $A in RR^(n times n)$ be symmetric, and assume that Gaussian
+    elimination without pivoting (@alg:lu) meets no zero pivot. Then
+    $ A = L D L^T, $ <eq:ldlt>
+    where $L$ is the unit lower triangular factor of the LU
+    factorization of $A$ and $D = diag(d_1, dots, d_n)$ contains the
+    pivots. In particular, the upper factor of the LU factorization is
+    $U = D L^T$.
+  ] <thm:ldlt>
+
+  #proof[
+    The idea is to follow the elimination and to show that the column
+    operations only clean the pivot row, without changing anything
+    else. Write $E_1 = I - ell_1 e_1^T$ with
+    $ell_(i 1) = a_(i 1) \/ a_(1 1)$ (@def:gauss-matrix). The matrix
+    $E_1 A$ has first column $a_(1 1) e_1$ and the same first row as
+    $A$. Multiplying on the right by $E_1^T = I - e_1 ell_1^T$
+    subtracts, from each column $j >= 2$, $ell_(j 1)$ times the first
+    column. The first column is $a_(1 1) e_1$, which is zero below
+    row 1, so only row 1 changes, and its entry $(1, j)$ becomes
+    $ a_(1 j) - ell_(j 1) a_(1 1) = a_(1 j) - a_(j 1) = 0, $ <nonum-eq>
+    because $A$ is symmetric. Hence
+    $A_1 = E_1 A E_1^T = mat(a_(1 1), 0; 0, S_1)$, where $S_1$ is
+    exactly the trailing block of $E_1 A$: the matrix on which LU
+    elimination continues. Moreover
+    $A_1^T = E_1 A^T E_1^T = A_1$, so $S_1$ is symmetric and the same
+    argument applies to it. Step $k$ uses the same Gauss matrix $E_k$
+    and the same pivot as LU elimination. After $n - 1$ steps,
+    $ D = E_(n-1) dots.c E_1 A E_1^T dots.c E_(n-1)^T $ <nonum-eq>
+    is diagonal, with the pivots $d_k$ on the diagonal. Write
+    $M = E_(n-1) dots.c E_1$, so that $D = M A M^T$, and solve for
+    $A$: $A = M^(-1) D (M^T)^(-1) = M^(-1) D (M^(-1))^T$, because the
+    inverse of a transpose is the transpose of the inverse. By
+    @prop:gauss-matrix-inverse, $M^(-1) = E_1^(-1) dots.c
+    E_(n-1)^(-1) = L$, the factor of the LU factorization. So
+    $A = L D L^T$. Finally, $A = L U$ and $A = L (D L^T)$ with the
+    same invertible $L$ give $U = L^(-1) A = D L^T$.
+  ]
+
+  In words: for a symmetric matrix, the upper factor $U$ of the LU
+  factorization is just $L^T$ with its rows scaled by the pivots. So
+  there is nothing new to compute or to store beyond $L$ and the $n$
+  pivots, and the factorization keeps the symmetry of $A$ visible.
+
+  #definition(title: [$L D L^T$ factorization])[
+    Let $A in RR^(n times n)$ be symmetric. A factorization $A = L D L^T$
+    with $L$ unit lower triangular and $D$ diagonal is called an
+    _LDL#super[T] factorization_ of $A$.
+  ] <def:ldlt>
+
+  #proposition(title: [Cost of the $L D L^T$ factorization])[
+    Computing $A = L D L^T$ for a symmetric $A in RR^(n times n)$ costs
+    $1/3 n^3 + O(n^2)$ flops, half the cost of the LU factorization.
+  ] <prop:ldlt-cost>
+
+  #proof[
+    By the proof of @thm:ldlt, every trailing block $S_k$ is symmetric.
+    So the algorithm only needs to compute the entries on and below its
+    diagonal; the entries above are known by symmetry. At step $k$
+    there are $n - k$ multipliers, and the update of the lower half of
+    the $(n - k) times (n - k)$ block touches $(n - k)(n - k + 1) \/ 2$
+    entries, with two flops each. Summing $(n - k) + (n - k)(n - k + 1)$
+    over $k$, with $j = n - k$, gives
+    $sum_(j=1)^(n-1) (j^2 + 2 j) = 1/3 n^3 + O(n^2)$.
+  ]
+
+  #remark(title: "Symmetric matrices that are not definite")[
+    @thm:ldlt assumes that no zero pivot occurs. For a symmetric
+    matrix that is not definite this can fail: $A = mat(0, 1; 1, 0)$
+    is symmetric and invertible but has no LDL#super[T] factorization,
+    since any factorization $L D L^T$ has $a_(1 1) = d_1$ and
+    $a_(2 1) = ell_(2 1) d_1$: the first equation forces $d_1 = 0$, and
+    then the second gives $a_(2 1) = 0$ instead of $1$. Exchanging rows
+    only would destroy the symmetry; one must reorder rows and columns
+    together, $P A P^T$, and practical algorithms also allow
+    $2 times 2$ blocks in $D$. We do not need these algorithms in this book.
+  ]
+
+  === The Cholesky factorization
+
+  For SPD matrices the situation is even better: no pivot can be zero,
+  all pivots are positive, and we may take their square roots.
+
+  #theorem(title: "Cholesky factorization")[
+    Let $A in RR^(n times n)$ be SPD. Then Gaussian elimination without
+    pivoting meets no zero pivot, and all pivots are positive:
+    $d_k > 0$ in @eq:ldlt. Consequently
+    $ A = tilde(L) tilde(L)^T, quad
+      tilde(L) = L D^(1/2), quad
+      D^(1/2) = diag(sqrt(d_1), dots, sqrt(d_n)), $ <eq:cholesky>
+    where $tilde(L)$ is lower triangular with positive diagonal
+    entries. Conversely, if $A = G G^T$ with $G$ lower triangular and
+    invertible, then $A$ is SPD.
+  ] <thm:cholesky>
+
+  #proof[
+    The idea is to show that each step of elimination keeps the
+    trailing block SPD. The first pivot is
+    $a_(1 1) = e_1^T A e_1 > 0$ by @prop:spd-quadratic-form. With the
+    notation of the proof of @thm:ldlt, $A_1 = E_1 A E_1^T$ is SPD: for
+    $x != 0$ the vector $y = E_1^T x$ is nonzero, since $E_1^T$ is
+    invertible, and $x^T A_1 x = y^T A y > 0$. Taking
+    $x = (0, z)$ with $z != 0$ gives $z^T S_1 z = x^T A_1 x > 0$, so
+    the trailing block $S_1$ is SPD as well, and its first entry, the
+    second pivot, is positive. Repeating the argument, every pivot is
+    positive, and @thm:ldlt gives $A = L D L^T$ with $d_k > 0$. Since
+    $D = D^(1/2) D^(1/2)$ and $D^(1/2)$ is diagonal,
+    $ A = L D^(1/2) D^(1/2) L^T = (L D^(1/2)) (L D^(1/2))^T. $
+    <nonum-eq>
+    The matrix $L D^(1/2)$ multiplies column $k$ of $L$ by
+    $sqrt(d_k)$, so it is lower triangular with diagonal entries
+    $sqrt(d_k) > 0$. For the converse, $A = G G^T$ is symmetric, and
+    for $x != 0$ we have $G^T x != 0$, so
+    $x^T A x = (G^T x)^T (G^T x) = norm(G^T x)^2 > 0$.
+  ]
+
+  #definition(title: "Cholesky factorization")[
+    Let $A in RR^(n times n)$ be SPD. A factorization $A = L L^T$ with $L$
+    lower triangular with positive diagonal entries is called the
+    _Cholesky factorization_ of $A$, and $L$ its _Cholesky factor_.
+  ] <def:cholesky>
+
+  (When the unit lower triangular factor of $A = L D L^T$ is in the
+  same discussion, we write the Cholesky factor as $tilde(L)$, as in
+  @eq:cholesky, to keep the two apart.) With positive diagonal entries
+  the Cholesky factor is unique; we omit the short proof. The theorem
+  also gives a practical test: a symmetric matrix is SPD if and only if
+  its Cholesky factorization can be computed, that is, if and only if
+  no pivot is zero or negative. This is much cheaper than computing
+  the eigenvalues.
+
+  The Cholesky factorization costs $1/3 n^3 + O(n^2)$ flops, like
+  LDL#super[T], plus $n$ square roots. A system $A x = b$ is then
+  solved by forward substitution with $L$ and backward substitution
+  with $L^T$, in $2 n^2$ flops.
+
+  #example(title: [$L D L^T$ and Cholesky factorizations of a
+    $3 times 3$ matrix])[
+    Let
+    $ A = mat(4, 2, -2; 2, 5, 1; -2, 1, 6). $ <nonum-eq>
+    The first pivot is $4$ and the multipliers are $ell_(2 1) = 1/2$
+    and $ell_(3 1) = -1/2$. Applying the same operations to rows and
+    columns gives
+    $ A_1 = E_1 A E_1^T = mat(4, 0, 0; 0, 4, 2; 0, 2, 5). $ <nonum-eq>
+    The trailing block is again symmetric. Its pivot is $4$, the
+    multiplier is $ell_(3 2) = 2 \/ 4 = 1/2$, and the last pivot is
+    $5 - 1/2 dot 2 = 4$. Hence
+    $ L = mat(1, 0, 0; 1/2, 1, 0; -1/2, 1/2, 1), quad
+      D = diag(4, 4, 4), quad
+      tilde(L) = L D^(1/2) = mat(2, 0, 0; 1, 2, 0; -1, 1, 2). $
+    <nonum-eq>
+    All pivots are positive, so $A$ is SPD (its eigenvalues are about
+    $1.39$, $6.34$ and $7.27$). One checks directly that
+    $tilde(L) tilde(L)^T = A$: for instance, the entry $(3, 3)$ is
+    $(-1)^2 + 1^2 + 2^2 = 6$.
+  ] <ex:ls-cholesky>
+
+  #important-box[
+    SPD matrices never need pivoting: no zero pivot can appear, and
+    small pivots do no harm. Indeed, the diagonal of $A = L L^T$ gives
+    $a_(i i) = sum_(j <= i) ell_(i j)^2$, so every entry of row $i$ of
+    $L$ satisfies $abs(ell_(i j)) <= sqrt(a_(i i))$: the factor cannot
+    have large entries. More precisely, $norm(L)_2^2 = norm(A)_2$
+    (the singular values of $L$ are the square roots of the eigenvalues
+    of $L L^T = A$), so in the bound @eq:lu-backward-error the product
+    $norm(L)_2 norm(L^T)_2$ equals $norm(A)_2$ and the computed
+    factorization is always accurate. One may still pivot, but it is
+    not necessary.
+  ]
+
+  These results give a general rule: whenever a matrix has a special
+  structure, use an algorithm that exploits it. For a symmetric matrix
+  use LDL#super[T] rather than LU; for an SPD matrix use Cholesky. The
+  structured algorithm is twice as fast, needs half the memory, and
+  preserves the structure in the factors.
+
+  #warning-box[
+    Software libraries do not all return the same factor. The Octave
+    function `chol` (and its MATLAB namesake) returns the _upper_
+    triangular matrix $R = L^T$, so that $A = R^T R$, and stops with an
+    error when the matrix is not SPD. Mixing up $R$ and $L$ silently
+    gives wrong results.
+  ]
 ]
