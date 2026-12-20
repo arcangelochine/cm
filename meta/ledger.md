@@ -27,6 +27,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-3_transcript_raw.txt | — | cost of many variables (2^n corners); multi-objective problems (portfolio, dominance, Pareto frontier, scalarization, budgeting, ML regularization); inner product as cosine; graph/level sets/contour plots; tomography phi(alpha) = f(x + alpha d); linear functions of n variables (level sets orthogonal to b, steepest decrease along -b); separable quadratics; quadratic forms x^T Q x, symmetrization; eigenvalues, Rayleigh characterization, definiteness; tomographies/level sets for PD, PSD, indefinite, ND; ellipse half-axes 1/sqrt(lambda); min/max of homogeneous quadratics; box-constrained quadratics NP-hard | 13-mathematical-models-and-optimization-problems (extended), 14-linear-and-quadratic-functions (extended) | 2026-12-20 |
 | opt-4_transcript_raw.txt | — | homogeneous quadratics recap (PSD by modelling choice; NP-hard meaning); non-homogeneous 1/2 x^T Q x + q^T x: non-singular (translation, x* = -Q^-1 q, saddle), singular (kernel/image of symmetric Q, q = q_0 + q_+); optimality condition Qx = -q; two halves of the course; iterative algorithms, minimizing sequences, monotone methods; gradient as stopping test and descent direction; exact step; gradient method, cost; 2-D demos (identity, eigenvalues 8/4, elongated, singular bounded/unbounded) | 14-linear-and-quadratic-functions (extended), 15-the-gradient-method (new) | 2026-12-20 |
 | opt-5_transcript_raw.txt | — | gradient method convergence (Q PD): homogeneous error, exact one-step factor, 1 - 1/kappa bound, Kantorovich rate; experiments (2x2, random 100x100); dimension independence; output/input space; complexity of linear convergence; linear/sublinear/superlinear/quadratic rates; singular PSD: unboundedness test g^T Q g <= 0, sublinear O(1/k) bound, n = 1000 demo; lessons, lower bounds | 15-the-gradient-method (extended) | 2026-12-20 |
+| opt-6_transcript_raw.txt | — | general functions of one variable: computability assumption; Lipschitz continuity (global/local), continuity; grid search on an interval (L D/(2 eps)), lower bound, no free lunch; local vs global minima, unimodality, attraction basin; derivatives, differentiability, C^1/C^2, rules, chain rule; first-order condition, stationary points, second-order test, saddle; intermediate value theorem; bisection, L-smooth, log complexity; demos | 13-mathematical-models-and-optimization-problems (unmarked def:local-minimum), 16-minimizing-functions-of-one-variable (new) | 2026-12-20 |
 
 ## Notes
 
@@ -473,3 +474,34 @@ changes to the book (chapters split, merged or moved).
   lecturer's 1 < p < 2 and r^(k^2) pictures kept in prose. Announced: faster
   gradient-like method (next lecture, other lecturer), lower-bound theorems
   (C/sqrt(k) optimal for some classes), non-quadratic functions.
+- opt-6: created chapter 16-minimizing-functions-of-one-variable (prefix
+  `ov`), registered in main.typ after ch. 15. Sections: general functions
+  (computability assumption), Lipschitz continuity (=== continuity), global
+  minimization on an interval (grid search thm, lower bound, no free lunch),
+  local minima (unimodal, attraction basin), derivatives (=== computing, ===
+  when they do not exist), stationary points (first-order condition,
+  second-order test), bisection (IVT, alg, L-smooth, complexity). Ch. 13:
+  #extra removed from def:local-minimum and its surrounding sentences (now
+  lectured), pointer to sec:ov-local added. Corrections: grid spacing first
+  said eps/(2L), self-corrected to 2 eps/L; Lipschitz lower lines written "+
+  L(x - x_i)" (minus); "derivative = minimum of incremental ratio" (limit);
+  "non-differentiable = derivative not continuous" (book: left/right
+  derivatives differ or are infinite; x^2 sin(1/x) remark extra); grid
+  "nonlinear convergence" (sublinear); demo interval "6e+7" (6e-7). Book adds
+  (marked extra): Lipschitz examples (|x|, x^2, sqrt x), proof Lipschitz =>
+  continuous, Weierstrass existence, lower-bound plausibility (V-shaped dip),
+  product rule, x^3 / x^4 / -x^4 examples, mean value theorem step,
+  Abel-Ruffini name, interval with f'(x_-) < 0 < f'(x_+) contains a local
+  minimum (proof), proof of the bisection bound (lecturer: "proof in the
+  notes"), ex:ov-poly (f' = x^2 (x+1)(x-1)(x-2): min -1, saddle 0, max 1, min
+  2) and ex:ov-bisection on [1.5, 3] (numbers with python: stops at k = 22,
+  bound 27; grid 5.4e7). Octave snippet `syms w; diff(f, w)` is a minimal
+  reconstruction (function dictated garbled; book uses exp(w^3) - w log(1/w);
+  Octave not installed, derivative checked with sympy). Lectured 10th-degree
+  polynomial demo and bisection demo (minimum at 0, 26 iterations to |f'| <=
+  1e-6) data not given: demo reported qualitatively. Lower bound theorem
+  stated without proof, constant vague ("of the order of L D/eps"). Golden
+  ratio search only named (lecture notes). Announced: ~10 min on global
+  optimization next time; faster 1-D methods (12-18 iterations instead of 26);
+  many variables much worse bounds; relation between |f'| <= eps and gap;
+  non-differentiable functions later (ML); CG view with the other lecturer.
