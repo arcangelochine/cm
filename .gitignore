@@ -1,0 +1,7 @@
+build/
+.DS_Store
+.claude/settings.local.json
+
+# Lecture transcripts are private: never commit them (only the README).
+lectures/*
+!lectures/README.md
