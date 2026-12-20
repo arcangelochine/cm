@@ -74,7 +74,7 @@
   plays the same role. Production codes use more compact variants of
   the coordinate format, for instance storing the entries row by row
   so that the row index need not be repeated, but the principle is the
-  same.
+  same.#extra
 
   === Operations with sparse matrices
 
@@ -188,7 +188,7 @@
   diagonal, $L$ is lower bidiagonal, and $U$ is upper bidiagonal with
   the same superdiagonal as $A$ (@fig:sp-tridiagonal).
 
-  #example(title: "LU factorization of a tridiagonal matrix")[
+  #example(title: "LU factorization of a tridiagonal matrix", extra: true)[
     For
     $ A = mat(2, -1, 0, 0; -1, 2, -1, 0; 0, -1, 2, -1; 0, 0, -1, 2) $
     <nonum-eq>
@@ -230,10 +230,10 @@
     pivot. Then $ell_(i j) = 0$ for $i - j > p$ and $u_(i j) = 0$ for
     $j - i > p$: both factors have bandwidth $p$. The factorization
     costs at most $(2 p^2 + p)(n - 1)$ flops, that is,
-    $3 (n - 1)$ for a tridiagonal matrix.
+    $3 (n - 1)$ for a tridiagonal matrix.#extra
   ] <thm:sp-banded-lu>
 
-  #proof[
+  #proof(extra: true)[
     The idea is that step $k$ only combines rows and columns that are
     within distance $p$ of the pivot. In column $k$, only the rows
     $i = k + 1, dots, k + p$ can have a nonzero entry below the pivot,
@@ -256,9 +256,9 @@
   example, with $5$ nonzero diagonals ($p = 2$), $L$ has $3$ nonzero
   diagonals (including its unit diagonal) and $U$ has $3$ as well. If
   $A$ is SPD, the Cholesky factor (@def:cholesky) has the same lower
-  bandwidth $p$, since it is $L D^(1/2)$ (@thm:cholesky). Row
+  bandwidth $p$, since it is $L D^(1/2)$ (@thm:cholesky).#extra Row
   exchanges, on the other hand, can widen the band: with partial
-  pivoting the upper factor can have bandwidth up to $2 p$.
+  pivoting the upper factor can have bandwidth up to $2 p$.#extra
 
   === Triangular systems with sparse factors
 
@@ -284,7 +284,7 @@
     holds for backward substitution with an upper triangular matrix.
   ] <prop:sp-triangular-solve>
 
-  #proof[
+  #proof(extra: true)[
     In @eq:forward-substitution, each nonzero off-diagonal entry
     $ell_(i j)$ contributes one multiplication and one subtraction, and
     each of the $n$ diagonal entries one division. This gives
@@ -388,7 +388,7 @@
     contained in the envelope of $A$.
   ] <thm:sp-envelope>
 
-  #proof[
+  #proof(extra: true)[
     The idea is to compute row $i$ of $L$ by forward substitution and to
     see that leading zeros stay zeros. Since $L$ is lower triangular,
     entry $(i, j)$ of $A = L L^T$ with $j < i$ reads
@@ -415,7 +415,7 @@
   envelope may well remain zero. If the only off-diagonal nonzero
   entries of a $4 times 4$ SPD matrix are $a_(4 1) = a_(1 4)$, the
   envelope of row $4$ is the whole row up to the diagonal, but, as we
-  will see in @sec:sp-elimination-game, $L$ has no fill-in at all.
+  will see in @sec:sp-elimination-game, $L$ has no fill-in at all.#extra
 
   === Reordering
 
@@ -465,7 +465,7 @@
   a _clique_. Column $1$ of the Cholesky factor is the first column of
   $A$ divided by $sqrt(a_(1 1))$, so it is nonzero exactly at the
   neighbors of $1$. Repeating the argument on the trailing block gives
-  the following procedure.
+  the following procedure.#extra
 
   #algorithm(title: "Elimination game")[
     Input: the graph of a symmetric $A in RR^(n times n)$. Output: the
@@ -487,7 +487,7 @@
   $4 times 4$ example of @sec:sp-envelope, vertex $1$ has the single
   neighbor $4$, so no edge is created anywhere and $L$ has the same
   pattern as the lower triangle of $A$, although the envelope also
-  contains $(4, 2)$ and $(4, 3)$.
+  contains $(4, 2)$ and $(4, 3)$.#extra
 
   #example(title: "Running the elimination game")[
     Let $A in RR^(6 times 6)$ be SPD with the graph whose edges are
@@ -542,7 +542,7 @@
   elimination game visits it. We therefore look for an ordering that
   produces little fill-in. Finding an ordering with the minimum
   possible fill-in is a very hard combinatorial problem (it is
-  NP-hard), so in practice one uses heuristics, which are fast and
+  NP-hard#extra), so in practice one uses heuristics, which are fast and
   usually give good orderings, without a guarantee. We present two of
   them on the same example.
 
@@ -625,7 +625,7 @@
   prove that the reversed ordering always has an envelope at most as
   large as the original one, and often much smaller; we omit the proof.
   If the graph is not connected, the procedure is repeated on each
-  connected piece.
+  connected piece.#extra
 
   On the graph of @ex:sp-natural-order, we start from the old vertex
   $5$, of degree $1$, which gets the number $1$. Its only neighbor, the
@@ -676,7 +676,7 @@
   In Octave, the functions `symamd` (approximate minimum degree) and
   `symrcm` (reverse Cuthill--McKee) compute such orderings for a sparse
   symmetric matrix `A`; they return a permutation vector `p`, and
-  `A(p, p)` is the reordered matrix $P A P^T$.
+  `A(p, p)` is the reordered matrix $P A P^T$.#extra
 
   #important-box[
     The strategy for a sparse symmetric system is: reorder, then
