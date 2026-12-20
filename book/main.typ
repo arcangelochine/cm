@@ -33,6 +33,7 @@
 #part("Optimization")
 #include "chapters/13-mathematical-models-and-optimization-problems.typ"
 #include "chapters/14-linear-and-quadratic-functions.typ"
+#include "chapters/15-the-gradient-method.typ"
 
 // Appendices (mathematical background the lectures take for granted).
 // #show: appendix

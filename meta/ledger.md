@@ -25,6 +25,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-1_transcript_raw.txt | — | course introduction: mathematical models (analytic vs data-driven); examples: linear estimation, low-rank approximation, SVM (margin, lifting, duality), clustering (k-means objective, reformulation, alternating algorithm); convex vs non-convex, easy vs hard problems, heuristics; optimality conditions before algorithms; theory vs practice | 13-mathematical-models-and-optimization-problems (new) | 2026-12-20 |
 | opt-2_transcript_raw.txt | — | optimization terminology: graph, image, level sets, optimal value/solution, argmin; reformulations (max/min, constants, scaling); constraints, feasible region, g_i(x) <= 0, bounds/boxes; nonexistence (unbounded, infimum); finite precision, epsilon-optimality, absolute/relative gap; adversarial functions; 1-D linear and quadratic functions on boxes; change of variables | 13-mathematical-models-and-optimization-problems (extended), 14-linear-and-quadratic-functions (new) | 2026-12-20 |
 | opt-3_transcript_raw.txt | — | cost of many variables (2^n corners); multi-objective problems (portfolio, dominance, Pareto frontier, scalarization, budgeting, ML regularization); inner product as cosine; graph/level sets/contour plots; tomography phi(alpha) = f(x + alpha d); linear functions of n variables (level sets orthogonal to b, steepest decrease along -b); separable quadratics; quadratic forms x^T Q x, symmetrization; eigenvalues, Rayleigh characterization, definiteness; tomographies/level sets for PD, PSD, indefinite, ND; ellipse half-axes 1/sqrt(lambda); min/max of homogeneous quadratics; box-constrained quadratics NP-hard | 13-mathematical-models-and-optimization-problems (extended), 14-linear-and-quadratic-functions (extended) | 2026-12-20 |
+| opt-4_transcript_raw.txt | — | homogeneous quadratics recap (PSD by modelling choice; NP-hard meaning); non-homogeneous 1/2 x^T Q x + q^T x: non-singular (translation, x* = -Q^-1 q, saddle), singular (kernel/image of symmetric Q, q = q_0 + q_+); optimality condition Qx = -q; two halves of the course; iterative algorithms, minimizing sequences, monotone methods; gradient as stopping test and descent direction; exact step; gradient method, cost; 2-D demos (identity, eigenvalues 8/4, elongated, singular bounded/unbounded) | 14-linear-and-quadratic-functions (extended), 15-the-gradient-method (new) | 2026-12-20 |
 
 ## Notes
 
@@ -407,3 +408,34 @@ changes to the book (chapters split, merged or moved).
   family). No code shown. Announced: non-homogeneous quadratics of n variables
   next (via change of variables); saddle points later; anti-gradient later;
   constraints (even boxes) postponed for a long time.
+- opt-4: extended 14-linear-and-quadratic-functions (paragraph on the meaning
+  of NP-hard at the end of === Boxes make things hard; new
+  sec:lq-nonhomogeneous with === Non-singular matrices and === Singular
+  matrices: kernel and image; prop:lq-nonsingular-quadratic,
+  prop:lq-kernel-image (proof extra), thm:lq-quadratic-optimality,
+  ex:lq-nonhomogeneous, ex:lq-singular-quadratic, fig:lq-singular). Created
+  chapter 15-the-gradient-method (prefix `gm`): iterative algorithms,
+  minimizing sequences, gradient as optimality test and descent direction,
+  exact step, alg:gradient-method, cost, 2-D experiments. Notation: quadratic
+  now f(x) = 1/2 x^T Q x + q^T x (lecturer's; ch. 14 homogeneous sections keep
+  x^T Q x); translation shift s (lecturer: x-bar), z = x + s as in 1-D;
+  gradient g(x) = Qx + q, g_k, step alpha_k, tolerance epsilon; iteration
+  index k. Corrections: linear term first written "+ Q x" (dimension mismatch,
+  fixed in class to q^T x). Demo data: example 2 ("eigenvalues 8 and 4, we
+  have seen it") fits Q = [6 -2; -2 6], q = (10, 5) exactly (printed alpha
+  0.227, f -14.2/-14.8, f* = -14.84375): NOT the [6 2; 2 6] reconstructed in
+  ch. 14 from opt-3 (eigenvectors exchanged; book says so). Example 3 matrix
+  not given (book: [5 -3; -3 5], 22 iterations to 1e-7; lecture ~20). Singular
+  demos: data not recoverable (book: Q_2 = [4 4; 4 4] with q = (4,4) one step,
+  q = (4,0) unbounded, ||g|| = 4, f = -2k). All numbers checked with numpy
+  (Octave not installed). No code reproduced (demo code not dictated). Book
+  adds (marked extra): f* = -1/2 q^T Q^-1 q and f* = 1/2 q^T x*, proof of
+  prop:lq-kernel-image, formal limit to -inf, infimum as the limit,
+  "decreasing values need not reach f*", interval of descent steps, gradient =
+  partial derivatives, decrease formula, PSD/kernel remark (g^T Q g = 0
+  certifies unboundedness), flop counts 2n^2 + 8n and k < n/6 vs Cholesky,
+  eigenvector-gradient one-step remark, right-angle steps, constant factor
+  0.043, kernel component bound ||g_k|| >= ||q_0||. Announced: convergence and
+  efficiency of the gradient method (next lecture: merge into ch. 15, reuse
+  thm:gd-convergence of ch. 10); saddle points; choice of epsilon; detecting
+  unboundedness; box / constrained quadratics much later.
