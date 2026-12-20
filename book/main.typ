@@ -22,6 +22,7 @@
 #include "chapters/3-the-singular-value-decomposition.typ"
 #include "chapters/4-matrix-norms-and-low-rank-approximation.typ"
 #include "chapters/5-the-qr-factorization.typ"
+#include "chapters/6-direct-methods-for-linear-systems.typ"
 
 // #part("Optimization")
 // #include "chapters/<slug>.typ"

@@ -13,6 +13,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-4_transcript_raw.txt | — | plan of NLA part; SVD definition and shapes; rank-one expansion; existence (square invertible, general sketch); thin SVD, costs; rank and four fundamental subspaces; SVD of inverse, pseudo-inverse, A^2, rank-one | 3-the-singular-value-decomposition (new) | 2026-12-20 |
 | algebra-5_transcript_raw.txt | — | thin vs full SVD timing; matrix norms, induced norms; spectral norm = sigma_1; Frobenius norm, cyclic trace; complex SVD; SVD of symmetric matrix; low-rank approximation, Eckart–Young; image compression; test-score example; SVD geometry; PCA | 3-the-singular-value-decomposition (extended), 4-matrix-norms-and-low-rank-approximation (new) | 2026-12-20 |
 | algebra-6_transcript_raw.txt | — | QR factorization (shapes, thin, uses); Householder reflectors (orthogonality of I - alpha v v^T, inverse, O(n) application, geometry); mapping x to y of equal norm; sign choice and cancellation (Octave demo); Householder QR algorithm, cost, forming Q; non-uniqueness; 3x3 example | 5-the-qr-factorization (new) | 2026-12-20 |
+| algebra-7_transcript_raw.txt | — | linear systems: solvability, kernel, invertibility, never form inverse (backslash); diagonal/triangular/orthogonal systems, forward/backward substitution (n^2); direct vs iterative; LU via Gaussian elimination, Gauss matrices, cost 2/3 n^3; zero/small pivots, permutations, PA = LU, backward error, partial pivoting, growth, complete pivoting; solving with QR and SVD; cost comparison | 6-direct-methods-for-linear-systems (new) | 2026-12-20 |
 
 ## Notes
 
@@ -105,3 +106,20 @@ changes to the book (chapters split, merged or moved).
   with numpy (naive: ~2.1e-5 residual entries; stable: ~1e-20). "four thirds
   of an FPU" read as 4/3 n^3 flops. Announced: QR for least squares, QR
   algorithm for eigenvalues, backward stability at the end of the course.
+- algebra-7: created chapter 6-direct-methods-for-linear-systems (after ch. 5;
+  prefix `ls` for labels). Corrections: zero-pivot example [0 1 2; 3 4 5; 6 7
+  8] is singular, book uses a_33 = 9 (det -3); "PA = A U" read as PA = LU;
+  "NP-complete" read as O(n^3); "nonlinear systems" read as linear systems.
+  Uncertain: second right-hand side of the 4x3 example not stated (book uses
+  (4,4,1,0)); small-pivot matrix read as [1e-10 1 2; 1 4 5; 6 7 8] (lecturer
+  changed numbers on the fly; book's numerical claims checked with numpy:
+  errors ~1e-6..1e-5 without pivoting); student question on singular matrices
+  garbled ("Jacobian", "sparse problem"), book gives a short remark only.
+  Backward error bound stated without constant in class; book adds c_n, no
+  proof. Lecturer's growth "up to 2^n" given as 2^(n-1). Book adds: proofs of
+  Gauss-matrix inverse/product, PA = LU existence sketch, invertibility
+  equivalences, cost 2/3 n^3 derivation, partial-pivoting algorithm, cost
+  table (SVD constant not given in class: "larger"). Octave snippet: only `A \
+  b` vs `inv(A) * b` (shown in class as syntax). Announced: sparsity next
+  lecture; LU for symmetric / SPD matrices (Cholesky) as exercise for next
+  week; stability of algorithms later.
