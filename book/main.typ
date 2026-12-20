@@ -23,6 +23,7 @@
 #include "chapters/4-matrix-norms-and-low-rank-approximation.typ"
 #include "chapters/5-the-qr-factorization.typ"
 #include "chapters/6-direct-methods-for-linear-systems.typ"
+#include "chapters/7-sparse-linear-systems.typ"
 
 // #part("Optimization")
 // #include "chapters/<slug>.typ"

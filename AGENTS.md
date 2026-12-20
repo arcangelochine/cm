@@ -215,7 +215,9 @@ message `Ch. <N> <Title>: <add|extend> from <lecture stem>` followed by a
 short body listing the sections added or extended, and the attribution
 trailer required by your harness, if any. Add the meta files (`meta/`) and
 any other change (e.g. `lib.typ`, appendices) to the last commit of that
-lecture. Never stage anything under `lectures/`. If a lecture changed no
+lecture. Never stage anything under `lectures/`. Commit chapters in book
+order; if two chapters reference each other's new labels, an intermediate
+commit may not compile on its own — that is acceptable, the last one must. If a lecture changed no
 chapter, make one commit `Meta: <lecture stem>`.
 
 ### 7. Report

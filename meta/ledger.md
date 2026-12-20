@@ -14,6 +14,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-5_transcript_raw.txt | — | thin vs full SVD timing; matrix norms, induced norms; spectral norm = sigma_1; Frobenius norm, cyclic trace; complex SVD; SVD of symmetric matrix; low-rank approximation, Eckart–Young; image compression; test-score example; SVD geometry; PCA | 3-the-singular-value-decomposition (extended), 4-matrix-norms-and-low-rank-approximation (new) | 2026-12-20 |
 | algebra-6_transcript_raw.txt | — | QR factorization (shapes, thin, uses); Householder reflectors (orthogonality of I - alpha v v^T, inverse, O(n) application, geometry); mapping x to y of equal norm; sign choice and cancellation (Octave demo); Householder QR algorithm, cost, forming Q; non-uniqueness; 3x3 example | 5-the-qr-factorization (new) | 2026-12-20 |
 | algebra-7_transcript_raw.txt | — | linear systems: solvability, kernel, invertibility, never form inverse (backslash); diagonal/triangular/orthogonal systems, forward/backward substitution (n^2); direct vs iterative; LU via Gaussian elimination, Gauss matrices, cost 2/3 n^3; zero/small pivots, permutations, PA = LU, backward error, partial pivoting, growth, complete pivoting; solving with QR and SVD; cost comparison | 6-direct-methods-for-linear-systems (new) | 2026-12-20 |
+| algebra-8_transcript_raw.txt | — | LDL^T for symmetric, Cholesky for SPD, costs; sparse matrices (storage, sum, matvec), adjacency matrix; LU of tridiagonal/banded, O(n) solve; sparse triangular solve; envelope theorem; arrow matrices and reordering; elimination game; minimum degree; reverse Cuthill–McKee | 6-direct-methods-for-linear-systems (extended), 7-sparse-linear-systems (new) | 2026-12-20 |
 
 ## Notes
 
@@ -123,3 +124,28 @@ changes to the book (chapters split, merged or moved).
   b` vs `inv(A) * b` (shown in class as syntax). Announced: sparsity next
   lecture; LU for symmetric / SPD matrices (Cholesky) as exercise for next
   week; stability of algorithms later.
+- algebra-8: extended 6-direct-methods-for-linear-systems with
+  sec:ls-symmetric (LDL^T, Cholesky; closes the open exercise of
+  algebra-7); created chapter 7-sparse-linear-systems (prefix `sp`),
+  with drawing helpers in book/figures/7-sparse-linear-systems/
+  patterns.typ. Lecturer derived LDL^T via E_k A E_k^T for a 4×4 matrix
+  only; book gives the general proof, plus: SPD pivots positive
+  (proved), converse G G^T SPD, Cholesky stability (|l_ij| <=
+  sqrt(a_ii), ||L||_2^2 = ||A||_2), [0 1; 1 0] counterexample for
+  indefinite matrices, banded-LU theorem with cost, sparse triangular
+  solve cost 2 nnz(L) - n, proof of the envelope theorem, a_41 example
+  (envelope only an upper bound), NP-hardness of minimum fill. Cholesky
+  factor written L (tilde(L) = L D^1/2 when next to LDL^T). Corrections:
+  bidiagonal equation heard "S_(k-1) x_(k-1) + S_k x_k" (diagonal is
+  l_k); "reverse Catalina key / Kruskal-Makki / Galois key" = reverse
+  Cuthill–McKee. Uncertain: first 6×6 envelope example (count 15) not
+  recoverable from the transcript, book uses the later elimination-game
+  graph (envelope = pattern of L = 18 entries, checked); RCM starting
+  vertex said "medium degree" then minimum degree used (book: minimum
+  degree). Minimum-degree example reconstructed from the reordered
+  matrix dictated in class (old 5,2,6,4,3,1 -> 1..6); all fill counts
+  (20, 14, 14, 18) checked with numpy. No code shown in class (only the
+  names `sparse` in MATLAB and scipy.sparse); book mentions Octave
+  `sparse`, `chol`, `symamd`, `symrcm` in prose only (Octave not
+  installed, not run). Announced: none explicit; transcript ends cut
+  off ("there also will be a couple of ... which will be").

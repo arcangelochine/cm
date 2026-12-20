@@ -44,6 +44,8 @@ the chapters already written (note the change in `meta/ledger.md`).
 | QR factorization | full $A = Q R$ ($Q$ $m \times m$ orthogonal, $R$ $m \times n$ upper triangular); thin $A = Q_0 R_0$ ($m \ge n$, $Q_0$ $m \times n$, $R_0$ $n \times n$); columns of $Q_0$: $q_j$ | `Q_0`, `R_0`, `q_j` |
 | Householder reflector | $H_v = I - 2 v v^T / (v^T v)$; in QR: vectors $v_k$, $H_k = \operatorname{diag}(I_{k-1}, \hat H_k)$, $p = \min(m-1, n)$ steps; $\operatorname{sign}(0) = 1$ | `H_v`, `hat(H)_k`, `sign(x_1)` |
 | Linear systems / LU | $A x = b$; $P A = L U$ ($L$ unit lower triangular, entries = multipliers $\ell_{ik}$; $U$ upper triangular); Gauss matrices $E_k = I - \ell_k e_k^T$; permutation matrix $P$; complete pivoting $P A Q = L U$ | `ell_(i k)`, `E_k`, `P` |
+| Symmetric / SPD factorizations | $A = L D L^T$ ($L$ unit lower triangular, $D$ = pivots $d_k$); Cholesky $A = L L^T$ ($L$ lower triangular, positive diagonal); next to $L D L^T$ the Cholesky factor is $\tilde L = L D^{1/2}$; Octave `chol` gives $R = L^T$ | `L D L^T`, `tilde(L)`, `D^(1/2)` |
+| Sparse matrices | $\operatorname{nnz}(A)$ number of nonzeros; $J_i(A)$ leftmost nonzero column of row $i$; envelope $\operatorname{Env}(A)$; bandwidth $p$; reordered matrix $\tilde A = P A P^T$ | `op("nnz")(A)`, `J_i (A)`, `op("Env")(A)`, `tilde(A)` |
 | Submatrix indexing | $A(k{:}m, j)$ (Octave-style, rows $k..m$ of column $j$), used in algorithms | `A(k:m, j)` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
@@ -92,6 +94,12 @@ gradient descent). Record any term whose choice is non-obvious below.
 | machine precision $u$ | machine epsilon | introduced informally in sec:ls-pivoting |
 | direct / iterative methods | | sec:ls-direct-iterative |
 | backward stable | | announced only; to be defined |
+| LDL^T factorization; Cholesky factorization, Cholesky factor | LDL decomposition, Cholesky decomposition | sec:ls-symmetric |
+| sparse / dense matrix; sparsity pattern; coordinate format; fill-in | | sec:sp-sparse, def:fill-in |
+| tridiagonal, bidiagonal, banded matrix; bandwidth | | def:banded |
+| adjacency matrix; graph of a symmetric matrix; neighbors; degree; clique | | def:adjacency-matrix, def:matrix-graph |
+| envelope | profile (not used) | def:envelope |
+| elimination game; minimum degree ordering (AMD for approximate); reverse Cuthill–McKee (RCM) | | sec:sp-elimination-game, sec:sp-orderings |
 
 ## Template note
 
