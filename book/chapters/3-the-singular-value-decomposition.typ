@@ -78,11 +78,47 @@
     $ A = U mat(sigma_1, 0, 0; 0, sigma_2, 0) V^T. $ <nonum-eq>
     If you are unsure about the shapes, choose them so that the products
     make sense: $U$ must have as many columns as $Sigma$ has rows, and
-    $V^T$ as many rows as $Sigma$ has columns.
+    $V^T$ as many rows as $Sigma$ has columns. @fig:svd-shapes draws the
+    three cases.
   ] <ex:svd-shapes>
 
-  // FIGURE SUGGESTION: block pictures of A = U Sigma V^T in the square,
-  // tall and wide cases, with the diagonal of Sigma and its zero blocks.
+  #figure(diagram(length: 0.4cm, {
+    import cetz.draw: *
+    // One factor as a box of w x h cells, top-left corner at (x, y).
+    let blk(x, y, w, h, c, lab) = {
+      rect((x, y), (x + w, y - h), fill: c)
+      content((x + w / 2, y - h), lab, anchor: "north")
+    }
+    // Sigma: diagonal in the leading p x p block, zero block shaded.
+    let sig(x, y, w, h) = {
+      let p = calc.min(w, h)
+      if h > p { rect((x, y - p), (x + w, y - h),
+        fill: fig-fill(fig-colors.muted), stroke: none) }
+      if w > p { rect((x + p, y), (x + w, y - h),
+        fill: fig-fill(fig-colors.muted), stroke: none) }
+      rect((x, y), (x + w, y - h))
+      line((x + 0.2, y - 0.2), (x + p - 0.2, y - p + 0.2),
+        stroke: fig-colors.secondary + 1.5pt)
+      content((x + w / 2, y - h), $Sigma$, anchor: "north")
+    }
+    // A row A = U Sigma V^T for an m x n matrix, starting at x = 0.
+    let row(y, m, n) = {
+      blk(0, y, n, m, none, $A$)
+      content((n + 0.7, y - m / 2), $=$)
+      let x = n + 1.4
+      blk(x, y, m, m, fig-fill(fig-colors.primary), $U$)
+      sig(x + m + 0.4, y, n, m)
+      blk(x + m + n + 0.8, y, n, n, fig-fill(fig-colors.tertiary),
+        $V^T$)
+    }
+    row(0, 3, 3)
+    group({ translate((16.5, 0)); row(0, 3, 2) })
+    group({ translate((7.6, -5)); row(0, 2, 3) })
+  }), caption: [The shapes of the factors in $A = U Sigma V^T$ for a
+    square ($3 times 3$, top left), a tall ($3 times 2$, top right) and
+    a wide ($2 times 3$, bottom) matrix. The singular values lie on the
+    diagonal of the leading square block of $Sigma$ (thick line); the
+    shaded part of $Sigma$ is zero.]) <fig:svd-shapes>
 
   There is a second way to write the SVD, which is often more useful.
   Since $Sigma$ is diagonal, the product $U Sigma$ simply multiplies the
@@ -657,12 +693,69 @@
   semi-axes are the vectors $sigma_i u_i$: the left singular vectors
   give the directions of the axes, and the singular values give their
   lengths. The right singular vectors $v_i$ are the unit vectors that
-  are sent onto these axes.
+  are sent onto these axes. @fig:svd-ellipse follows the three steps
+  for the matrix of @ex:svd-2x2.
 
-  // FIGURE SUGGESTION: four panels showing the unit circle with e_1, e_2,
-  // its image under V^T (rotated circle), under Sigma V^T (axis-aligned
-  // ellipse with semi-axes sigma_1, sigma_2) and under U Sigma V^T
-  // (rotated ellipse with semi-axes sigma_1 u_1, sigma_2 u_2).
+  #figure(diagram(length: 0.75cm, {
+    import cetz.draw: *
+    let r2 = calc.sqrt(2)
+    let s = 0.25 // scale of the last two panels
+    let (s1, s2) = (3 * calc.sqrt(5), calc.sqrt(5))
+    let ax(h) = fig-axes((-h, -h), (h, h), labels: (none, none))
+    let shape(a, b, ang) = group({
+      rotate(ang)
+      circle((0, 0), radius: (a, b), stroke: fig-colors.primary + 1pt,
+        fill: fig-fill(fig-colors.primary))
+    })
+    let pair(p, q, l1, l2, a1, a2) = {
+      fig-vector((0, 0), p, label: l1, color: fig-colors.secondary,
+        label-anchor: a1)
+      fig-vector((0, 0), q, label: l2, color: fig-colors.tertiary,
+        label-anchor: a2)
+    }
+    let step(x, lab) = {
+      line((x - 0.4, 0), (x + 0.4, 0), stroke: black + 0.6pt,
+        mark: (end: "stealth"))
+      content((x, 0), lab, anchor: "south")
+    }
+    // Unit circle with v_1, v_2.
+    ax(1.4)
+    shape(1, 1, 0deg)
+    pair((1 / r2, 1 / r2), (1 / r2, -1 / r2), $v_1$, $v_2$,
+      "south-west", "north-west")
+    step(2.1, $V^T$)
+    // After V^T: v_1, v_2 become e_1, e_2.
+    group({
+      translate((4.2, 0))
+      ax(1.4)
+      shape(1, 1, 0deg)
+      pair((1, 0), (0, 1), $e_1$, $e_2$, "north-west", "south-west")
+    })
+    step(6.3, $Sigma$)
+    // After Sigma: axis-aligned ellipse.
+    group({
+      translate((8.8, 0))
+      ax(1.9)
+      shape(s * s1, s * s2, 0deg)
+      pair((s * s1, 0), (0, s * s2), $sigma_1 e_1$, $sigma_2 e_2$,
+        "north-west", "south-west")
+    })
+    step(11.3, $U$)
+    // After U: ellipse with semi-axes sigma_i u_i.
+    group({
+      translate((13.4, 0))
+      ax(1.9)
+      shape(s * s1, s * s2, calc.atan2(1, 3))
+      pair((s * 3 / r2, s * 9 / r2), (s * 3 / r2, -s / r2),
+        $sigma_1 u_1$, $sigma_2 u_2$, "west", "north-west")
+    })
+  }), caption: [The SVD of $A = mat(3, 0; 4, 5)$ (@ex:svd-2x2) as three
+    steps, applied from left to right. $V^T$ turns the unit circle onto
+    itself and sends $v_i$ to $e_i$; $Sigma$ stretches the axes by
+    $sigma_1 = 3 sqrt(5)$ and $sigma_2 = sqrt(5)$; $U$ rotates the
+    ellipse so that its semi-axes become $sigma_1 u_1$ and
+    $sigma_2 u_2$. The last two panels are drawn at one quarter of the
+    scale of the first two.]) <fig:svd-ellipse>
 
   #example(title: "The ellipse of a 2 by 2 matrix")[
     For $A = mat(3, 0; 4, 5)$ of @ex:svd-2x2, the unit circle is mapped
