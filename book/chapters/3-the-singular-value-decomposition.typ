@@ -4,16 +4,17 @@
   The singular value decomposition (SVD) writes any matrix, square or
   rectangular, as the product of an orthogonal matrix, a diagonal matrix
   with non-negative entries, and another orthogonal matrix. Unlike the
-  eigendecomposition, it exists for every matrix, and this makes it one of
-  the most versatile tools of numerical linear algebra. This chapter
+  eigendecomposition, it exists for every matrix. This chapter
   defines the SVD and its ingredients, the singular values and the left
   and right singular vectors, and proves that it always exists, using the
   spectral theorem applied to $A^T A$. We then introduce the thin SVD,
-  which keeps only the useful part of the factors and is much cheaper to
-  compute and store for tall matrices. Finally, we read off from the SVD
-  the rank of a matrix and its four fundamental subspaces, and we relate
-  the SVD of a matrix to that of its inverse, of its powers and of a
-  rank-one matrix, which leads to the definition of the pseudo-inverse.
+  which is much cheaper to compute and store for tall matrices. We read
+  off from the SVD the rank of a matrix and its four fundamental
+  subspaces, and we relate the SVD of a matrix to that of its inverse,
+  of its powers, of a rank-one matrix and of a symmetric matrix, which
+  leads to the pseudo-inverse. Finally, we see that every matrix acts
+  as a rotation or reflection, a stretching along the axes, and another
+  rotation or reflection.
 ]
 
 #chapter(
@@ -272,6 +273,17 @@
     eigenvalues of $A$.
   ]
 
+  #remark(title: "The SVD of a complex matrix")[
+    The SVD also exists for complex matrices. If $A in CC^(m times n)$,
+    then $A = U Sigma V^*$, where $V^*$ is the conjugate transpose of $V$
+    (see the remark on complex matrices in @sec:oe-spectral), and
+    $U in CC^(m times m)$ and $V in CC^(n times n)$ are unitary. The
+    matrix $Sigma$ is exactly as in the real case: diagonal, with real,
+    non-negative entries sorted in non-increasing order. So the singular
+    values of a matrix are always real numbers, even when its entries,
+    or its eigenvalues, are complex.
+  ]
+
   == The Thin SVD <sec:svd-thin>
 
   Consider a tall matrix $A in RR^(m times n)$ with $m > n$. In its SVD,
@@ -334,6 +346,30 @@
     and the memory from $O(m n)$ to $O(m^2)$. Every serious numerical
     library offers an option to compute only the thin (economy) SVD.
   ]
+
+  The difference is easy to see on a computer. The following Octave
+  script (it also runs in MATLAB) builds a random tall matrix and times
+  the two versions of the SVD. The function `svd` returns the full SVD
+  by default; with the option `"econ"` it returns the thin one. The
+  first call only warms up the library, so that loading it does not
+  spoil the timings.
+
+  ```octave
+  A = randn(2000, 100);       % tall random matrix
+  svd(A);                     % warm-up call
+  tic; [U, S, V] = svd(A);          toc   % full SVD
+  tic; [U0, S0, V0] = svd(A, "econ"); toc   % thin SVD
+  size(U), size(U0)           % 2000x2000 versus 2000x100
+  ```
+
+  On an ordinary laptop the full SVD of a $2000 times 100$ matrix takes
+  a sizable fraction of a second, while the thin SVD is much faster, and
+  the gap grows with $m$ (try $5000 times 100$). The measured times do
+  not follow the ratio $m \/ n$ exactly, because SVD routines are highly
+  optimized and other effects, such as memory traffic, also matter. But
+  the message is clear. The two calls return the same singular values
+  and the same first $n$ left and right singular vectors (up to their
+  signs), which is all one needs in most applications.
 
   == Rank and the Four Fundamental Subspaces <sec:svd-subspaces>
 
@@ -534,5 +570,125 @@
     singular values of $A$. This holds for some special classes of
     matrices, but not for all. In contrast, the singular values of
     $A^(-1)$ are always the reciprocals of those of $A$.
+  ]
+
+  === Symmetric matrices
+
+  Let $A in RR^(n times n)$ be symmetric, and suppose that we already
+  know a spectral decomposition $A = Q D Q^T$ (@thm:spectral), with $Q$
+  orthogonal and $D = diag(d_1, dots, d_n)$. Can we get an SVD of $A$
+  without new computations? The general method of @thm:svd-existence
+  would diagonalize $A^T A = A^2$, but here there is a much shorter way.
+
+  The spectral decomposition already has the right shape: two
+  orthogonal matrices around a diagonal one. Two things may be wrong.
+  The diagonal entries $d_i$ may be negative, while singular values must
+  be non-negative, and they may not be sorted in non-increasing order.
+  To fix the signs, we write $A$ as a sum of rank-one matrices, as in
+  @eq:eigendecomposition and @eq:svd-expansion:
+  $ A = sum_(i=1)^n d_i q_i q_i^T. $ <nonum-eq>
+  If $d_i < 0$, we move the minus sign into the left vector:
+  $d_i q_i q_i^T = abs(d_i) (-q_i) q_i^T$. So we set
+  $ sigma_i = abs(d_i), quad
+    u_i = cases(q_i & "if" d_i >= 0, -q_i & "if" d_i < 0), quad
+    v_i = q_i. $ <nonum-eq>
+  Then $A = sum_i sigma_i u_i v_i^T$. The vectors $u_i$ are orthonormal,
+  because changing the sign of some columns of an orthogonal matrix
+  gives again an orthogonal matrix. Finally, we sort the $sigma_i$ in
+  non-increasing order and reorder the $u_i$ and the $v_i$ in the same
+  way, which keeps both matrices orthogonal. The result is an SVD of $A$.
+
+  #example(title: "SVD of a symmetric indefinite matrix")[
+    Let $A = mat(1, 2; 2, 1)$. Its eigenvalues are $3$ and $-1$, with
+    unit eigenvectors $q_1 = [1, 1]^T \/ sqrt(2)$ and
+    $q_2 = [1, -1]^T \/ sqrt(2)$, so
+    $A = 3 q_1 q_1^T + (-1) q_2 q_2^T$. The recipe gives $sigma_1 = 3$,
+    $u_1 = v_1 = q_1$, and $sigma_2 = 1$, $u_2 = -q_2$, $v_2 = q_2$:
+    $ A = 1 / sqrt(2) mat(1, -1; 1, 1) mat(3, 0; 0, 1)
+      1 / sqrt(2) mat(1, 1; 1, -1). $ <nonum-eq>
+    One can check this by multiplying the three matrices. The singular
+    values $3$ and $1$ are the absolute values of the eigenvalues $3$
+    and $-1$.
+  ] <ex:svd-symmetric>
+
+  #proposition(title: "Singular values of a symmetric matrix")[
+    Let $A in RR^(n times n)$ be symmetric. Then the singular values of
+    $A$ are the absolute values of its eigenvalues, sorted in
+    non-increasing order. In particular, if $A$ is symmetric positive
+    semidefinite, its singular values coincide with its eigenvalues, and
+    an SVD is given by its spectral decomposition, with the eigenvalues
+    sorted in non-increasing order.
+  ] <prop:svd-symmetric>
+
+  #important-box[
+    For a symmetric matrix, singular values are absolute values of
+    eigenvalues. For an SPSD matrix, singular values and eigenvalues are
+    the same numbers. For a general matrix, there is no such relation
+    (@ex:svd-2x2).
+  ]
+
+  == The Geometry of the SVD <sec:svd-geometry>
+
+  In @sec:la-linear-maps we saw a matrix as a linear transformation,
+  which moves every vector $x$ to $A x$. A general linear map can be
+  hard to picture. The SVD splits it into three steps, each of which is
+  easy to picture. Since $A x = U (Sigma (V^T x))$, applying $A$ means
+  applying, in this order, first $V^T$, then $Sigma$, then $U$. Note the
+  order: the factor written on the right acts first.
+
+  The first and the last steps are orthogonal matrices. By
+  @thm:orthogonal-norm they preserve lengths and angles, so they are
+  rotations, reflections, or combinations of the two (@ex:rotation,
+  @ex:scaling-reflection). The middle step is the diagonal matrix
+  $Sigma$, which stretches the $i$-th coordinate axis by the factor
+  $sigma_i$ (and, if $m != n$, adds or removes coordinates). So every
+  matrix acts as a rotation or reflection, followed by a stretching
+  along the coordinate axes, followed by another rotation or
+  reflection.
+
+  To keep the picture simple, let $A in RR^(n times n)$ be square and
+  invertible, and follow what happens to the unit sphere
+  ${x : norm(x) = 1}$ of $RR^n$. The step $V^T$ maps it onto itself.
+  The step $Sigma$ turns it into an ellipsoid with semi-axes of lengths
+  $sigma_1, sigma_2, dots$ along the coordinate axes (in $RR^2$, an
+  ellipse). The step $U$ rotates or reflects this ellipsoid. In the end,
+  since $A v_i = sigma_i u_i$ (this is the equation $A V = U Sigma$,
+  column by column), the image of the unit sphere is an ellipsoid whose
+  semi-axes are the vectors $sigma_i u_i$: the left singular vectors
+  give the directions of the axes, and the singular values give their
+  lengths. The right singular vectors $v_i$ are the unit vectors that
+  are sent onto these axes.
+
+  // FIGURE SUGGESTION: four panels showing the unit circle with e_1, e_2,
+  // its image under V^T (rotated circle), under Sigma V^T (axis-aligned
+  // ellipse with semi-axes sigma_1, sigma_2) and under U Sigma V^T
+  // (rotated ellipse with semi-axes sigma_1 u_1, sigma_2 u_2).
+
+  #example(title: "The ellipse of a 2 by 2 matrix")[
+    For $A = mat(3, 0; 4, 5)$ of @ex:svd-2x2, the unit circle is mapped
+    onto an ellipse. Its longest semi-axis is
+    $sigma_1 u_1 = 3 sqrt(5) dot.op [1, 3]^T \/ sqrt(10)
+    = (3 \/ sqrt(2)) [1, 3]^T$, of length $3 sqrt(5) approx 6.71$, and
+    it is the image of $v_1 = [1, 1]^T \/ sqrt(2)$. Its shortest
+    semi-axis is $sigma_2 u_2 = (1 \/ sqrt(2)) [3, -1]^T$, of length
+    $sqrt(5) approx 2.24$, and it is the image of
+    $v_2 = [1, -1]^T \/ sqrt(2)$. Indeed,
+    $A v_1 = [3, 9]^T \/ sqrt(2)$ and $A v_2 = [3, -1]^T \/ sqrt(2)$.
+  ] <ex:svd-ellipse>
+
+  This picture explains why the largest singular value measures how
+  much a matrix can stretch a vector, and why the singular vectors of
+  the largest singular values point in the "important" directions of
+  the map. Both facts are the basis of the next chapter, on matrix norms
+  and low-rank approximation.
+
+  #important-box[
+    A square invertible matrix maps the unit sphere onto an ellipsoid
+    (for a singular matrix, the ellipsoid is flattened in the directions
+    of the zero singular values). The semi-axes are
+    $sigma_1 u_1, sigma_2 u_2, dots$, and they are the images of the
+    right singular vectors $v_1, v_2, dots$. In $A = U Sigma V^T$ the
+    factors act from right to left: rotate or reflect, stretch, rotate
+    or reflect.
   ]
 ]
