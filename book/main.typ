@@ -27,6 +27,7 @@
 #include "chapters/8-linear-least-squares-problems.typ"
 #include "chapters/9-krylov-subspace-methods.typ"
 #include "chapters/10-the-conjugate-gradient-method.typ"
+#include "chapters/11-eigenvalue-algorithms.typ"
 
 // #part("Optimization")
 // #include "chapters/<slug>.typ"

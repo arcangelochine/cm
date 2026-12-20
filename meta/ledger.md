@@ -19,6 +19,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-10_transcript_raw.txt | — | LS recap; normal eq. <-> QR equivalence; LS via SVD (full rank, cost); rank-deficient LS, minimum-norm solution A^dagger b; numerical rank; sensitivity to small singular values; normal eq. square singular values; Tikhonov regularization (augmented LS, singular values); recap direct methods; iterative methods intro (GMRES, MINRES, CG); Krylov subspaces, dimension, polynomial characterization | 8-linear-least-squares-problems (extended), 9-krylov-subspace-methods (new) | 2026-12-20 |
 | algebra-11_transcript_raw.txt | — | Krylov plan; monomial vs normalized basis (Octave demo); Arnoldi algorithm, cost, decomposition, upper Hessenberg, breakdown; Q_k^T A Q_k = H_k; Lanczos (tridiagonal, cost, loss of orthogonality); GMRES via small Hessenberg LS, Givens, cost; MINRES; condition number; GMRES convergence bound | 9-krylov-subspace-methods (extended) | 2026-12-20 |
 | algebra-12_transcript_raw.txt | — | GMRES bound unpacked (polynomial reformulation, diagonal spectral norm); few distinct eigenvalues, clusters far from / near 0; preconditioning announced; CG for SPD: energy norm, equivalence with 2-norm; quadratic f, gradient, Hessian; gradient descent, exact step, kappa bound; CG algorithm, cost; CG iterates in Krylov subspaces, A-norm optimality; CG polynomial and sqrt(kappa) bounds; termination in n steps | 9-krylov-subspace-methods (extended), 10-the-conjugate-gradient-method (new) | 2026-12-20 |
+| algebra-13_transcript_raw.txt | — | CG polynomial bound (proof); sqrt(kappa) bound as worst case, spectra with same kappa; numerical examples GMRES/CG/GD; preconditioning (left, right, symmetric; Jacobi, triangular, ILU, incomplete Cholesky; Poisson); choosing a solver; eigenvalues not exactly computable; Schur decomposition; QR algorithm | 9-krylov-subspace-methods (notation), 10-the-conjugate-gradient-method (extended), 11-eigenvalue-algorithms (new) | 2026-12-20 |
 
 ## Notes
 
@@ -239,3 +240,34 @@ changes to the book (chapters split, merged or moved).
   mid-sentence. No code shown. Announced for algebra-13: ideas of proofs of
   the CG results (merge, do not duplicate), numerical examples GD/CG/GMRES,
   preconditioning.
+- algebra-13: extended 10-the-conjugate-gradient-method (=== "The condition
+  number bound is only a worst case" in sec:cg-convergence with
+  fig:cg-spectra, fig:cg-convergence; diag(1,100) paragraph after
+  fig:cg-zigzag; new sec:cg-preconditioning (covers GMRES and CG, placed in
+  ch. 10 since it follows both methods) and sec:cg-choosing-method (solver
+  decision table, end of the linear-systems material); abstract rewritten;
+  chapter title kept although it now also covers preconditioning and solver
+  choice). Ch. 9: M^-1 A x = M^-1 b changed to P A x = P b with pointer
+  (lecturer's P). Created chapter 11-eigenvalue-algorithms (prefix `eig`). The
+  lecture's proof of the CG polynomial bound coincides with the book's (no
+  duplication); the GD bound, Chebyshev bound and orthogonality induction were
+  NOT given (still omitted). Corrections: P A x = P b first called "right
+  preconditioning" (lecturer fixed it: left); Poisson outer diagonals "1s"
+  (are -1); "Cholesky decomposition" for the Schur decomposition; "cannot
+  solve degree larger than 3" (no formula from degree 5, Abel–Ruffini); LU
+  exact "in order n^2 operations" (O(n^3)); "Hilbert transform methods" =
+  Krylov methods. Lecturer's numerical examples (n = 200, kappa = 1000, linear
+  vs log spacing) re-created in numpy with b = ones (spacing/rhs not stated):
+  CG lin 77 steps to 1e-6, bound 230, two-cluster variant 19, GMRES at 80
+  steps 2e-7 vs 1e-3; lecturer mixed up curves in class, final: linear better
+  in both. Poisson IC example announced but not shown: book uses numpy numbers
+  (m = 30, kappa 389 -> 35, CG 55 -> 28 steps with IC(0)). Book adds:
+  similarity of PA and AP, SPD-ness of PAP^T, P^T P ≈ A^-1, IC breakdown
+  remark, Jacobi useless for constant diagonal, Schur existence proof
+  (complex), corollary = proof of the spectral theorem (ch. 2 still says
+  "omitted": add a pointer when ch. 2 is next edited), QR-algorithm
+  convergence statement (no proof), 2x2 example [2 1; 1 2], cost 4/3 n^3 per
+  basic step, Octave `roots` via companion matrix. Uncertain: "relative
+  accuracy 10^-6" read as machine precision; diag / "upper triangular part"
+  read as P^-1. Announced: more on the QR algorithm (practical version),
+  methods for a few eigenvalues based on Krylov methods.

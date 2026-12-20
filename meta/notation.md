@@ -54,6 +54,8 @@ the chapters already written (note the change in `meta/ledger.md`).
 | GMRES | $x_k = \arg\min_{x \in \mathcal{K}_k} \lVert Ax - b\rVert_2$, $x_k = Q_k y_k$; polynomials of degree $\le k$: $\mathcal{P}_k$; $L$ = number of iterations in costs | `x_k`, `y_k`, `cal(P)_k` |
 | Condition number | $\kappa(B) = \lVert B\rVert_2 \lVert B^{-1}\rVert_2 = \sigma_1(B)/\sigma_n(B)$ (def:condition-number) | `kappa(B)`, `sigma_1 (B)` |
 | Conjugate gradient | $A$ SPD, $x^* = A^{-1}b$; energy norm $\lVert x\rVert_A = \sqrt{x^T A x}$; $f(x) = \tfrac12 x^T A x - b^T x$; residual $r_j = A x_j - b = \nabla f(x_j)$; search directions $d_j$ (descent directions, $d_0 = -r_0$); steps $\alpha_j > 0$, $\beta_j$; iteration index $j$; $\kappa(A) = \lambda_{\max}/\lambda_{\min}$ for SPD | `norm(x)_A`, `d_j`, `alpha_j`, `beta_j` |
+| Preconditioning | preconditioner $P$ (invertible, multiplies the system): left $PAx = Pb$, right $APy = b$, $x = Py$, symmetric $PAP^T y = Pb$, $x = P^T y$; incomplete factors $\tilde L$, $\tilde U$ ($P = \tilde U^{-1}\tilde L^{-1}$; IC: $P = \tilde L^{-1}$). Replaces the $M^{-1}$ once used in ch. 9 | `P`, `tilde(L)`, `tilde(U)` |
+| Eigenvalue algorithms | Schur $A = Q T Q^T$ (complex $Q T Q^*$); QR algorithm iterates $A_k = Q_k R_k$, $A_{k+1} = R_k Q_k$, accumulated $\hat Q_k = Q_0 \cdots Q_{k-1}$ (ch. 11 only; $Q_k$ there is not the Krylov basis of ch. 9) | `A_k`, `hat(Q)_k`, `T` |
 | Submatrix indexing | $A(k{:}m, j)$ (Octave-style, rows $k..m$ of column $j$), used in algorithms | `A(k:m, j)` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
@@ -119,7 +121,9 @@ gradient descent). Record any term whose choice is non-obvious below.
 | energy norm (A-norm); A-orthogonal (conjugate) | | def:energy-norm |
 | gradient descent (steepest descent); exact line search; search direction | | sec:cg-gradient-descent |
 | conjugate gradient method (CG) | | alg:cg |
-| clustered eigenvalues; preconditioning | | sec:kr-gmres-convergence (preconditioning only named) |
+| clustered eigenvalues; preconditioning, preconditioner | | sec:kr-gmres-convergence, sec:cg-preconditioning |
+| left / right / symmetric preconditioning; Jacobi preconditioner; incomplete LU (ILU, ILU(0)); incomplete Cholesky | | sec:cg-preconditioning |
+| similar matrices, similarity transformation, orthogonal similarity; Schur decomposition; real Schur form; QR algorithm (not "QR iteration"); companion matrix | Schur form (also used) | ch. 11 |
 
 ## Template note
 
