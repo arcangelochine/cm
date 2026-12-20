@@ -171,7 +171,7 @@
 
   The singular vectors, in contrast, are not unique: for example, we can
   change the sign of both $u_i$ and $v_i$ without changing
-  $sigma_i u_i v_i^T$.
+  $sigma_i u_i v_i^T$.#extra
 
   #warning-box[
     The singular values of $A$ are _not_ the eigenvalues of $A$. They are
@@ -246,9 +246,9 @@
   to an orthonormal basis $u_1, dots, u_m$ of $RR^m$. (One way to do it
   is to add the canonical basis vectors and orthogonalize them with the
   Gram--Schmidt process, which is closely related to the QR
-  factorization.)
+  factorization.)#extra
 
-  #proof(title: [general case])[
+  #proof(title: [general case], extra: true)[
     Let $A in RR^(m times n)$. As before, $A^T A in RR^(n times n)$ is
     symmetric positive semidefinite (@prop:gram-spsd), so
     $A^T A = Q D Q^T$ with $Q = [q_1, dots, q_n]$ orthogonal and
@@ -280,7 +280,7 @@
     $norm(A v_j)^2 = v_j^T A^T A v_j = d_j = 0$, so $A v_j = 0$ as well.
   ]
 
-  #example(title: "An SVD by hand")[
+  #example(title: "An SVD by hand", extra: true)[
     Let $A = mat(3, 0; 4, 5)$. Its eigenvalues are $3$ and $5$ (it is
     triangular). We follow the proof. First,
     $ A^T A = mat(25, 20; 20, 25), $ <nonum-eq>
@@ -344,7 +344,7 @@
   The factor $U_0$ is a tall matrix with orthonormal columns, so
   $U_0^T U_0 = I_n$ but $U_0 U_0^T != I_m$ (@sec:oe-orthonormal-columns).
   For a wide matrix ($m < n$) one applies the same idea to the rows, and
-  drops the last $n - m$ columns of $V$.
+  drops the last $n - m$ columns of $V$.#extra
 
   The same reasoning can be pushed further. If only the first $r$
   singular values are nonzero, then in @eq:svd-expansion the terms with
@@ -373,7 +373,7 @@
   $m \/ n = 10^4$ less work. Storing $U$ requires $10^12$ numbers, that is
   $8$ terabytes in double precision ($8$ bytes per number), while $U_0$
   needs $10^8$ numbers, or $800$ megabytes. The full SVD of such a
-  matrix is often not even feasible on an ordinary computer.
+  matrix is often not even feasible on an ordinary computer.#extra
 
   #important-box[
     In computations, use the thin SVD. The full SVD is a tool for proofs;
@@ -488,7 +488,7 @@
   vector of $ker(A^T)$, and every vector of $Im(A^T)$ is orthogonal to
   every vector of $ker(A)$. The SVD thus splits $RR^m$ and $RR^n$ into
   pairs of mutually orthogonal subspaces, and gives an orthonormal basis
-  of each.
+  of each.#extra
 
   The full SVD is needed to obtain the two kernels, which are spanned by
   the singular vectors that the thin SVD drops. The thin SVD
@@ -527,11 +527,11 @@
     $x = [1, 2, 2]^T$ and $y = [3, 4]^T$,
     $ A = x y^T = mat(3, 4; 6, 8; 6, 8), quad
       sigma_1 = 3 dot.op 5 = 15, quad u_1 = 1 / 3 vec(1, 2, 2), quad
-      v_1 = 1 / 5 vec(3, 4). $ <nonum-eq>
+      v_1 = 1 / 5 vec(3, 4). #extra $ <nonum-eq>
     By @thm:svd-subspaces, $Im(A) = span(x)$: all columns of $A$ are
     multiples of $x$. In $RR^2$ the kernel of $A$ is spanned by the
     second right singular vector, the unit vector orthogonal to $v_1$,
-    namely $v_2 = [4, -3]^T \/ 5$; indeed $A v_2 = 0$.
+    namely $v_2 = [4, -3]^T \/ 5$; indeed $A v_2 = 0$.#extra
   ] <ex:svd-rank-one>
 
   === The inverse and the pseudo-inverse
@@ -563,7 +563,7 @@
   ] <prop:svd-inverse>
 
   For the matrix of @ex:svd-2x2, the singular values of $A^(-1)$ are
-  $1 \/ sqrt(5) approx 0.447$ and $1 \/ (3 sqrt(5)) approx 0.149$.
+  $1 \/ sqrt(5) approx 0.447$ and $1 \/ (3 sqrt(5)) approx 0.149$.#extra
 
   The formula $V Sigma^(-1) U^T$ needs every singular value to be
   nonzero. If we simply skip the zero ones, we get a matrix that exists
@@ -581,7 +581,7 @@
   $A^dagger = sum_(i=1)^r (1 \/ sigma_i) v_i u_i^T$. If $A$ is square and
   invertible, then $r = n$ and $A^dagger = A^(-1)$, so the pseudo-inverse
   generalizes the inverse. For the rank-one matrix of @ex:svd-rank-one,
-  $A^dagger = (1 \/ 15) v_1 u_1^T = y x^T \/ 225$. The pseudo-inverse
+  $A^dagger = (1 \/ 15) v_1 u_1^T = y x^T \/ 225$.#extra The pseudo-inverse
   will be a key tool for solving least squares problems, where the
   matrix is rectangular and an inverse does not exist.
 
@@ -594,7 +594,7 @@
   and nothing simplifies in the middle, because $V^T U$ is in general
   not the identity. So the formula does not give an SVD of $A^2$.
 
-  #example(title: "Singular values of a square")[
+  #example(title: "Singular values of a square", extra: true)[
     Let $A = mat(0, 1; 0, 0)$. Then $A^T A = diag(0, 1)$, so by
     @prop:svd-gram the singular values of $A$ are $1$ and $0$. But
     $A^2 = 0$, whose singular values are $0$ and $0$, not $1^2$ and
@@ -634,7 +634,7 @@
   non-increasing order and reorder the $u_i$ and the $v_i$ in the same
   way, which keeps both matrices orthogonal. The result is an SVD of $A$.
 
-  #example(title: "SVD of a symmetric indefinite matrix")[
+  #example(title: "SVD of a symmetric indefinite matrix", extra: true)[
     Let $A = mat(1, 2; 2, 1)$. Its eigenvalues are $3$ and $-1$, with
     unit eigenvectors $q_1 = [1, 1]^T \/ sqrt(2)$ and
     $q_2 = [1, -1]^T \/ sqrt(2)$, so
@@ -757,7 +757,7 @@
     $sigma_2 u_2$. The last two panels are drawn at one quarter of the
     scale of the first two.]) <fig:svd-ellipse>
 
-  #example(title: "The ellipse of a 2 by 2 matrix")[
+  #example(title: "The ellipse of a 2 by 2 matrix", extra: true)[
     For $A = mat(3, 0; 4, 5)$ of @ex:svd-2x2, the unit circle is mapped
     onto an ellipse. Its longest semi-axis is
     $sigma_1 u_1 = 3 sqrt(5) dot.op [1, 3]^T \/ sqrt(10)
