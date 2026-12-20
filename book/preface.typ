@@ -26,5 +26,5 @@
   propositions, corollaries, examples and algorithms share a single counter
   per chapter, so that "Theorem 3.4" is always followed by "Example 3.5".
   Remarks collect observations that are not strictly needed to follow the
-  main argument but that frequently matter in practice, or at the exam.
+  main argument but that often matter in practice.
 ]

@@ -96,8 +96,9 @@ Read `course.toml`, `meta/book-map.md`, `meta/notation.md`, and the *Notes* of
    algorithms, costs, examples, intuitions, applications, warnings about
    common mistakes, and the substance of students' questions when the answer
    clarifies something. Drop: course logistics (exam dates, rooms, project
-   rules, office hours), technical glitches, jokes, repetitions. Logistics
-   that matter for the exam go in the ledger *Notes*, not in the book.
+   rules, grading, schedules, office hours), technical glitches, jokes,
+   repetitions. Logistics never enter the book (see House style); record the
+   useful ones in the ledger *Notes*.
 4. **Build a coverage checklist** (in your head or scratch, not in the repo):
    every item kept above. The exam can probe any thread the lecturer pulled
    on, so when in doubt, include it. Note what the lecturer *stressed* (said
@@ -244,8 +245,16 @@ in their own words after one careful reading?
 - **Emphasis**: `_italic_` for a key term at its definition; no bold in prose.
   Use `---` for em-dashes.
 - **What the course stresses** goes in an `#important-box[...]` (a result to
-  know by heart, a classic exam question, a frequent mistake), phrased
-  impersonally ("This result is central to …"), never "the professor said".
+  know by heart, a question that tests real understanding, a frequent
+  mistake), phrased on its own merits ("This result is central to …"),
+  never "the professor said" and never "this is asked at the exam".
+- **No course logistics in the book.** The book is about the subject, not
+  about the course: it never mentions the exam or how it is graded, the
+  project, dates, schedules, rooms, deadlines, office hours, the lecturer, the
+  university or the degree programme. Such information may be useful to the
+  owner: put it in the ledger *Notes* and in your report, never in
+  `book/`. The `course.toml` fields `degree`, `institution` and `exam` are
+  for agents only and must not be printed in the book.
 - **Code**: keep meaningful code shown in the lectures as raw blocks
   (```` ```python ````, ```` ```matlab ````…) with prose explaining it.
 - **Abstract**: 100–150 words of prose per chapter, written last.
@@ -300,9 +309,9 @@ directly). Available:
 | Numbered environments (shared counter, `<chapter>.<n>`) | `#definition`, `#theorem`, `#lemma`, `#proposition`, `#corollary`, `#example`, `#algorithm` — all take optional `title:` |
 | Proof (unnumbered, ends with □) | `#proof[...]`, `#proof(title: [of @thm:x])[...]` |
 | Remark / side note | `#remark[...]`, `#remark(title: "…")[...]`, `#info-box`, `#tip-box`, `#warning-box` |
-| Exam-relevant highlight | `#important-box[...]` |
+| Key-point highlight (no exam mentions) | `#important-box[...]` |
 | Operators | `argmin`, `argmax`, `rank`, `tr`, `diag`, `span`, `cond`, `dom`, `fl` |
-| Course data | `course.course.title`, … (from `course.toml`) |
+| Course data | `course.course.title`, `course.course.prerequisites` (the only fields the book may print) |
 | Unnumbered display equation | `$ ... $ <nonum-eq>` |
 
 **Labels** are global, so make them unique and descriptive with a type prefix:
