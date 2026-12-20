@@ -3,28 +3,32 @@
 #chapter-nonum[
   = Preface
 
-  These notes accompany the course _#course.course.title;_ and are meant to be studied from on their own, without
-  going back to the recordings or the slides. They grow lecture by lecture:
-  every chapter is a coherent development of one topic, built by merging,
-  reordering and completing what was said in class, so that the text reads as
-  a book rather than as a transcript.
+  This book is an introduction to _#course.course.title;_. It is written to
+  be read on its own: every idea is explained from the ground up, and no
+  other material is needed to follow it. Each chapter develops one topic as
+  a single, connected story, from the problem that motivates it to the
+  methods that solve it.
 
-  The reader is assumed to have #course.course.prerequisites, but no prior
-  exposure to numerical analysis or to continuous optimization. Whenever a lecture takes for granted something beyond that
-  baseline, the missing background is supplied either in place or in the
-  appendices.
+  The reader is expected to have #course.course.prerequisites. No previous
+  knowledge of numerical analysis or of continuous optimization is needed.
+  When a chapter needs a tool that goes beyond this background, the tool is
+  explained where it is used or, if it takes more space, in the appendices.
 
-  The course is split into two broad halves. The first studies _numerical
-  linear algebra_: how matrices are factorized, how linear systems and least
-  squares problems are solved on a computer that works in finite precision,
-  and how much the answers can be trusted. The second studies _continuous
-  optimization_: how to characterize the minima of a function and how to
-  design and analyze the iterative algorithms that find them, which are at
-  the core of modern machine learning.
+  The book has two main parts. The first part is about _numerical linear
+  algebra_. It shows how matrices can be broken into simpler factors, how a
+  computer solves linear systems and least squares problems when it can only
+  store numbers with limited precision, and how much we can trust the
+  results. The second part is about _continuous optimization_. It shows how
+  to recognize the minimum points of a function, and how to build and study
+  the iterative algorithms that find them. These algorithms are at the heart
+  of modern machine learning.
 
-  Formal statements are set apart in boxes. Definitions, theorems, lemmas,
-  propositions, corollaries, examples and algorithms share a single counter
-  per chapter, so that "Theorem 3.4" is always followed by "Example 3.5".
-  Remarks collect observations that are not strictly needed to follow the
-  main argument but that often matter in practice.
+  Formal statements are placed in colored boxes. Definitions, theorems,
+  lemmas, propositions, corollaries, examples and algorithms share one
+  counter in each chapter, so "Theorem 3.4" is always followed by
+  "Example 3.5", never by another item numbered 3.4. Remarks contain
+  observations that are not strictly needed to follow the main line of the
+  text but are often useful in practice. Boxes marked _Important_ highlight
+  the key points of each chapter: the results to remember and the mistakes
+  to avoid.
 ]

@@ -37,3 +37,4 @@ gradient descent). Record any term whose choice is non-obvious below.
 
 | Term used in the book | Avoid / synonyms | Notes |
 |-----------------------|------------------|-------|
+| American spelling (color, factorization, analyze) | British spelling | applies to the whole book |
