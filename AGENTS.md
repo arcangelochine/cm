@@ -185,10 +185,48 @@ step 2.
 
 ## House style
 
-The book must read as a real graduate textbook, not as slides and not as a
-lecture replay.
+The book must read as a real textbook, not as slides and not as a lecture
+replay. It must be **correct to academic standards and, at the same time,
+crystal clear** to a reader who is not a native speaker of the book's
+language and who does not yet master the subject. When rigor and clarity
+seem to conflict, keep the content rigorous and make the *wording* simpler.
 
-- **Flowing academic prose.** Explain in full paragraphs that motivate,
+### Clarity first (Feynman-style explanation)
+
+Write as if explaining the topic to a smart friend from another field, then
+make it precise. The test of every paragraph: could the reader re-explain it
+in their own words after one careful reading?
+
+- **Idea before formalism.** Introduce each concept with the problem it
+  solves and a plain-language description of the idea, ideally with a small
+  concrete case; only then give the formal definition or theorem. After a
+  formula or a theorem, say in words what it means ("In other words, …").
+- **Plain, international language.** Short and medium-length sentences, one
+  idea per sentence, active voice, common words. Prefer "use" to "utilize",
+  "show" to "evince", "so" to "hence/thus/whence" when it reads better. No
+  idioms, rare words, Latin abbreviations beyond "e.g." and "i.e.", or
+  ornamental phrasing ("it is worth noting that", "a seemingly
+  irreconcilable tension"). Technical terms are fine, and are always defined.
+- **Formalism only where it earns its place.** Use symbols when they make a
+  statement shorter *and* clearer, or when the exam requires the exact
+  statement. Do not stack quantifiers, nested subscripts or abstract
+  generality that the course does not use: state results in the concrete
+  setting of the course (e.g. real matrices, $RR^n$) unless the general case
+  is needed. Never let notation replace an explanation.
+- **Small steps.** In derivations and proofs, do one step at a time and say
+  why each step is allowed ("we multiply both sides by $A^T$ because …").
+  Begin each proof with one sentence on its strategy ("The idea is to …").
+- **Concrete anchors.** Use small numerical examples, geometric pictures
+  (described in words, plus a FIGURE SUGGESTION), and analogies when they are
+  accurate. Point out where intuition fails.
+- **Name the key point.** End each important passage or section with a short
+  sentence that summarizes what to remember and why it matters.
+- **Consistent words.** Once a term is chosen, always use the same one (record
+  it in `meta/notation.md`); never vary terms for elegance.
+
+### Form
+
+- **Flowing prose.** Explain in full paragraphs that motivate,
   define, derive and interpret. No bullet lists in the running text.
   Enumerations are acceptable only inside an `#algorithm` box (steps) or a
   table.
@@ -219,11 +257,11 @@ lecture replay.
 
 ### Quality bar
 
-Before moving on from a section you wrote, check it against this list (on
+Before moving on from a section you wrote, check it against this list (clarity counts as much as correctness) (on
 the text already in your context, without re-reading files):
 
 1. **Motivation**: does the reader know why this concept or method exists and
-   what problem it solves?
+   what problem it solves, before the formal statement?
 2. **Precision**: are definitions and theorems stated with all hypotheses
    (dimensions, field, assumptions such as full rank, convexity,
    differentiability, Lipschitz constants)?
@@ -244,7 +282,11 @@ the text already in your context, without re-reading files):
    unchecked arithmetic.
 7. **Correctness**: if the lecturer misspoke or made a mistake, the book has
    the correct version and the ledger notes record the correction.
-8. **Exam readiness**: could a student answer "define…", "state and prove…",
+8. **Clarity**: is every sentence easy to parse for a non-native reader? Is
+   every formula followed by its meaning in words? Is any formalism there only
+   for show (remove it or explain it)? Would a student new to the topic
+   follow each step without guessing?
+9. **Exam readiness**: could a student answer "define…", "state and prove…",
    "compare…", "what is the cost of…", "why does … fail when …" from this
    text alone?
 
