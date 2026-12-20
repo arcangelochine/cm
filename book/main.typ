@@ -21,6 +21,7 @@
 #include "chapters/2-orthogonality-and-eigenvalues.typ"
 #include "chapters/3-the-singular-value-decomposition.typ"
 #include "chapters/4-matrix-norms-and-low-rank-approximation.typ"
+#include "chapters/5-the-qr-factorization.typ"
 
 // #part("Optimization")
 // #include "chapters/<slug>.typ"

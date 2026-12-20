@@ -118,3 +118,5 @@
 #let fl = math.op("fl")
 // Image (range) of a matrix; the kernel uses Typst's built-in `ker`.
 #let Im = math.op("Im")
+// Sign of a real number (Householder vectors use sign(0) = 1).
+#let sign = math.op("sign")

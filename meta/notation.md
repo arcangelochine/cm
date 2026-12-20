@@ -41,10 +41,13 @@ the chapters already written (note the change in `meta/ledger.md`).
 | Trace | $\operatorname{tr}(M)$ | `tr(M)` |
 | Truncated SVD | $A_k = U_k \Sigma_k V_k^T = \sum_{i \le k} \sigma_i u_i v_i^T$ (target rank $k$) | `A_k`, `U_k` |
 | PCA | data points as columns $x_1..x_n \in \mathbb{R}^m$, mean $\mu$, centered $\hat x_i$, $\hat A$; covariance $C = \hat A \hat A^T/(n-1)$ | `hat(A)`, `mu` |
+| QR factorization | full $A = Q R$ ($Q$ $m \times m$ orthogonal, $R$ $m \times n$ upper triangular); thin $A = Q_0 R_0$ ($m \ge n$, $Q_0$ $m \times n$, $R_0$ $n \times n$); columns of $Q_0$: $q_j$ | `Q_0`, `R_0`, `q_j` |
+| Householder reflector | $H_v = I - 2 v v^T / (v^T v)$; in QR: vectors $v_k$, $H_k = \operatorname{diag}(I_{k-1}, \hat H_k)$, $p = \min(m-1, n)$ steps; $\operatorname{sign}(0) = 1$ | `H_v`, `hat(H)_k`, `sign(x_1)` |
+| Submatrix indexing | $A(k{:}m, j)$ (Octave-style, rows $k..m$ of column $j$), used in algorithms | `A(k:m, j)` |
 | Cost | flops (one +, −, ×, ÷ of scalars); big-O; give the leading term with its constant | `O(n^2)` |
 
 Operators defined in `book/lib.typ`: `argmin`, `argmax`, `rank`, `tr`, `diag`,
-`span`, `cond`, `dom`, `fl`, `Im` (image of a matrix; the kernel uses Typst's
+`span`, `cond`, `dom`, `fl`, `sign`, `Im` (image of a matrix; the kernel uses Typst's
 built-in `ker`). Matrices and vectors render with square brackets.
 
 ## Terminology
@@ -79,6 +82,10 @@ gradient descent). Record any term whose choice is non-obvious below.
 | submultiplicativity | | 4th matrix-norm axiom |
 | truncated SVD; low-rank approximation; Eckart–Young theorem | | sec:mn-low-rank |
 | principal components; centered data; sample covariance matrix | | sec:mn-pca |
+| QR factorization (full / thin); upper triangular (rectangular too) | QR decomposition (synonym, not used) | sec:qr-definition |
+| Householder reflector | Householder reflection / transformation | def:householder |
+| cancellation | catastrophic cancellation | sec:qr-reflect-vector; floating point not yet formalized |
+| backward stable | | announced only; to be defined |
 
 ## Template note
 

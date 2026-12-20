@@ -12,6 +12,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | algebra-3_transcript_raw.txt | — | recap orthogonal / orthonormal columns; eigenpairs, multiplicities, eigenspaces; eigenvalues of A+B, AB; A^k; spectral theorem; quadratic-form bounds and equality; SPD/SPSD examples; structure hierarchy; B^T B SPSD | 2-orthogonality-and-eigenvalues (extended) | 2026-12-20 |
 | algebra-4_transcript_raw.txt | — | plan of NLA part; SVD definition and shapes; rank-one expansion; existence (square invertible, general sketch); thin SVD, costs; rank and four fundamental subspaces; SVD of inverse, pseudo-inverse, A^2, rank-one | 3-the-singular-value-decomposition (new) | 2026-12-20 |
 | algebra-5_transcript_raw.txt | — | thin vs full SVD timing; matrix norms, induced norms; spectral norm = sigma_1; Frobenius norm, cyclic trace; complex SVD; SVD of symmetric matrix; low-rank approximation, Eckart–Young; image compression; test-score example; SVD geometry; PCA | 3-the-singular-value-decomposition (extended), 4-matrix-norms-and-low-rank-approximation (new) | 2026-12-20 |
+| algebra-6_transcript_raw.txt | — | QR factorization (shapes, thin, uses); Householder reflectors (orthogonality of I - alpha v v^T, inverse, O(n) application, geometry); mapping x to y of equal norm; sign choice and cancellation (Octave demo); Householder QR algorithm, cost, forming Q; non-uniqueness; 3x3 example | 5-the-qr-factorization (new) | 2026-12-20 |
 
 ## Notes
 
@@ -88,3 +89,19 @@ changes to the book (chapters split, merged or moved).
   in the lecture: norm(A)_F^2 = tr(A^T A), cyclic trace (both proved in the
   book); best rank-1 approx of the score matrix. Announced: SVD will return
   for linear systems / least squares; next lecture: QR decomposition.
+- algebra-6: created chapter 5-the-qr-factorization (after ch. 4; QR gets its
+  own chapter, least squares will likely follow in a separate one). Added
+  operator `sign` to lib.typ (sign(0) = 1 convention in text). Corrections:
+  thin QR R_0 said "m by n" (is n by n); "columns much larger than rows" read
+  as m >> n; board numbers garbled ("930", "34 plus 50 which is 84")
+  reconstructed as v_1 = (9,3,0), v_2 = (8,4) and verified numerically.
+  Lecturer showed the algorithm on a square matrix only ("other cases
+  similar"); book gives the m×n version with p = min(m-1, n) steps and the
+  full cost 2mn^2 - 2/3 n^3. Lemma H_(x-y) x = y proved in class by long
+  expansion; book uses a shorter equivalent proof. Uniqueness only discussed
+  (signs not unique); book adds the standard theorem (invertible A, positive
+  diag(R)) with proof, and prop:qr-image (orthonormal basis of Im(A)). Octave
+  cancellation demo is a reconstruction (shown, not dictated); numbers checked
+  with numpy (naive: ~2.1e-5 residual entries; stable: ~1e-20). "four thirds
+  of an FPU" read as 4/3 n^3 flops. Announced: QR for least squares, QR
+  algorithm for eigenvalues, backward stability at the end of the course.
