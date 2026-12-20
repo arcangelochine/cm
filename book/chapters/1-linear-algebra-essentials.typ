@@ -74,16 +74,31 @@
   point of the plane, or an arrow from the origin to that point. We add
   vectors component by component:
   $ x + y = vec(2 + 2, 4 + 1) = vec(4, 5). $ <nonum-eq>
-  In the picture, $x + y$ is the diagonal of the parallelogram with sides
-  $x$ and $y$ (the _parallelogram rule_). We multiply a vector by a real
-  number $lambda$ (a _scalar_) component by component as well:
+  In the picture (@fig:vector-sum), $x + y$ is the diagonal of the
+  parallelogram with sides $x$ and $y$ (the _parallelogram rule_). We
+  multiply a vector by a real number $lambda$ (a _scalar_) component by
+  component as well:
   $lambda v = [lambda v_1, dots, lambda v_n]^T$; geometrically, this
   stretches or shrinks the arrow, and reverses it when $lambda < 0$. In
   $RR^4$ or $RR^(1000)$ we cannot draw anymore, but the rules are exactly
   the same, and it still helps to think of vectors as points or arrows.
 
-  // FIGURE SUGGESTION: the vectors x = (2,4), y = (2,1) and x + y = (4,5)
-  // in the plane, with the parallelogram they span.
+  #figure(diagram(length: 0.8cm, {
+    import cetz.draw: *
+    fig-axes((-0.5, -0.5), (5, 5.6))
+    line((0, 0), (2, 4), (4, 5), (2, 1), close: true,
+      fill: fig-fill(fig-colors.muted), stroke: none)
+    line((2, 4), (4, 5), stroke: (paint: fig-colors.muted, dash: "dashed"))
+    line((2, 1), (4, 5), stroke: (paint: fig-colors.muted, dash: "dashed"))
+    fig-vector((0, 0), (2, 4), label: $x$, label-anchor: "south-east")
+    fig-vector((0, 0), (2, 1), label: $y$, label-anchor: "north-west",
+      color: fig-colors.tertiary)
+    fig-vector((0, 0), (4, 5), label: $x + y$, label-anchor: "south-west",
+      color: fig-colors.secondary)
+  }), caption: [The vectors $x = [2, 4]^T$ and $y = [2, 1]^T$ as arrows
+    from the origin. Their sum $x + y = [4, 5]^T$ is the diagonal of the
+    parallelogram with sides $x$ and $y$ (dashed sides are copies of $x$
+    and $y$).]) <fig:vector-sum>
 
   More generally, a _vector space_ is a set $V$ where we can add elements
   and multiply them by scalars, with the usual rules of arithmetic. In this
@@ -286,12 +301,36 @@
 
     The three curves meet in exactly four points, $plus.minus e_1$ and
     $plus.minus e_2$, which are unit vectors in all three norms. The
-    diamond lies inside the circle, which lies inside the square.
+    diamond lies inside the circle, which lies inside the square
+    (@fig:unit-spheres).
   ] <ex:unit-spheres>
 
-  // FIGURE SUGGESTION: the unit spheres of the 1-norm (diamond), 2-norm
-  // (circle) and infinity norm (square) in R^2, drawn on the same axes,
-  // with the four common points ±e_1, ±e_2 marked.
+  #figure(diagram({
+    import cetz.draw: *
+    fig-axes((-1.6, -1.6), (1.7, 1.7))
+    rect((-1, -1), (1, 1), stroke: fig-colors.tertiary + 1pt)
+    circle((0, 0), radius: 1, stroke: fig-colors.primary + 1pt)
+    line((1, 0), (0, 1), (-1, 0), (0, -1), close: true,
+      stroke: fig-colors.secondary + 1pt)
+    let lead(a, b, body, c, anc) = {
+      line(a, b, stroke: c + 0.5pt)
+      content(b, text(fill: c, body), anchor: anc)
+    }
+    lead((0.5, 0.866), (1.3, 1.45), $norm(x)_2 = 1$, fig-colors.primary,
+      "south-west")
+    lead((-0.4, -0.6), (-1.3, -1.45), $norm(x)_1 = 1$,
+      fig-colors.secondary, "north-east")
+    lead((1, -0.5), (1.5, -1.2), $norm(x)_oo = 1$, fig-colors.tertiary,
+      "north-west")
+    fig-point((1, 0), label: $e_1$, label-anchor: "north-west")
+    fig-point((0, 1), label: $e_2$, label-anchor: "south-west")
+    fig-point((-1, 0), label: $-e_1$, label-anchor: "north-east")
+    fig-point((0, -1), label: $-e_2$, label-anchor: "north-west")
+  }), caption: [The unit spheres of the 1-norm (diamond), the 2-norm
+    (circle) and the infinity norm (square) in $RR^2$. They meet only at
+    the four points $plus.minus e_1$ and $plus.minus e_2$; elsewhere the
+    diamond lies inside the circle and the circle inside the square.])
+    <fig:unit-spheres>
 
   Why do we need more than one norm? There are two reasons. Sometimes the
   application itself asks for a specific norm: if we care about the worst
@@ -489,9 +528,35 @@
     that line do not move, and every other point goes to its mirror image.
   ] <ex:scaling-reflection>
 
-  // FIGURE SUGGESTION: the unit square and the images of e_1, e_2 under the
-  // rotation, the shear and the reflection of the examples above (three
-  // small panels).
+  @fig:linear-maps shows the rotation, the shear and the reflection side
+  by side.
+
+  #figure(diagram(length: 1.1cm, {
+    import cetz.draw: *
+    let panel(dx, a1, a2, m, an1, an2) = group({
+      translate((dx, 0))
+      fig-axes((-1.3, -1.3), (1.8, 1.6), labels: (none, none))
+      rect((0, 0), (1, 1), fill: fig-fill(fig-colors.primary),
+        stroke: (paint: fig-colors.primary, dash: "dashed"))
+      let a12 = (a1.at(0) + a2.at(0), a1.at(1) + a2.at(1))
+      line((0, 0), a1, a12, a2, close: true,
+        fill: fig-fill(fig-colors.secondary), stroke: none)
+      fig-vector((0, 0), a1, label: $A e_1$, color: fig-colors.secondary,
+        label-anchor: an1)
+      fig-vector((0, 0), a2, label: $A e_2$, color: fig-colors.secondary,
+        label-anchor: an2)
+      content((0.5, -1.4), m, anchor: "north")
+    })
+    panel(0, (0, -1), (1, 0), $mat(0, 1; -1, 0)$, "west", "north-west")
+    panel(3.6, (1, 0), (1, 1), $mat(1, 1; 0, 1)$, "north-west",
+      "south-east")
+    panel(7.2, (0, 1), (1, 0), $mat(0, 1; 1, 0)$, "south-east",
+      "north-west")
+  }), caption: [Where three $2 times 2$ matrices send the unit square
+    (dashed) and the basis vectors: the rotation of
+    @ex:rotation, the shear of @ex:shear and the reflection of
+    @ex:scaling-reflection. Each image (shaded) is the parallelogram spanned
+    by the columns $A e_1$ and $A e_2$.]) <fig:linear-maps>
 
   #important-box[
     The $j$-th column of a matrix is the image of $e_j$. To understand what
