@@ -215,11 +215,11 @@
   ] <ex:orthonormal-columns>
 
   The same experiment can be done on a computer with larger sizes. The
-  following MATLAB lines build a $10 times 3$ matrix with orthonormal
+  following Octave lines (which also run in MATLAB) build a $10 times 3$ matrix with orthonormal
   columns (the command `qr` is studied later in the book; here it is only
   a convenient way to obtain such a matrix) and form both products.
 
-  ```matlab
+  ```octave
   n = 10; k = 3;
   [U, ~] = qr(randn(n, k), 0);  % U is n-by-k with orthonormal columns
   norm(U(:,1)), U(:,1)' * U(:,2) % 1 and about 1e-17
@@ -306,7 +306,7 @@
     examples by hand, but numerical software does not use it: there is no
     formula for the roots of a general polynomial of degree five or more,
     and the roots are very sensitive to small errors in the coefficients.
-    Library functions, such as `eig` in MATLAB, use algorithms based on
+    Library functions, such as `eig` in Octave, use algorithms based on
     the QR factorization of matrices. They compute all the eigenvalues and
     eigenvectors of an $n times n$ matrix in a time that grows roughly like
     $n^3$. We do not study these algorithms here.
