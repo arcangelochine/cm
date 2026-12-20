@@ -1083,8 +1083,8 @@
   When the eigenvalues of $A$ are unfavorable, it is sometimes possible
   to replace the system by an equivalent one, with the same solution
   $x^*$, whose matrix has a better eigenvalue distribution: for
-  instance $M^(-1) A x = M^(-1) b$ for a suitable invertible matrix
-  $M$. This idea is called _preconditioning_.
+  instance $P A x = P b$ for a suitable invertible matrix $P$. This
+  idea is called _preconditioning_ (@sec:cg-preconditioning).
 
   #important-box[
     For a diagonalizable $A = V D V^(-1)$, the relative GMRES residual
