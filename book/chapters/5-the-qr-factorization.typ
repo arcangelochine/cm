@@ -154,7 +154,7 @@
     basis of the image of $A$.
   ] <prop:qr-image>
 
-  #proof[
+  #proof(extra: true)[
     The idea is to show that each of $A$ and $Q_0$ is the other one
     multiplied by an invertible matrix. By @prop:rank-product,
     $n = rank(A) = rank(Q_0 R_0) <= rank(R_0)$, so the $n times n$ matrix
@@ -173,7 +173,7 @@
   $a_j = r_(1 j) q_1 + dots.c + r_(j j) q_j$, a combination of the first
   $j$ columns of $Q_0$ only. So, for every $k$, the first $k$ columns of
   $A$ and of $Q_0$ span the same subspace. The QR factorization thus
-  turns a basis into an orthonormal basis, step by step.
+  turns a basis into an orthonormal basis, step by step.#extra
 
   Finally, the algorithm we develop in this chapter is _backward
   stable_. We will define this property precisely when we study the
@@ -302,7 +302,7 @@
   #proposition(title: "Cost of applying a reflector")[
     Let $v, x in RR^n$ with $v != 0$, and suppose that the scalar
     $v^T v$ is known. Then $H_v x$ can be computed with about $4 n$
-    flops, without forming the matrix $H_v$.
+    flops, without forming the matrix $H_v$.#extra
   ] <prop:householder-cost>
 
   #proof[
@@ -456,7 +456,7 @@
     exact value is $x_1 - norm(x)_2 = -(x_2^2 + x_3^2 + x_4^2) \/
     (x_1 + norm(x)_2) = -1.5 dot.op 10^(-12)$, but $x_1$ and
     $norm(x)_2$ agree in all the digits the computer stores, so the
-    computed difference is pure rounding error. A wrong $v$ gives a
+    computed difference is pure rounding error.#extra A wrong $v$ gives a
     wrong mirror.
   ] <ex:householder-cancellation>
 
@@ -531,7 +531,7 @@
   steps if $m <= n$ (the last row has no entries below the diagonal).
   So the number of steps is $p = min(m - 1, n)$. If at some step the
   column to be reduced is already zero, there is nothing to do and we
-  take $hat(H)_k = I$.
+  take $hat(H)_k = I$.#extra
 
   #algorithm(title: "Householder QR factorization")[
     Input: $A in RR^(m times n)$. Output: $R$ (overwriting $A$) and the
@@ -570,7 +570,7 @@
   total is $O(n^3)$. A careful count sums the cost of all steps:
   $ sum_(k=1)^n 4 (m - k + 1)(n - k + 1) approx 2 m n^2 - 2/3 n^3 $
   <nonum-eq>
-  flops, keeping only the leading terms. For a square matrix ($m = n$)
+  flops, keeping only the leading terms.#extra For a square matrix ($m = n$)
   this is about $4/3 n^3$ flops. For a tall matrix with $m >> n$ it is
   about $2 m n^2$ flops: linear in the large dimension $m$.
 
@@ -583,10 +583,10 @@
   also costs $O(n^3)$. In many applications $Q$ is not needed as a
   matrix: to compute $Q^T b = H_p dots.c H_1 b$ for a vector $b$, it is
   enough to apply the stored reflectors one by one, at a cost of
-  $O(m n)$ flops. For the thin factorization, $Q_0$ consists of the
+  $O(m n)$ flops.#extra For the thin factorization, $Q_0$ consists of the
   first $n$ columns of $Q$, that is, $Q_0 = H_1 dots.c H_n mat(I_n; 0)$,
   which is obtained by applying the reflectors to the first $n$ columns
-  of the identity only.
+  of the identity only.#extra
 
   #important-box[
     Householder QR introduces zeros one column at a time, by
@@ -642,13 +642,13 @@
   following result shows that, for invertible matrices, signs are the
   only freedom.
 
-  #theorem(title: "Uniqueness of the QR factorization")[
+  #theorem(title: "Uniqueness of the QR factorization", extra: true)[
     Let $A in RR^(n times n)$ be invertible. Then there is exactly one
     factorization $A = Q R$ with $Q$ orthogonal and $R$ upper triangular
     with positive diagonal entries.
   ] <thm:qr-uniqueness>
 
-  #proof[
+  #proof(extra: true)[
     _Existence._ Take any QR factorization $A = Q R$. Since
     $det(A) = det(Q) det(R)$ and $det(A) != 0$, also
     $det(R) = r_(1 1) dots.c r_(n n) != 0$, so no diagonal entry of $R$
@@ -678,10 +678,10 @@
   ]
 
   In other words, the QR factorization of an invertible matrix is unique
-  up to the signs of the diagonal entries of $R$. The diagonal entries
+  up to the signs of the diagonal entries of $R$.#extra The diagonal entries
   of $R$ are nonzero exactly when $A$ is invertible, because
   $abs(det(A)) = abs(r_(1 1) dots.c r_(n n))$. The factorization
   computed by @alg:householder-qr does not, in general, have a positive
   diagonal (in @ex:householder-qr-3x3 all diagonal entries are $-5$);
-  if a positive diagonal is wanted, one flips signs with $D$ at the end.
+  if a positive diagonal is wanted, one flips signs with $D$ at the end.#extra
 ]
