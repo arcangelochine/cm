@@ -48,12 +48,12 @@
   orthogonal vectors the Pythagorean theorem holds in any dimension:
   expanding as in the proof of @thm:cauchy-schwarz,
   $norm(u + v)^2 = norm(u)^2 + 2 u^T v + norm(v)^2 = norm(u)^2 + norm(v)^2$
-  when $u^T v = 0$.
+  when $u^T v = 0$.#extra
 
   An orthonormal set is always linearly independent. Indeed, suppose that
   $c_1 u_1 + dots.c + c_k u_k = 0$. Multiplying on the left by $u_j^T$
   kills every term except the $j$-th one, and leaves $c_j u_j^T u_j = c_j
-  = 0$. Since this holds for every $j$, all coefficients are zero. In
+  = 0$. Since this holds for every $j$, all coefficients are zero.#extra In
   particular, $n$ orthonormal vectors of $RR^n$ do form a basis, which
   justifies the name "orthonormal basis".
 
@@ -146,7 +146,7 @@
   $U x approx [4.598, 1.964]^T$, whose length is again $5$. The same
   computation shows that $(U x)^T (U y) = x^T U^T U y = x^T y$ for all
   $x, y$: orthogonal matrices also preserve inner products, and therefore
-  angles.
+  angles.#extra
 
   #important-box[
     An orthogonal matrix satisfies $U^T U = U U^T = I$, its columns form
@@ -204,7 +204,7 @@
     get $norm(U^T y) = 0 != norm(y)$.
   ]
 
-  #example(title: "A tall matrix with orthonormal columns")[
+  #example(title: "A tall matrix with orthonormal columns", extra: true)[
     Let
     $ U = mat(1 \/ sqrt(2), 0; 1 \/ sqrt(2), 0; 0, 1) in RR^(3 times 2). $ <nonum-eq>
     Both columns have norm one and their inner product is zero. Then
@@ -297,7 +297,7 @@
   $ det(A - lambda I) = 0. $ <eq:characteristic-polynomial>
   This is a polynomial of degree $n$ in $lambda$, so $A$ has at most $n$
   distinct eigenvalues, and exactly $n$ complex eigenvalues if we count
-  each root with its multiplicity. Once an eigenvalue is known, its
+  each root with its multiplicity.#extra Once an eigenvalue is known, its
   eigenvectors are the nonzero solutions of the linear system
   $(A - lambda I) v = 0$.
 
@@ -346,7 +346,7 @@
   ] <def:multiplicity>
 
   The geometric multiplicity is at least $1$ and never larger than the
-  algebraic multiplicity (we omit the proof). In @ex:eig-defective the
+  algebraic multiplicity (we omit the proof).#extra In @ex:eig-defective the
   eigenvalue $1$ is a double root of $(1 - lambda)^2$, so its algebraic
   multiplicity is $2$; but its eigenspace is the line spanned by $e_1$, so
   its geometric multiplicity is only $1$. One eigenvector is missing, and
@@ -395,7 +395,7 @@
   of an eigenvalue, an eigenvector and a row of $V^(-1)$. Rank-one matrices
   are very simple objects: they are determined by two vectors.
 
-  #example(title: "An eigendecomposition")[
+  #example(title: "An eigendecomposition", extra: true)[
     Let $A = mat(1, 1; 0, 2)$. Its characteristic polynomial is
     $(1 - lambda)(2 - lambda)$, so the eigenvalues are $lambda_1 = 1$ and
     $lambda_2 = 2$. Solving $(A - I) v = 0$ gives $v_1 = [1, 0]^T$, and
@@ -446,7 +446,7 @@
 
   For example, the matrix $A$ of @ex:diagonalization has
   $A^2 = mat(1, 3; 0, 4)$, with eigenvalues $1 = 1^2$ and $4 = 2^2$ and the
-  same eigenvectors $[1, 0]^T$ and $[1, 1]^T$.
+  same eigenvectors $[1, 0]^T$ and $[1, 1]^T$.#extra
 
   Powers and polynomials of one matrix behave so well because they all
   share the eigenvectors of $A$. Two different matrices, in general, do not
@@ -515,7 +515,7 @@
   $ lambda thin v^T w = (A v)^T w = v^T A^T w = v^T A w = mu thin v^T w, $ <nonum-eq>
   so $(lambda - mu) v^T w = 0$ and therefore $v^T w = 0$: eigenvectors of a
   symmetric matrix that belong to different eigenvalues are automatically
-  orthogonal.
+  orthogonal.#extra
 
   Equivalently, the spectral theorem says that _the columns of $U$ form an
   orthonormal basis of $RR^n$ made of eigenvectors of $A$_. In particular,
@@ -542,9 +542,9 @@
     $ A = U D U^T, quad
       U = 1 / sqrt(2) mat(1, 1; 1, -1), quad D = mat(3, 0; 0, 1). $ <nonum-eq>
     By @eq:rank-one-expansion, with $w_i = u_i$ because $U^(-1) = U^T$,
-    $ A = 3 dot.op 1/2 mat(1, 1; 1, 1) + 1 dot.op 1/2 mat(1, -1; -1, 1). $ <nonum-eq>
+    $ A = 3 dot.op 1/2 mat(1, 1; 1, 1) + 1 dot.op 1/2 mat(1, -1; -1, 1). $ <nonum-eq>#extra
     By @prop:eig-polynomial, $A^2 = mat(5, 4; 4, 5)$ has eigenvalues
-    $9$ and $1$ with the same eigenvectors.
+    $9$ and $1$ with the same eigenvectors.#extra
   ] <ex:spectral>
 
   The spectral theorem quickly gives information on the expression
@@ -611,7 +611,7 @@
   $lambda_min$. All other nonzero vectors give values strictly in
   between. For the matrix of @ex:spectral and $x = e_1$, we get
   $x^T A x = a_(1 1) = 2$, which indeed lies between $1 dot.op 1$ and
-  $3 dot.op 1$.
+  $3 dot.op 1$.#extra
 
   #important-box[
     For a symmetric matrix, the spectral theorem $A = U D U^T$ guarantees
@@ -646,7 +646,7 @@
     its eigenvalues are non-negative.
   ] <def:spd>
 
-  An SPD matrix is invertible, because $0$ is not an eigenvalue. An SPSD
+  An SPD matrix is invertible, because $0$ is not an eigenvalue.#extra An SPSD
   matrix may be singular: it may have one or more eigenvalues equal to
   zero. The eigenvalues are not always easy to compute, so the following
   equivalent characterization, which uses only the quadratic form, is
@@ -658,7 +658,7 @@
     $x^T A x >= 0$ for every $x in RR^n$.
   ] <prop:spd-quadratic-form>
 
-  #proof[
+  #proof(extra: true)[
     We prove the SPD case; the SPSD case is the same with $>$ replaced by
     $>=$. If all eigenvalues are positive, then $lambda_min > 0$, and the
     lower bound of @thm:quadratic-form-bounds gives
@@ -675,7 +675,7 @@
   easier one to use. Both make clear that every SPD matrix is also SPSD,
   while the converse is false. A symmetric matrix that has both positive
   and negative eigenvalues, so that its quadratic form takes both signs, is
-  called _indefinite_.
+  called _indefinite_.#extra
 
   #example(title: "Checking definiteness")[
     Diagonal matrices are the easiest case, since their eigenvalues are the
@@ -719,7 +719,7 @@
 
   For example, with $A = [1, 2] in RR^(1 times 2)$ we get
   $A A^T = [5]$ and $A^T A = mat(1, 2; 2, 4)$, whose eigenvalues are $5$
-  and $0$: the second product is SPSD and singular.
+  and $0$: the second product is SPSD and singular.#extra
 
   === Structure is valuable
 
