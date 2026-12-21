@@ -33,6 +33,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-9_transcript_raw.txt | — | gradient method for general f: step neither too long nor too short (1/k^2 vs 1/k); closed-form line search for low-degree polynomials; exact line search local rate (Hessian at x*); approximate line search with inner tolerance eps*||g_k|| (proof); Armijo condition, convergence with non-vanishing steps (proof); Wolfe / strong Wolfe; m1 < 1/2; existence of Armijo-Wolfe steps (idea); Armijo-Wolfe line search and its catch; backtracking; six-hump camel demo | 18-line-search-methods (new) | 2026-12-21 |
 | opt-10_transcript_raw.txt | — | backtracking needs steps bounded away from 0; Lipschitz f <-> bounded gradient; L-smooth (Lipschitz gradient) <-> Hessian eigenvalues in [-L, L]; chain rule for tomography; Armijo-Wolfe steps >= (1-m2)/L; strong convexity (tau-convex: f - tau/2 ||x||^2 convex, Hessian >= tau I); linear rate with kappa = L/tau (local), m1/m2 trade-off; demos (six-hump camel, multimodal function, Rosenbrock): conditioning matters; ML avoids line searches (cost, wasted gradients, non-monotone); fixed step 1/L, decrease ||g||^2/(2L), O(1/k) rate, O(1/k^2) optimal / lower bound | 18-line-search-methods (extended), 17 (marker) | 2026-12-21 |
 | opt-11_transcript_raw.txt | — | fixed step recap (why, 1/L, sublinear, lower bound 1/sqrt eps); tau-convex: fixed step 2/(L+tau), linear rate (kappa-1)/(kappa+1) in distance (MVT on gradient); demos fixed vs exact step (eigenvalues 4/8, 2/200, divergence above 2/L); better directions: angle with anti-gradient, 45-degree parody, Zoutendijk theorem; Newton direction from second-order model, unit step, root-finding view; descent if Hessian PD, cos >= tau/L, globalized Newton; local quadratic convergence n-D; unit step eventually accepted (m1 < 1/2), two phases, first-phase bound; demos camel, Rosenbrock, multimodal | 18-line-search-methods (extended), 19-newtons-method (new) | 2026-12-21 |
+| opt-12_transcript_raw.txt | — | Newton caveats (n^2 memory, n^3 per iteration, non-PD Hessian); Newton = gradient method in space y = Q^(1/2) x; Hessian modification H + eps I (2-norm closest), eigenvalue clipping (Frobenius), modified Cholesky, demos; trust region (slides only); Dennis–Moré condition; quasi-Newton axioms, secant equation, Wolfe => s^T y > 0; DFP/BFGS, Sherman–Morrison–Woodbury, inverse update O(n^2); BFGS demos (Rosenbrock, camel, multimodal); L-BFGS O(kn), keep newest pairs | 19-newtons-method (extended), 20-quasi-newton-methods (new) | 2026-12-21 |
 
 ## Notes
 
@@ -663,3 +664,32 @@ changes to the book (chapters split, merged or moved).
   motivation for better directions). Second demo function heard as "Huxley"
   (earlier "Buckley"); still unnamed in book. Announced: Newton caveats next
   (non-PD Hessian, cost).
+- opt-12: ch. 19 extended with four sections after Numerical Experiments
+  (Hidden Costs; Newton as Gradient Method in Disguise, with fig:nm-metric,
+  visually checked; Modifying the Hessian; Trust Region Methods); #extra
+  removed from "quadratic in one step" and from the Cholesky cost sentence
+  (now lectured); final important-box and abstract updated. New ch. 20
+  "Quasi-Newton Methods" (placed after Newton; distinct syllabus item).
+  Corrections: Cholesky cost heard "n cubed 6" -> book n^3/3 flops;
+  Dennis–Moré "divide by the norm of the matrix" -> norm of d_k; "second
+  equation" -> secant equation; "scalar product may not be 0" -> may not be
+  positive; BFGS correction called "rank 1" then "rank 2" (it is rank two);
+  MVT "somewhere in the middle the Hessian" -> averaged Hessian (integral
+  form, as opt-11). Reconstructions: DFP/BFGS formulas (slides, not dictated;
+  standard formulas, weighted Frobenius norm stated as extra); trust-region
+  optimality conditions (slide flashed: (H + lambda I) d = -g, PSD; lambda >=
+  0 and complementarity added); demo of Hessian modification on the
+  ill-conditioned function (Rosenbrock presumably): delta always 0; BFGS code
+  core reconstructed in Octave (lecture showed BFGS.m: d = -B g, AW line
+  search, s, y, update) and not run (Octave not installed); BFGS multimodal
+  outcome not stated ("no point for guessing"): book says only it need not
+  follow Newton. Lecturer's simplified L-BFGS view B = I + sum (v w^T + w v^T)
+  is exact with v = s_i, w = u_i (book shows it), two-loop recursion added as
+  extra. Book adds (extra): cost numbers for n = 1e5 (40 GB, 3e14 flops),
+  ex:nm-indefinite, proof of prop:nm-shift-optimal, clipping example numbers,
+  angle bound delta/(2L + delta), trust-region existence / radius update /
+  limiting cases, 1-D secant link, proof of prop:qn-wolfe-curvature, SMW
+  proof, proof of prop:qn-bfgs-properties, ex:qn-bfgs-quadratic (Q =
+  diag(1,4), numbers checked with sympy; n-step termination statement), DFP
+  name, skip update with backtracking, alg:qn-lbfgs. Announced: ideas for
+  LLM-scale problems beyond L-BFGS (k = 10 too much, k = 1 too extreme).
