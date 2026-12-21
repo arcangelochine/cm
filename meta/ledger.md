@@ -40,6 +40,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-16_transcript_raw.txt | — | constrained optimization: indicator function (why not), epigraph form, empty feasible sets, local minimum with constraints, interior/boundary; tangent cone and necessary condition; convex sets (hull, epigraph, sublevel sets, algebra, PSD cone, operations); feasible directions; sufficiency for convex problems; counterexamples; constraints g(x) <= 0, h(x) = 0 (affine equalities), no max trick; half-spaces, hyperplanes, polyhedra, polytopes, emptiness as hard as LP; linear equality constraints: cone = ker A, grad f = A^T mu (multipliers), elimination of variables | 23-optimality-conditions-for-constrained-optimization (new), 13 (two #extra removed, xref) | 2026-12-21 |
 | opt-17_transcript_raw.txt | — | active constraints; first-order feasible direction cone, T ⊆ D, ball∩hyperplane counterexample, constraint qualification (linear, Slater); Farkas' lemma; KKT conditions (gradient condition, complementary slackness), KKT theorem; not sufficient (outside of ball), sufficient for convex; Lagrangian, second order (flash); Lagrangian relaxation, lower bounds, dual function concave, supergradient = constraint values, strong duality, primal recovery, primal vs dual methods, shadow prices; LP dual; QP duals (closest point, general convex QP); conic programs (SOCP, SDP) | 23-optimality-conditions-for-constrained-optimization (extended), 24-lagrangian-duality (new), 13 (xref) | 2026-12-21 |
 | opt-18_transcript_raw.txt | — | restriction to linear constraints / quadratic objective; tangent cone of a polyhedron = active rows; equality-constrained QP = KKT linear system (symmetric indefinite, unboundedness), range-space (few constraints) and null-space (many constraints) solution; primal active-set method (guess/check/repair, ratio test, negative multiplier drop, finite termination, exponential worst case); box-constrained QP (L/U/F sets, unconstrained subproblem on free variables, multipliers from gradient signs, start u/2); instance generator, experiments (conditioning irrelevant, iterations ~ optimal active set size), Cholesky updating O(n^2) | 25-active-set-methods-for-quadratic-programs (new) | 2026-12-21 |
+| opt-19_transcript_raw.txt | — | first-order constrained methods; phase 0 / bootstrapping (slack QP, feasibility vs optimization); projected gradient on the first-order feasible direction cone (projection QP, d = 0 iff KKT, Zoutendijk sketch); box constraints (componentwise projection, exact step, max step, PG-BCQP experiments: conditioning and interior optimum hurt); easy projections (ball, simplex); Goldstein projection (ball, PSD cone, fixed 1/L, slower in practice); Rosen projection (equalities, closed formula, active-set, simplex method); Frank–Wolfe (LMO, min-cost flow, descent, FW gap / lower bound, slow, pairwise/away-step, trust-region stabilization) | 26-projected-gradient-and-frank-wolfe-methods (new) | 2026-12-21 |
 
 ## Notes
 
@@ -829,3 +830,30 @@ changes to the book (chapters split, merged or moved).
   (activeSetBCQP, generator, solveBCQP checker) shown but not dictated: not
   reproduced. Uncertain: "maybe MIRAS is faster" (probably an iterative
   solver; omitted); "taboo" code parameter not discussed (omitted).
+- opt-19: new ch. 26 "Projected Gradient and Frank–Wolfe Methods" (label
+  prefix `pg-`; projected gradient and Frank–Wolfe are separate syllabus items
+  but share the projection theme, so one chapter; the remaining "last two
+  algorithms" may need another chapter). Phase 0 (bootstrapping) placed here,
+  not in ch. 25 (general principle). Lecturer's "unnamed" method (projection
+  of -grad on the first-order feasible direction cone) kept as the main
+  projected gradient; Goldstein and Rosen as variants. Corrections: lecturer
+  said Goldstein "is not monotone" -> book: not built as descent, can increase
+  f with large steps, but with alpha <= 1/L it is monotone (extra); Rosen stop
+  "multipliers positive" -> nonnegative; lecturer's FW model first written
+  without the gradient (self-fixed). Lecturer's convergence claim for the cone
+  method via Zoutendijk kept as a sketch; extra remark on zigzagging /
+  epsilon-active sets. Lecturer left "d = 0 => optimal" as exercise: proof
+  (both directions + descent identity g^T d = -||d||^2) written as extra.
+  Extra: ex:pg-phase-zero (x <= -1, x >= 1), ex:pg-box (Q = [2 1;1 1], q =
+  (-2,-0.5), u = (2,1): PG solves in 2 its; Goldstein 1/L 10 its to 1e-6; FW
+  zigzag table, gap 4e-4 after 5000 its; trust region t = 0.25/0.1/0.01 ->
+  2/6/50 its, t = 0.5 no help; all checked with numpy), Rosen formula and
+  proof, PSD-cone projection by eigenvalue clipping, Goldstein rate constants,
+  FW O(LD^2/k) rate. Demo numbers kept: PG-BCQP n = 100 cond ~1000 40% active
+  ~400 its; interior + well conditioned 5 its; interior + same conditioning
+  ~2x; 90% faster; PG 150 vs Goldstein > 1000 on another instance; FW
+  stabilized t in 0.2..0.01 better, 0.001 worse. Uncertain: generator
+  parameters "0, 1" and "0.4 and 0.99" (only results used); "largest
+  eigenvalue 0.09"; FW "6e-6 optimal gap" before stabilization (not used).
+  Codes (PG-BCQP with Goldstein option, FW-BCQP with trust radius) shown, not
+  dictated: not reproduced.

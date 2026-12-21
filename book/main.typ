@@ -44,6 +44,7 @@
 #include "chapters/23-optimality-conditions-for-constrained-optimization.typ"
 #include "chapters/24-lagrangian-duality.typ"
 #include "chapters/25-active-set-methods-for-quadratic-programs.typ"
+#include "chapters/26-projected-gradient-and-frank-wolfe-methods.typ"
 
 // Appendices (mathematical background the lectures take for granted).
 // #show: appendix
