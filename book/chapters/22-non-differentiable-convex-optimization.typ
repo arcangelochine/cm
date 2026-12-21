@@ -6,16 +6,17 @@
   Gradients may be too expensive, as in machine learning, where the
   objective is a sum over billions of data and mini-batch gradients
   replace the true one; or they may not exist, as with the 1-norm used
-  to obtain sparse models. On non-differentiable functions, gradient,
-  conjugate gradient and BFGS methods stall or reach the minimum
-  without recognizing it. The right replacement of the gradient is the
-  subgradient, which gives a linear lower bound of the function; the
-  set of all subgradients, the subdifferential, characterizes optimality
-  and directional derivatives. A single subgradient need not give a
-  descent direction, but it always points towards the minimizers. The
-  chapter ends with what is lost: lower complexity bounds show that
-  non-differentiable problems are much harder, the norm of the
-  subgradient is no stopping test, and fixed step sizes fail.
+  to obtain sparse models. On non-differentiable functions, smooth
+  methods reach the minimum without recognizing it. The replacement of
+  the gradient is the subgradient, a global linear lower bound; the
+  subdifferential characterizes optimality. Lower complexity bounds,
+  the lack of descent and stopping tests, and the failure of fixed
+  steps show why these problems are harder. The chapter then presents
+  the algorithms: the subgradient method with diminishing or Polyak
+  step sizes, slow but optimal; smoothing, which exploits a known
+  structure; and cutting-plane and bundle methods, which store
+  subgradients in a piecewise-linear model and obtain a certified
+  stopping test.
 ]
 
 #chapter(title: "Non-Differentiable Convex Optimization",
@@ -252,6 +253,23 @@
   differentiable wherever some $w_i = 0$, which is exactly where we hope
   the solution lies.
 
+  Why not penalize the zero norm directly? Because the resulting problem
+  is heavily non-convex: deciding which weights are zero is a
+  combinatorial choice, and an exact solution requires mixed-integer
+  optimization, where variables are forced to take integer values.
+  Solving mixed-integer problems with $10 thin 000$ integer variables is
+  already a very good result, so networks with billions of weights are
+  far out of reach. Combinatorial optimization is a field of its own,
+  and this book does not treat it. In practice, a common heuristic is
+  to train the network with a 1-norm penalty, so that many weights
+  become very small; then to prune the weights below a threshold, which
+  must be chosen; and finally to train the smaller network again. There
+  is a further subtlety. Removing isolated weights gives a sparser
+  network, but on a GPU it does not run faster. What helps is
+  _structured pruning_: removing all the weights that enter a node, so
+  that the whole node disappears. This makes the problem even more
+  complicated.
+
   == Smooth Methods on a Non-Differentiable Function <sec:nd-failure>
 
   Is non-differentiability really a problem? Let us try. Take a linear
@@ -315,7 +333,13 @@
   place, where it is told again to go away. The method expects a
   gradient equal to zero at the minimum, which would tell it to stop.
   It never gets one, so it keeps bouncing around the optimum forever,
-  without being able to stop. BFGS is in fact surprisingly efficient
+  without being able to stop. The ping-pong also shows in the numbers of
+  the method. The quantity $rho_k = 1 \/ (y_k^T s_k)$ of
+  @sec:qn-bfgs-method becomes huge: the curvature $y_k^T s_k$ is still
+  positive, as it must be, but it is of the order of $10^(-23)$, which
+  is zero for all practical purposes. The run finally ends because of
+  this numerical breakdown, not because the method recognizes the
+  minimum. BFGS is in fact surprisingly efficient
   on non-differentiable functions: it finds the minimum. It just does
   not know that it has found it.
 
@@ -841,4 +865,585 @@
   Algorithms that work despite all this exist, although they are not
   very efficient, as the lower bounds predict. They are the subject of
   what follows.
+
+  == The Subgradient Method <sec:nd-subgradient-method>
+
+  The simplest algorithm takes the gradient method and replaces the
+  gradient with the one subgradient the oracle gives. We have seen that
+  this cannot work with a fixed step size, and that minus a subgradient
+  need not be a descent direction. So the method needs two changes:
+  the step sizes must go to zero, and since $f$ may increase from one
+  iteration to the next, we must remember the best point found so far.
+
+  #algorithm(title: "Subgradient method")[
+    Given a starting point $x_0$ and step sizes $alpha_0, alpha_1, dots
+    > 0$:
+    + For $k = 0, 1, 2, dots$: compute $f(x_k)$ and a subgradient $g_k in partial f(x_k)$.
+    + If $g_k = 0$, stop: $x_k$ is optimal (@thm:nd-optimality).
+    + Update the record value $f_k^"best" = min(f(x_0), dots, f(x_k))$ and the point $x_k^"best"$ where it is attained.
+    + Set $x_(k+1) = x_k - alpha_k g_k$.
+    + Stop after a given number of iterations and return $x_k^"best"$.
+  ] <alg:nd-subgradient>
+
+  There is no line search: $alpha_k$ is decided in advance, or by a
+  formula, because along $-g_k$ there may be no decrease to search for.
+  Two choices of step size lead to a convergent method.
+
+  The first one uses step sizes that are _diminishing and square
+  summable_:
+  $ alpha_k > 0, quad sum_(k=0)^oo alpha_k = oo, quad
+    sum_(k=0)^oo alpha_k^2 < oo, $ <eq:nd-diminishing>
+  for instance $alpha_k = a \/ (k + 1)$ with a constant $a > 0$. The
+  first condition says that the steps are not too short: their total
+  length is infinite, so the method can travel any distance to reach a
+  minimizer. The second condition says that they become short quickly
+  enough, so that the zigzag around the minimizer of
+  @prop:nd-fixed-step dies out. This rule has very few parameters to
+  tune, often just one, such as $a$.
+
+  The second one is the _Polyak step size_
+  $ alpha_k = (f(x_k) - f^*) / norm(g_k)^2 , $ <eq:nd-polyak>
+  which is the middle of the interval of step sizes that bring us
+  closer to $x^*$ in @prop:nd-distance. It needs the optimal value
+  $f^*$, which is rarely known. In practice $f^*$ is replaced by a
+  target value, for instance $f_k^"best" - delta_k$, and the margin
+  $delta_k > 0$ is decreased when the method stops making
+  progress.#extra This version has a few more parameters to tune, but it
+  usually works better.
+
+  #theorem(title: "Convergence of the subgradient method", extra: true)[
+    Let $f: RR^n -> RR$ be convex with a minimizer $x^*$, let
+    $f^* = f(x^*)$ and $R = norm(x_0 - x^*)$, and assume that every
+    subgradient computed by @alg:nd-subgradient has norm at most $L$
+    (this holds if $f$ is $L$-Lipschitz). Then for every $k$
+    $ f_k^"best" - f^* <= (R^2 + L^2 sum_(i=0)^k alpha_i^2)
+      / (2 sum_(i=0)^k alpha_i) . $ <eq:nd-subgradient-bound>
+    Consequently:
+    + with step sizes satisfying @eq:nd-diminishing, $f_k^"best" -> f^*$;
+    + with a fixed step size $alpha$, $f_k^"best" - f^*$ is eventually at most about $L^2 alpha \/ 2$, and need not go to zero;
+    + with the Polyak step size @eq:nd-polyak, $f_k^"best" - f^* <= L R \/ sqrt(k + 1)$.
+  ] <thm:nd-subgradient>
+
+  #proof(extra: true)[
+    The idea is to follow the distance from $x^*$, as in
+    @prop:nd-distance. Expanding the square and using
+    $g_i^T (x_i - x^*) >= f(x_i) - f^*$ (@prop:nd-distance) and
+    $norm(g_i) <= L$ gives, for every $i$,
+    $ norm(x_(i+1) - x^*)^2 <= norm(x_i - x^*)^2
+      - 2 alpha_i (f(x_i) - f^*) + alpha_i^2 L^2 . $ <nonum-eq>
+    We add these inequalities for $i = 0, dots, k$. The distances
+    telescope, and the left-hand side is non-negative, so
+    $ 2 sum_(i=0)^k alpha_i (f(x_i) - f^*) <= R^2
+      + L^2 sum_(i=0)^k alpha_i^2 . $ <nonum-eq>
+    Each $f(x_i) - f^*$ is at least $f_k^"best" - f^*$, so the left-hand
+    side is at least $2 (f_k^"best" - f^*) sum_(i=0)^k alpha_i$, and
+    dividing gives @eq:nd-subgradient-bound. With @eq:nd-diminishing,
+    the numerator stays bounded and the denominator goes to infinity,
+    which proves the first claim. With $alpha_i = alpha$, the right-hand
+    side is $R^2 \/ (2 (k+1) alpha) + L^2 alpha \/ 2$, which tends to
+    $L^2 alpha \/ 2$. For the Polyak step, we use the first inequality
+    with the exact value of $alpha_i$ instead of the bound $L$: the last
+    two terms combine into $-(f(x_i) - f^*)^2 \/ norm(g_i)^2 <=
+    -(f(x_i) - f^*)^2 \/ L^2$. Adding as before gives
+    $sum_(i=0)^k (f(x_i) - f^*)^2 <= L^2 R^2$. Each term is at least
+    $(f_k^"best" - f^*)^2$, so
+    $(k + 1) (f_k^"best" - f^*)^2 <= L^2 R^2$.
+  ]
+
+  In other words, the subgradient method converges, but slowly. With the
+  Polyak step size, an $epsilon$-optimal record value is guaranteed
+  after about $(L R \/ epsilon)^2$ iterations, which is exactly the lower
+  bound of @tab:nd-lower-bounds: for general Lipschitz functions, no
+  method that uses one subgradient per iteration can do better in the
+  worst case. With $alpha_k = a \/ (k + 1)$, the sum of the $alpha_k$
+  grows only like $log k$, and so does the denominator of
+  @eq:nd-subgradient-bound: the guarantee is much weaker, although the
+  method often behaves better in practice.#extra
+
+  #example(title: "Diminishing steps on the absolute value", extra: true)[
+    Take $f(x) = abs(x)$, $x_0 = 0.7$ and $alpha_k = 1 \/ (k + 1)$. The
+    subgradient is the sign of $x_k$, so the iterates are
+    $ 0.7, quad -0.3, quad 0.2, quad -0.133, quad 0.117, quad -0.083,
+      quad 0.083, quad -0.060, quad 0.065 . $ <nonum-eq>
+    The method crosses the minimizer at every step, as with a fixed step
+    size (@prop:nd-fixed-step), but now the amplitude of the zigzag
+    shrinks, because the steps shrink. The values $f(x_k) = abs(x_k)$
+    are not monotone: the last step goes from $0.060$ to $0.065$. This
+    is why the method keeps the record value. With the Polyak step
+    size, which knows $f^* = 0$, the first step is
+    $alpha_0 = 0.7$ and reaches $x_1 = 0$ at once.
+  ] <ex:nd-diminishing>
+
+  Slow convergence is not always a problem. In machine learning, a
+  low accuracy is usually enough, and the subgradient method (in its
+  stochastic version, @sec:nd-stochastic) is widely used there. When we
+  need accurate solutions, we must do better.
+
+  === Deflected subgradients
+
+  As for the gradient method (@sec:dg-deflection), a first improvement
+  is to look not only at the current subgradient, but also at the
+  previous direction. The _deflected subgradient method_ (also called
+  conjugate subgradient method) uses
+  $ d_k = gamma_k g_k + (1 - gamma_k) d_(k-1), quad
+    x_(k+1) = x_k - alpha_k d_k, $ <eq:nd-deflected>
+  with $d_0 = g_0$ and a deflection parameter $gamma_k in (0, 1]$. It is
+  important that $d_k$ is a convex combination of $g_k$ and $d_(k-1)$,
+  and so, going back, of all the subgradients $g_0, dots, g_k$
+  collected so far. Such a combination is not a subgradient at $x_k$ in
+  general, but it behaves like an approximate one, because the earlier
+  subgradients were computed at nearby points. Now there are two
+  quantities to choose: the step size $alpha_k$, and how much to
+  deflect, $gamma_k$, which plays the role of the momentum parameter
+  of the heavy ball method (@sec:dg-heavy-ball). With good choices, the
+  deflected method is faster in practice than the plain one, but it
+  does no miracles.
+
+  == Smoothing <sec:nd-smoothing>
+
+  The lower bounds of @tab:nd-lower-bounds are a property of the class
+  of functions: if all we know is that $f$ is $L$-Lipschitz and we see
+  it only through a black box, no algorithm can need fewer than about
+  $1 \/ epsilon^2$ iterations. But often we know more. We know why $f$
+  is non-differentiable, and exactly how. This section shows how this
+  knowledge can be used to replace $f$ with a smooth approximation.
+
+  === Functions defined by a maximum
+
+  Consider the absolute value. It can be written in a strange way, as
+  the optimal value of an optimization problem:
+  $ abs(x) = max_(-1 <= z <= 1) x z . $ <nonum-eq>
+  Let us check it. If $x > 0$, the product $x z$ is largest for $z = 1$,
+  and the maximum is $x$. If $x < 0$, the best choice is $z = -1$, and
+  the maximum is $-x$. In both cases we get $abs(x)$. If $x = 0$, every
+  $z$ gives $0$.
+
+  The absolute value is not the only function of this kind. We consider
+  functions of the form
+  $ f(x) = max_(z in Z) z^T A x , $ <eq:nd-max-form>
+  where $A in RR^(m times n)$ and $Z subset RR^m$ is a non-empty,
+  convex and compact set. The function inside the maximum is bilinear:
+  linear in $x$ for fixed $z$, and linear in $z$ for fixed $x$. For
+  the absolute value, $m = n = 1$, $A = 1$ and $Z = [-1, 1]$. Another
+  example is the 1-norm: $norm(x)_1 = max_(norm(z)_oo <= 1) z^T x$,
+  with $A = I$, since the best choice is $z_i = sign(x_i)$.#extra Every
+  function of the form @eq:nd-max-form is convex, because it is the
+  maximum of a family of linear functions of $x$. We assume that the
+  inner problem, maximizing over $z$ for a given $x$, can be solved
+  efficiently, as it can for the absolute value.
+
+  The solution of the inner problem gives us a subgradient for free.
+
+  #proposition(title: "Subgradients of a maximum (Danskin)")[
+    Let $f$ be as in @eq:nd-max-form, and let $z(x)$ be a maximizer of
+    the inner problem at $x$. Then $A^T z(x) in partial f(x)$.
+    Moreover, every subgradient of $f$ at $x$ is obtained in this way,
+    so $f$ is differentiable at $x$ if the inner problem has a unique
+    maximizer.
+  ] <prop:nd-danskin>
+
+  #proof(extra: true)[
+    For the first claim, we check the subgradient inequality
+    @eq:nd-subgradient. For any $y in RR^n$, the point $z(x)$ is
+    feasible for the inner problem at $y$, so
+    $ f(y) >= z(x)^T A y = z(x)^T A x + z(x)^T A (y - x)
+      = f(x) + (A^T z(x))^T (y - x) . $ <nonum-eq>
+    The second claim, that these vectors exhaust $partial f(x)$, is
+    a classical theorem whose proof is omitted. If the maximizer is
+    unique, the subdifferential has one element only, and a convex
+    function with a single subgradient at $x$ is differentiable there.
+  ]
+
+  For the absolute value, $A = 1$ and the maximizer is $z(x) = 1$ for
+  $x > 0$ and $z(x) = -1$ for $x < 0$: exactly the derivative. At
+  $x = 0$, every $z in [-1, 1]$ is a maximizer, and the proposition
+  gives the whole subdifferential $[-1, 1]$, as we know
+  (@ex:nd-abs). So the points where $f$ is non-differentiable are
+  exactly the points where the inner problem has several solutions.
+  These points are few. One can prove that a convex function is
+  differentiable everywhere except on a set of measure zero (the proof
+  is beyond this book): the absolute value fails only at $0$. The
+  trouble is that minimizers tend to lie precisely there.
+
+  === Smoothing the maximum
+
+  Since the trouble comes from multiple solutions of the inner problem,
+  let us change the inner problem so that its solution is always
+  unique. The simplest way is to add a strictly concave term to the
+  function we maximize. For a parameter $mu > 0$ we define the
+  _smoothed function_
+  $ f_mu (x) = max_(z in Z) { z^T A x - mu / 2 norm(z)^2 } .
+  $ <eq:nd-smoothed>
+  This change has three effects. First, for $mu = 0$ we get $f$ back,
+  and for small $mu$ we expect $f_mu$ to be close to $f$. Second, the
+  function inside the maximum is now strictly concave in $z$, so the
+  maximizer $z_mu (x)$ is unique for every $x$, and $f_mu$ is
+  differentiable everywhere. Third, $f_mu$ is not only differentiable,
+  but $L$-smooth, with a constant that depends on $mu$. The following
+  theorem makes these three effects precise.
+
+  #theorem(title: "Smoothing")[
+    Let $f$ be as in @eq:nd-max-form, $mu > 0$, and
+    $D = max_(z in Z) norm(z)^2 \/ 2$. Then $f_mu$ in
+    @eq:nd-smoothed is convex and differentiable, with
+    $nabla f_mu (x) = A^T z_mu (x)$, and its gradient is Lipschitz
+    continuous with constant $L_mu = norm(A)_2^2 \/ mu$. Moreover, for
+    every $x$,
+    $ f_mu (x) <= f(x) <= f_mu (x) + mu D . $ <eq:nd-smoothing-bounds>
+  ] <thm:nd-smoothing>
+
+  #proof[
+    We prove the bounds @eq:nd-smoothing-bounds. The first is clear:
+    $f_mu$ maximizes the same bilinear function as $f$ minus a
+    non-negative term, so its maximum cannot be larger. For the second,
+    let $z(x)$ be a maximizer for $f$. It is feasible for the problem in
+    @eq:nd-smoothed, so
+    $f_mu (x) >= z(x)^T A x - mu / 2 norm(z(x))^2 >= f(x) - mu D$.#extra
+    The formula for the gradient follows from @prop:nd-danskin, applied
+    with a unique maximizer; the value of the Lipschitz constant needs a
+    longer argument, which is omitted.
+  ]
+
+  In other words, $f_mu$ is a smooth function that stays below $f$, and
+  never more than $mu D$ below it. The constant $D$ depends on $Z$; it
+  can be hard to estimate in general, but for the absolute value it is
+  $1 \/ 2$. The following example shows what the smoothing does.
+
+  #example(title: "Smoothing the absolute value")[
+    For $f(x) = abs(x)$ we must maximize $x z - mu z^2 \/ 2$ over
+    $z in [-1, 1]$. Without the constraint, the maximizer would be
+    $z = x \/ mu$, where the derivative $x - mu z$ vanishes. If
+    $abs(x) <= mu$, this point lies in $[-1, 1]$; otherwise the best
+    feasible point is the nearest endpoint, $z = sign(x)$. Substituting,
+    $ f_mu (x) = cases(
+      x^2 \/ (2 mu) & "if" abs(x) <= mu ",",
+      abs(x) - mu \/ 2 & "if" abs(x) > mu "." ) $ <eq:nd-huber>
+    Far from $0$, $f_mu$ is the absolute value shifted down by $mu \/ 2$;
+    near $0$, the kink is replaced by a small parabola
+    (@fig:nd-smoothing). The derivative is $x \/ mu$ in $[-mu, mu]$ and
+    $sign(x)$ outside, so it is continuous. It goes from $-1$ to $1$
+    while $x$ goes from $-mu$ to $mu$: the slope of the derivative, and
+    so the Lipschitz constant of $f'_mu$, is $1 \/ mu$. This function is
+    known in statistics as the Huber function.#extra
+  ] <ex:nd-huber>
+
+  #let hub(x, m) = if calc.abs(x) <= m { x * x / (2 * m) } else {
+    calc.abs(x) - m / 2 }
+  #figure(diagram(plot.plot(..fig-plot-style, x-label: $x$,
+    y-label: $f$, x-min: -1.5, x-max: 1.5, y-min: 0, y-max: 1.5,
+    x-tick-step: 0.5, y-tick-step: 0.5, legend: "inner-north", {
+      plot.add(domain: (-1.5, 1.5), samples: 3, x => calc.abs(x),
+        style: (stroke: fig-colors.primary + 1pt), label: $abs(x)$)
+      plot.add(domain: (-1.5, 1.5), samples: 121, x => hub(x, 0.5),
+        style: (stroke: fig-colors.secondary + 1pt),
+        label: [$f_mu$, $mu = 0.5$])
+      plot.add(domain: (-1.5, 1.5), samples: 121, x => hub(x, 0.2),
+        style: (stroke: fig-colors.tertiary + 1pt),
+        label: [$f_mu$, $mu = 0.2$])
+    })), caption: [The absolute value and its smoothed versions
+  @eq:nd-huber. Outside $[-mu, mu]$ each smoothed function is
+  $abs(x) - mu \/ 2$; inside, the kink becomes a parabola. A smaller
+  $mu$ gives a closer approximation, but a sharper bend, that is, a
+  derivative that changes faster.]) <fig:nd-smoothing>
+
+  === The price of smoothing
+
+  Now we can minimize $f_mu$ with a method for smooth functions, for
+  instance the accelerated gradient method (@sec:dg-accelerated), which
+  needs a number of iterations of the order of $1 \/ sqrt(epsilon)$
+  instead of $1 \/ epsilon^2$. But there is a catch: $f_mu$ is not the
+  function we want to minimize. Two requirements pull $mu$ in opposite
+  directions.
+
+  On one side, $mu$ must be small. By @eq:nd-smoothing-bounds, the
+  minimizer of $f_mu$ is a good approximate minimizer of $f$ only up to
+  the error $mu D$. If $f_mu$ differs from $f$ by $10$ and we want an
+  error of $10^(-5)$, minimizing $f_mu$ is useless, however accurately
+  we do it. So $mu$ must be of the same order as the accuracy
+  $epsilon$ we want. On the other side, the Lipschitz constant of the
+  gradient is $L_mu = norm(A)_2^2 \/ mu$, which grows as $mu$ shrinks.
+  Choosing $mu = 10^(-20)$, to be safe, gives a constant of the order of
+  $10^(20)$, and the methods for $L$-smooth functions become hopeless,
+  because their number of iterations grows with $L$.
+
+  Putting the two together: with $mu$ of the order of $epsilon$, the
+  constant $L_mu$ is of the order of $1 \/ epsilon$. The accelerated
+  gradient method needs about $sqrt(L_mu R^2 \/ epsilon)$ iterations,
+  and this is of the order of $sqrt(1 \/ epsilon^2) = 1 \/ epsilon$.
+  More precisely, take $mu = epsilon \/ (2 D)$ and minimize $f_mu$ to
+  accuracy $epsilon \/ 2$. Since $f_mu <= f$, the minimum value of
+  $f_mu$ is at most $f^*$, so by @eq:nd-smoothing-bounds
+  $f(x) - f^* <= f_mu (x) - min f_mu + mu D <= epsilon$. By the bound of
+  @thm:dg-accelerated, this takes at most about
+  $2 sqrt(2 D) norm(A)_2 R \/ epsilon$ iterations, where $R$ is the
+  distance from $x_0$ to a minimizer of $f_mu$.#extra
+
+  #important-box[
+    Smoothing trades accuracy against smoothness: the smoothing
+    parameter $mu$ must be of the order of the desired accuracy
+    $epsilon$, which makes the Lipschitz constant of the gradient of the
+    order of $1 \/ epsilon$. The result is a method that needs about
+    $1 \/ epsilon$ iterations: worse than the $1 \/ sqrt(epsilon)$ of
+    truly smooth functions, but much better than the $1 \/ epsilon^2$ of
+    the black-box lower bound, which smoothing escapes because it uses
+    the structure @eq:nd-max-form of $f$.
+  ]
+
+  For $epsilon = 10^(-4)$, these are $10^4$ iterations instead of
+  $10^8$. Experiments confirm this behavior. The smoothed method
+  reaches a relative gap of $10^(-4)$ in about $10^4$ iterations, and
+  $10^(-6)$ in about $10^6$ iterations, which is the $1 \/ epsilon$
+  behavior. A well tuned subgradient method is typically just as fast
+  to reach $10^(-4)$, but it is rarely able to go much beyond it; the
+  smoothed method gets to $10^(-6)$ if we can afford a million
+  iterations.
+
+  == Cutting-Plane Methods <sec:nd-cutting-plane>
+
+  As long as we use the subgradients one at a time, fast convergence is
+  impossible. A subgradient carries even less information than a
+  gradient, and with gradients, convergence is already slow unless $f$
+  is $L$-smooth and $tau$-convex. The gradient method uses each
+  gradient once and throws it away. Better methods have memory: the
+  conjugate gradient method keeps the previous direction, which
+  combines the previous gradients, and BFGS keeps a matrix built from
+  all of them. Memory helps. But we cannot build a Hessian
+  approximation for a function that is not even differentiable once.
+  What can we store instead?
+
+  === The cutting-plane model
+
+  The key fact holds only for convex functions. By the definition
+  @eq:nd-subgradient, a subgradient $g$ at $x_i$ gives a linear
+  function $f(x_i) + g^T (z - x_i)$ that lies below $f$ everywhere, not
+  only near $x_i$. Such a function is called a _cut_. If we have two
+  cuts, $f$ lies above both of them, so it lies above their maximum;
+  the same holds for three cuts, or for a thousand. So we store all the
+  cuts.
+
+  #definition(title: "Cutting-plane model")[
+    Let $f: RR^n -> RR$ be convex, and let the _bundle_
+    $cal(B) = {(x_i, f(x_i), g_i) : i = 1, dots, k}$ collect points,
+    their function values and one subgradient $g_i in partial f(x_i)$
+    for each. The _cutting-plane model_ of $f$ is
+    $ f_cal(B) (x) = max_(i = 1, dots, k) { f(x_i) + g_i^T (x - x_i) } .
+    $ <eq:nd-cutting-plane-model>
+  ] <def:nd-cutting-plane-model>
+
+  The model is a piecewise-linear convex function with
+  $f_cal(B) (x) <= f(x)$ for every $x$, and $f_cal(B) (x_i) = f(x_i)$ at
+  the points of the bundle (@fig:nd-cutting-plane). It is a much
+  cruder model than the quadratic ones of Newton's method, but it is a
+  model, and as with Newton's method (@sec:nm-newton) we can minimize
+  it to find the next point. Minimizing the model gives something more:
+  since $f_cal(B) <= f$, its minimum value is a _lower bound_ on the
+  optimal value $f^*$.
+
+  The model is itself non-differentiable, so its minimization seems to
+  bring back the original difficulty. It does not, because it can be
+  written as a _linear program_, an optimization problem with a linear
+  objective and a finite number of linear constraints:
+  $ min_(x in RR^n, v in RR) v quad "subject to" quad
+    v >= f(x_i) + g_i^T (x - x_i), quad i = 1, dots, k .
+  $ <eq:nd-cutting-plane-lp>
+  At a solution, $v$ is as small as the constraints allow, that is,
+  $v = f_cal(B) (x)$. Linear programs are constrained problems, which
+  we have not studied yet. With a few cuts, or even with thousands, they
+  can be solved reliably by existing software, at a cost that is not
+  negligible but is affordable. The model can be unbounded below, for
+  instance when there is a single cut with $g_1 != 0$; in practice the
+  minimization is restricted to a box known to contain a minimizer, or
+  started with enough cuts.#extra
+
+  #algorithm(title: "Cutting-plane method")[
+    Given a tolerance $epsilon > 0$ and an initial bundle $cal(B)$ whose model is bounded below:
+    + Solve @eq:nd-cutting-plane-lp: let $x_(k+1)$ be a minimizer of $f_cal(B)$ and $l_k = f_cal(B) (x_(k+1))$ the lower bound.
+    + Compute $f(x_(k+1))$ and a subgradient $g_(k+1)$, and update the record value $f_k^"best"$.
+    + If $f_k^"best" - l_k <= epsilon$, stop and return the point of the record value.
+    + Add the cut $(x_(k+1), f(x_(k+1)), g_(k+1))$ to $cal(B)$ and repeat.
+  ] <alg:nd-cutting-plane>
+
+  #proposition(title: "Bounds in the cutting-plane method")[
+    In @alg:nd-cutting-plane, $l_k <= f^* <= f_k^"best"$ for every $k$;
+    the lower bounds $l_k$ do not decrease and the record values
+    $f_k^"best"$ do not increase.
+  ] <prop:nd-cutting-plane-bounds>
+
+  #proof[
+    The lower bound $l_k = min f_cal(B)$ is at most $f^*$ because
+    $f_cal(B) <= f$, and $f^* <= f_k^"best"$ because $f_k^"best"$ is a
+    value of $f$. Adding a cut can only increase the maximum in
+    @eq:nd-cutting-plane-model, so the model becomes tighter at each
+    iteration and its minimum cannot decrease. The record value is a
+    minimum over a growing set of values, so it cannot increase.
+  ]
+
+  So the method produces two monotone sequences that enclose the
+  optimal value, and one can prove that both converge to $f^*$ (the
+  proof is omitted). This gives us something we never had before: a
+  stopping test that certifies the accuracy. When the gap
+  $f_k^"best" - l_k$ is at most $epsilon$, the record point is
+  $epsilon$-optimal, because $f^*$ lies between the two bounds. The
+  values $f(x_k)$ alone, by contrast, need not decrease: only the record
+  value does.
+
+  #important-box[
+    For a convex function, every subgradient gives a linear lower bound
+    valid everywhere. Collecting them gives a piecewise-linear model whose
+    minimum is a lower bound on $f^*$; together with the best value
+    found, it encloses $f^*$ and gives a certified stopping test. This
+    is possible only because of convexity.
+  ]
+
+  #example(title: "Cutting planes in one dimension", extra: true)[
+    Let $f(x) = x^2 \/ 2 + abs(x - 1)$. It is non-differentiable at
+    $x = 1$, and its subdifferential there is $[0, 2]$, which contains
+    $0$: so $x^* = 1$ and $f^* = 1 \/ 2$. Start with the cuts at
+    $x = -1$, where $f = 2.5$ and $g = -2$, and at $x = 2.5$, where
+    $f = 4.625$ and $g = 3.5$. The model is the maximum of
+    $0.5 - 2 x$ and $3.5 x - 4.125$, whose minimum is where they cross:
+    $x = 37 \/ 44 approx 0.841$, with lower bound
+    $l approx -1.182$ (@fig:nd-cutting-plane). The next iterations
+    give:
+
+    #align(center, table(
+      columns: 4,
+      align: right,
+      stroke: none,
+      table.hline(),
+      table.header([iteration], [new point], [lower bound $l_k$],
+        [record value]),
+      table.hline(stroke: 0.5pt),
+      [1], [$0.8409$], [$-1.1818$], [$0.5127$],
+      [2], [$1.3040$], [$0.4390$], [$0.5127$],
+      [3], [$1.0136$], [$0.4852$], [$0.5127$],
+      [4], [$0.9942$], [$0.4883$], [$0.5000$],
+      table.hline(),
+    ))
+
+    The lower bounds increase and the record values decrease, and after
+    four iterations the gap is about $0.012$. At iteration 2 the new
+    point is worse than the previous one ($f approx 1.154$), but the
+    new cut improves the model a lot.
+  ] <ex:nd-cutting-plane>
+
+  #figure(diagram(plot.plot(..fig-plot-style, x-label: $x$,
+    y-label: $f$, x-min: -1.5, x-max: 3, y-min: -2, y-max: 6,
+    x-tick-step: 1, y-tick-step: 2, legend: "inner-north", {
+      plot.add(domain: (-1.5, 3), samples: 181,
+        x => x * x / 2 + calc.abs(x - 1),
+        style: (stroke: fig-colors.primary + 1pt), label: $f$)
+      plot.add(((-1.5, 3.5), (37 / 44, -13 / 11), (10.125 / 3.5, 6)),
+        style: (stroke: fig-colors.secondary + 1pt),
+        label: $f_cal(B)$)
+      plot.add(((-1, 2.5), (2.5, 4.625)), mark: "o", mark-size: 0.12,
+        style: (stroke: none),
+        mark-style: (fill: fig-colors.primary, stroke: fig-colors.primary))
+      plot.add(((37 / 44, -13 / 11), (37 / 44, 0.5127)), mark: "o",
+        mark-size: 0.12,
+        style: (stroke: (paint: fig-colors.muted, dash: "dashed")),
+        mark-style: (fill: fig-colors.muted, stroke: fig-colors.muted))
+    })), caption: [The cutting-plane model of
+  @ex:nd-cutting-plane after two cuts. The function $f$ (blue) is
+  known only at the two dots; the cuts there form the piecewise-linear
+  model (red), which lies below $f$ everywhere. The minimum of the
+  model gives the next point and a lower bound on $f^*$ (lower grey
+  dot); the value of $f$ there (upper grey dot) gives a new cut.])
+  <fig:nd-cutting-plane>
+
+  === Why the cutting-plane method is slow
+
+  The method converges, but there are two problems. First, each
+  iteration solves a linear program, which becomes larger as cuts
+  accumulate. Second, and worse, the convergence can be extremely slow:
+  there are examples where the number of iterations grows like a power
+  of $1 \/ epsilon$ whose exponent grows with the dimension $n$. This is
+  as bad as global optimization, and impractical except in very small
+  dimension.
+
+  The reason is that the method trusts its model blindly, and the model
+  can be arbitrarily bad far from the points where cuts were computed.
+  A smooth convex function curves gently, and the Hessian describes
+  this curvature well. The cutting-plane model approximates it with an
+  axe: each cut chops off a chunk, and many chunks are needed to carve
+  a round shape. Suppose we are already close to the minimizer, but the
+  model, made of a few flat pieces, says that its minimum is very far
+  away. The method goes there, where $f$ may be enormous; the new cut
+  corrects the model, but the iterate has jumped away from the good
+  region. There is a good side too: once enough cuts have been
+  collected near the minimizer, the model is accurate there and the
+  method converges fast, in a way that resembles Newton's method. Far
+  from the minimizer, it is a disaster.
+
+  == Bundle Methods <sec:nd-bundle>
+
+  The cure is to _stabilize_ the cutting-plane method: we keep a point
+  $overline(x)$, the _stability center_, where we trust the model, and
+  we do not let the next point go too far from it. There are a few ways
+  to do this. One is to restrict the minimization of the model to a
+  ball around $overline(x)$, as in trust-region methods
+  (@sec:nm-trust-region).#extra The most common is to add a penalty on
+  the distance from $overline(x)$, with a parameter $mu > 0$:
+  $ x_(k+1) = argmin_(x in RR^n) { f_cal(B) (x)
+    + mu / 2 norm(x - overline(x))^2 } . $ <eq:nd-proximal-bundle>
+  Written as in @eq:nd-cutting-plane-lp, with the extra quadratic term
+  in the objective, this is a _quadratic program_: a quadratic objective
+  with linear constraints. The resulting method is the _proximal bundle
+  method_. The parameter $mu$ is a new difficulty, and there is even
+  less theory to guide its choice than for the step sizes of the
+  subgradient method. But with a good $mu$, the minimizer of
+  @eq:nd-proximal-bundle approximates the true minimizer much better
+  than the minimizer of the bare model, and the method converges much
+  faster in practice.
+
+  A feature of bundle methods is that they do not move at every
+  iteration. Suppose the trial point $x_(k+1)$ turns out to be much
+  worse than $overline(x)$. The subgradient method would have to move
+  there anyway, since it has nothing else to do. A bundle method stays
+  at $overline(x)$; this is a _null step_. It still adds the new cut to
+  the bundle, so the model improves where it was wrong, and the next
+  trial point is different. When the trial point is good enough, the
+  center moves there; this is a _serious step_. The usual test compares
+  the decrease obtained with the decrease predicted by the model.#extra
+
+  #algorithm(title: "Proximal bundle method", extra: true)[
+    Given $overline(x)$, a bundle $cal(B)$ containing a cut at $overline(x)$, $mu > 0$, $m in (0, 1)$ and $epsilon > 0$:
+    + Compute $x_(k+1)$ by solving @eq:nd-proximal-bundle, and the predicted decrease $v_k = f(overline(x)) - f_cal(B) (x_(k+1))$.
+    + If $v_k <= epsilon$, stop and return $overline(x)$.
+    + Compute $f(x_(k+1))$ and $g_(k+1) in partial f(x_(k+1))$, and add the cut to $cal(B)$.
+    + If $f(overline(x)) - f(x_(k+1)) >= m v_k$, serious step: set $overline(x) = x_(k+1)$. Otherwise, null step: keep $overline(x)$.
+    + Repeat.
+  ] <alg:nd-proximal-bundle>
+
+  Bundle methods also have a working stopping test. The single
+  subgradients they receive need not be small, but the method combines
+  them. The optimality conditions of @eq:nd-proximal-bundle give
+  $x_(k+1) = overline(x) - hat(g) \/ mu$, where the _aggregated
+  subgradient_ $hat(g)$ is a convex combination of the subgradients in
+  the bundle.#extra Near a minimizer, such a combination can have a norm
+  close to zero even when every single subgradient is large, just as
+  $0 = (-1 + 1) \/ 2$ is a convex combination of the two derivatives of
+  the absolute value. A small aggregated subgradient, together with a
+  small predicted decrease, proves that $overline(x)$ is nearly
+  optimal.#extra
+
+  In an experiment on a non-differentiable test problem, a proximal
+  bundle method shows exactly this behavior. At first it makes many
+  null steps: each trial point is worse than the center, but each adds
+  information, and the model slowly learns the shape of the function.
+  Then it starts to find better points, alternating serious and null
+  steps. It reaches a gap of $10^(-9)$, an accuracy that subgradient-type
+  methods never reach in practice, then $10^(-10)$, and then it stops by
+  itself, because the norm of the aggregated subgradient has fallen to
+  about $10^(-10)$.
+
+  #important-box[
+    Accurate solutions of non-differentiable convex problems are
+    possible, but they cost a lot of effort: bundle methods store many
+    subgradients, combine them into a model, and solve a linear or
+    quadratic program at every iteration. In exchange they converge much
+    faster in practice than subgradient methods, and they have a
+    reliable stopping test. They need, as a building block, methods for
+    constrained optimization problems.
+  ]
 ]

@@ -36,6 +36,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-12_transcript_raw.txt | — | Newton caveats (n^2 memory, n^3 per iteration, non-PD Hessian); Newton = gradient method in space y = Q^(1/2) x; Hessian modification H + eps I (2-norm closest), eigenvalue clipping (Frobenius), modified Cholesky, demos; trust region (slides only); Dennis–Moré condition; quasi-Newton axioms, secant equation, Wolfe => s^T y > 0; DFP/BFGS, Sherman–Morrison–Woodbury, inverse update O(n^2); BFGS demos (Rosenbrock, camel, multimodal); L-BFGS O(kn), keep newest pairs | 19-newtons-method (extended), 20-quasi-newton-methods (new) | 2026-12-21 |
 | opt-13_transcript_raw.txt | — | finite differences and why BFGS works (y_k as gradient finite difference); deflected gradient; nonlinear CG (FR, PR, HS, DY), equivalence on quadratics, restarts, n-step quadratic convergence, demos; heavy ball (fixed alpha/beta, optimal parameters, sqrt(kappa) rate, 2x2 blocks + Gelfand), parameter demos; accelerated gradient (O(1/sqrt eps), optimal); non-descent methods | 18-line-search-methods (xref), 20-quasi-newton-methods (extended), 21-nonlinear-conjugate-gradient-and-momentum-methods (new) | 2026-12-21 |
 | opt-14_transcript_raw.txt | — | why no reliable gradient: ML sums, mini-batch/stochastic gradient, epochs, online, convergence in expectation (Cesàro average); ReLU, L1 regularization, zero norm, sparsity; Lasso demo (gradient/NCG/BFGS fail, BFGS ping-pong, sign at 1e-17); subgradient, subdifferential, 0 in ∂f, directional derivative = max, min-norm steepest descent, sum rule; -g decreases distance to x*; lower bounds (log, 1/sqrt eps, 1/eps, 1/eps^2); fixed step fails on |x|; summary of what breaks | 22-non-differentiable-convex-optimization (new), 18-line-search-methods (xref) | 2026-12-21 |
+| opt-15_transcript_raw.txt | — | Q&A zero-norm pruning (MIP, structured pruning, L1-prune-retrain); BFGS ping-pong recap (rho huge, y^T s ~1e-23); subgradient method (first part not recorded: diminishing square-summable, Polyak); deflected subgradient; smoothing of max-bilinear functions (Danskin, Huber, mu ~ eps -> 1/eps); cutting-plane model, LP, lower/upper bounds, slow; proximal bundle method, null/serious steps, aggregated subgradient stop | 22-non-differentiable-convex-optimization (extended) | 2026-12-21 |
 
 ## Notes
 
@@ -736,3 +737,22 @@ changes to the book (chapters split, merged or moved).
   w^T Q w + q^T w + mu ||w||_1 and the lectured numbers: NCG gap 1e-10 with
   "gradient" norm 16; BFGS gap 6e-15 after ~200 evaluations, norm ~3).
   Uncertain: printed minimizer "1.11 ... and 0" (not used).
+
+- opt-15: ch. 22 extended (sec:nd-subgradient-method, sec:nd-smoothing,
+  sec:nd-cutting-plane, sec:nd-bundle; pruning paragraph in sec:nd-ml;
+  rho/termination sentence in sec:nd-failure). The recording was stopped and
+  restarted: the first part (subgradient method, step-size rules) is missing;
+  only a summary was heard ("diminishing square summable, very few parameters;
+  Polyak, more parameters; slow; fine for ML"), so the algorithm and rules are
+  written from standard material, convergence theorem/proof and example extra.
+  Corrections: rho "1 over s^T gradient" -> 1/(y^T s); abs(x) = max xz: "x
+  negative -> z = 1" -> z = -1; "Dantzig-Kin's theorem" -> Danskin; smoothing
+  gap constant for abs "just 1" -> 1/2 with -(mu/2)||z||^2 (transition at +-mu
+  as lectured); lecturer's "smoothed not much larger than f" -> f not much
+  larger than f_mu; complexity arithmetic made precise (sqrt(L_mu R^2/eps),
+  L_mu ~ 1/eps -> 1/eps). Uncertain: cutting-plane worst case heard "1/eps to
+  the n^2" (book: power of 1/eps with exponent growing with n); demo function
+  "tf of 10" unknown (book: "a non-differentiable test problem"). mu reused
+  locally (smoothing parameter; proximal weight). Bundle denoted cal(B) (B is
+  the mini-batch). Figures fig:nd-smoothing, fig:nd-cutting-plane not yet
+  visually checked.
