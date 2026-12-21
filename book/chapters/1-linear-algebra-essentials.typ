@@ -260,8 +260,8 @@
     #align(center, table(
       columns: 4,
       align: center,
-      stroke: 0.5pt,
-      [], [$norm(dot)_1$], [$norm(dot)_2$], [$norm(dot)_oo$],
+      table.vline(x: 1, stroke: 0.6pt + fig-colors.muted),
+      table.header([], [$norm(dot)_1$], [$norm(dot)_2$], [$norm(dot)_oo$]),
       [$v$], [$8$], [$sqrt(16) = 4$], [$2$],
       [$w$], [$4$], [$sqrt(16) = 4$], [$4$],
     ))

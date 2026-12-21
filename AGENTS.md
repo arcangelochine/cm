@@ -383,7 +383,11 @@ in their own words after one careful reading?
   snippets to check them.
 - **Abstract**: 100–150 words of prose per chapter, written last.
 - **Figures**: draw them, with cetz, in the single house style (see
-  *Figures* below). Tables are written directly in Typst.
+  *Figures* below). Tables are written directly in Typst and get the
+  house style (booktabs rules, bold header, faint banding) from `lib.typ`:
+  put the header in `table.header(…)`, and never set `stroke` or `fill`
+  locally, except a `table.vline(…)` that separates a header column or a
+  `fill` that highlights the cells the text talks about.
 - **Source formatting**: 2-space indentation inside `#chapter[...]`, lines
   wrapped at 80 columns, one blank line between paragraphs.
 

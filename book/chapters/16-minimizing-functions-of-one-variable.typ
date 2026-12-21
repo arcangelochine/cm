@@ -760,18 +760,15 @@
     @eq:ov-grid-cost.
   ] <ex:ov-bisection>
 
-  #figure(table(columns: 5, align: right, stroke: none,
-    table.hline(),
+  #figure(table(columns: 5, align: right,
     table.header([$k$], [$x_(-)$], [$x_(+)$], [$x_k$],
       [$f'(x_k)$]),
-    table.hline(stroke: 0.5pt),
     [$0$], [$1.5$], [$3$], [$2.25$], [$5.142$],
     [$1$], [$1.5$], [$2.25$], [$1.875$], [$-1.106$],
     [$2$], [$1.875$], [$2.25$], [$2.0625$], [$0.8651$],
     [$3$], [$1.875$], [$2.0625$], [$1.96875$], [$-0.3484$],
     [$4$], [$1.96875$], [$2.0625$], [$2.015625$], [$0.1944$],
     [$5$], [$1.96875$], [$2.015625$], [$1.9921875$], [$-0.09205$],
-    table.hline(),
   ), caption: [The first iterations of bisection on the polynomial of
   @ex:ov-poly, starting from $[1.5, 3]$. Each row shows the interval
   at the start of iteration $k$, its midpoint and the derivative
@@ -1044,13 +1041,11 @@
   trusts it completely. @tab:ov-sigma shows the same on the example
   of @ex:ov-interpolation.#extra
 
-  #figure(table(columns: 7, align: right, stroke: none,
-    table.hline(),
+  #figure(table(columns: 7, align: right,
+    table.vline(x: 1, stroke: 0.6pt + fig-colors.muted),
     table.header([$sigma$], [$0$], [$0.01$], [$0.1$], [$0.2$],
       [$0.4$], [$0.5$]),
-    table.hline(stroke: 0.5pt),
     [stops at $k$], [$93$], [$27$], [$8$], [$9$], [$17$], [$22$],
-    table.hline(),
   ), caption: [Iteration at which @alg:ov-interpolation stops with
   $abs(f'(x)) <= 10^(-6)$ on the polynomial of @ex:ov-poly, starting
   from $[1.5, 3]$, for several values of $sigma$. The column

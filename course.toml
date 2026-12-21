@@ -19,7 +19,7 @@ prerequisites = "a bachelor's degree in computer science: basic linear algebra (
 language = "en"                 # language of the book (transcripts may differ)
 author = ""
 series = "講義ノート"
-edition = "1.0.2"             # book version; a release tag vX.Y.Z overrides it
+edition = "1.0.3"             # book version; a release tag vX.Y.Z overrides it
 primary-color = "#974c5e"
 # Language of code examples in the book (raw-block tag). The lectures may use
 # another language (e.g. MATLAB): agents translate to this one.

@@ -644,6 +644,7 @@
     table(
       columns: 7,
       align: center,
+      table.vline(x: 1, stroke: 0.6pt + fig-colors.muted),
       table.header([Old vertex], [1], [2], [3], [4], [5], [6]),
       [Minimum degree], [6], [2], [5], [4], [1], [3],
       [Reverse Cuthill--McKee], [3], [5], [1], [2], [6], [4],

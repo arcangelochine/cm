@@ -329,11 +329,9 @@
     significant digits.
   ] <ex:gm-ellipses>
 
-  #figure(table(columns: 5, align: right, stroke: none,
-    table.hline(),
+  #figure(table(columns: 5, align: right,
     table.header([$k$], [$x_k$], [$f(x_k)$], [$norm(g_k)_2$],
       [$alpha_k$]),
-    table.hline(stroke: 0.5pt),
     [$0$], [$(0, 0)$], [$0$], [$11.18$], [$0.2273$],
     [$1$], [$(-2.2727, -1.1364)$], [$-14.204545$], [$3.049$],
       [$0.1316$],
@@ -345,7 +343,6 @@
       [$0.2273$],
     [$5$], [$(-2.1877, -1.5617)$], [$-14.843748$], [$0.005654$],
       [$0.1316$],
-    table.hline(),
   ), caption: [The first iterations of the gradient method on
   @ex:gm-ellipses, from $x_0 = 0$. The values $f(x_k)$ approach
   $f^* = -14.84375$, the gradient norm decreases, and the step sizes
@@ -694,12 +691,10 @@
   matrix has the same eigenvectors as the first two, with eigenvalues
   $100$ and $1$.
 
-  #figure(table(columns: 6, align: right, stroke: none,
-    table.hline(),
+  #figure(table(columns: 6, align: right,
     table.header([$Q$], [eigenvalues],
       [bound @eq:gm-kantorovich-rate], [$x_0$], [observed ratio],
       [iterations]),
-    table.hline(stroke: 0.5pt),
     [$mat(6, -2; -2, 6)$], [$8, 4$], [$0.111$], [$(0, 0)$],
       [$0.0431$], [$11$],
     [], [], [], [$(1, 1)$], [$0.0211$], [$9$],
@@ -709,7 +704,6 @@
     [], [], [], [$(1, 0)$], [$0.3438$], [$32$],
     [$mat(50.5, 49.5; 49.5, 50.5)$], [$100, 1$], [$0.9608$],
       [$(0, 0)$], [$0.8982$], [$283$],
-    table.hline(),
   ), caption: [The gradient method on three quadratic functions with
   $q = [10, 5]^T$ and $epsilon = 10^(-6)$. In each run the ratio
   between consecutive errors is the same at every iteration. It is

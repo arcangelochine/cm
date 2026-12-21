@@ -119,6 +119,7 @@
     $x(gamma) approx gamma$ goes to the solution $0$:
 
     #align(center, table(columns: 5, align: right,
+      table.vline(x: 1, stroke: 0.6pt + fig-colors.muted),
       table.header([$gamma$], [$10$], [$1$], [$0.1$], [$0.01$]),
       [$x(gamma)$], [$0.4875$], [$0.3820$], [$0.0901$], [$0.0099$],
     ))

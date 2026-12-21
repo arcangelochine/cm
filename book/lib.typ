@@ -48,6 +48,20 @@
     ),
   )
 
+  // Tables, in booktabs style: a heavy rule above and below the table, a thin
+  // rule under the first row (the header), no vertical lines, a faint tint on
+  // every other body row. A table may still add its own `table.vline`.
+  show table.cell.where(y: 0): set text(weight: "bold", fill: primary-color)
+  set table(
+    stroke: (_, y) => if y == 1 { (top: 0.6pt + primary-color) },
+    fill: (_, y) => if y > 0 and calc.even(y) { primary-color.lighten(93%) },
+    inset: (x: 0.7em, y: 0.5em),
+  )
+  show table: it => block(
+    stroke: (top: 1.2pt + primary-color, bottom: 1.2pt + primary-color),
+    it,
+  )
+
   // Third-level headings: unnumbered, not in the TOC.
   show heading.where(level: 3): set heading(numbering: none, outlined: false)
 

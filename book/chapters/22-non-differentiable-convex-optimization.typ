@@ -749,15 +749,11 @@
   #figure(table(
     columns: 3,
     align: (left, left, left),
-    stroke: none,
-    table.hline(),
     table.header([Class of $f$ (convex)], [Iterations for $epsilon$-optimality], [Convergence]),
-    table.hline(stroke: 0.5pt),
     [$L$-smooth, $tau$-convex], [$log(1 \/ epsilon)$], [linear],
     [$L$-smooth], [$1 \/ sqrt(epsilon)$], [sublinear],
     [$L$-Lipschitz, $tau$-convex], [$1 \/ epsilon$], [sublinear],
     [$L$-Lipschitz], [$1 \/ epsilon^2$], [sublinear],
-    table.hline(),
   ), caption: [Order of growth of the number of iterations needed, in
   the worst case, by the best algorithms that use only function values
   and (sub)gradients, as the accuracy $epsilon$ goes to $0$. The first
@@ -1309,16 +1305,12 @@
     #align(center, table(
       columns: 4,
       align: right,
-      stroke: none,
-      table.hline(),
       table.header([iteration], [new point], [lower bound $l_k$],
         [record value]),
-      table.hline(stroke: 0.5pt),
       [1], [$0.8409$], [$-1.1818$], [$0.5127$],
       [2], [$1.3040$], [$0.4390$], [$0.5127$],
       [3], [$1.0136$], [$0.4852$], [$0.5127$],
       [4], [$0.9942$], [$0.4883$], [$0.5000$],
-      table.hline(),
     ))
 
     The lower bounds increase and the record values decrease, and after
