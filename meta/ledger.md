@@ -38,6 +38,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-14_transcript_raw.txt | — | why no reliable gradient: ML sums, mini-batch/stochastic gradient, epochs, online, convergence in expectation (Cesàro average); ReLU, L1 regularization, zero norm, sparsity; Lasso demo (gradient/NCG/BFGS fail, BFGS ping-pong, sign at 1e-17); subgradient, subdifferential, 0 in ∂f, directional derivative = max, min-norm steepest descent, sum rule; -g decreases distance to x*; lower bounds (log, 1/sqrt eps, 1/eps, 1/eps^2); fixed step fails on |x|; summary of what breaks | 22-non-differentiable-convex-optimization (new), 18-line-search-methods (xref) | 2026-12-21 |
 | opt-15_transcript_raw.txt | — | Q&A zero-norm pruning (MIP, structured pruning, L1-prune-retrain); BFGS ping-pong recap (rho huge, y^T s ~1e-23); subgradient method (first part not recorded: diminishing square-summable, Polyak); deflected subgradient; smoothing of max-bilinear functions (Danskin, Huber, mu ~ eps -> 1/eps); cutting-plane model, LP, lower/upper bounds, slow; proximal bundle method, null/serious steps, aggregated subgradient stop | 22-non-differentiable-convex-optimization (extended) | 2026-12-21 |
 | opt-16_transcript_raw.txt | — | constrained optimization: indicator function (why not), epigraph form, empty feasible sets, local minimum with constraints, interior/boundary; tangent cone and necessary condition; convex sets (hull, epigraph, sublevel sets, algebra, PSD cone, operations); feasible directions; sufficiency for convex problems; counterexamples; constraints g(x) <= 0, h(x) = 0 (affine equalities), no max trick; half-spaces, hyperplanes, polyhedra, polytopes, emptiness as hard as LP; linear equality constraints: cone = ker A, grad f = A^T mu (multipliers), elimination of variables | 23-optimality-conditions-for-constrained-optimization (new), 13 (two #extra removed, xref) | 2026-12-21 |
+| opt-17_transcript_raw.txt | — | active constraints; first-order feasible direction cone, T ⊆ D, ball∩hyperplane counterexample, constraint qualification (linear, Slater); Farkas' lemma; KKT conditions (gradient condition, complementary slackness), KKT theorem; not sufficient (outside of ball), sufficient for convex; Lagrangian, second order (flash); Lagrangian relaxation, lower bounds, dual function concave, supergradient = constraint values, strong duality, primal recovery, primal vs dual methods, shadow prices; LP dual; QP duals (closest point, general convex QP); conic programs (SOCP, SDP) | 23-optimality-conditions-for-constrained-optimization (extended), 24-lagrangian-duality (new), 13 (xref) | 2026-12-21 |
 
 ## Notes
 
@@ -781,3 +782,25 @@ changes to the book (chapters split, merged or moved).
   the multiplier condition by elimination (lecturer: "just algebra, believe
   me"). Figures fig:co-interior-boundary, fig:co-tangent-cone, fig:co-curved,
   fig:co-linear-equality not yet compiled nor visually checked.
+
+- opt-17: ch. 23 extended (sec:co-active, sec:co-farkas, sec:co-kkt,
+  sec:co-kkt-convex, sec:co-lagrangian; abstract rewritten); new ch. 24
+  "Lagrangian Duality" (label prefix `du-`; duality judged a distinct syllabus
+  item); ch. 13 SVM paragraph now xrefs sec:du-dual. KKT sign convention grad
+  f + sum lambda grad g + sum mu grad h = 0 (lecturer's) adopted; book notes
+  that it flips the sign of mu in eq:co-multipliers. Corrections: "feasible
+  stationary point is surely a local minimum" -> it satisfies KKT (candidate
+  only); outside-of-ball example "this guy's a maximum" -> maximum of f along
+  the circle (neither min nor max on X); lecturer said KKT are "a proof of
+  global optimality under constraint qualification" in the convex case ->
+  sufficiency needs no CQ (only T ⊆ D), CQ needed for necessity; "subgradient"
+  of the dual -> supergradient. Uncertain/reconstructed: second-order
+  sufficient condition only "flashed" (critical cone statement extra); QP dual
+  formulas were on slides, not dictated (book: standard derivation, inequality
+  form A x <= b for the general QP); Slater stated for convex g, affine h.
+  Book adds (extra): proofs of T ⊆ D, of prop:co-linear-cq, of the existence
+  half of Farkas (projection), of strong duality (via KKT + convex Lagrangian)
+  and primal recovery; ex:co-kkt, ex:du-four-points (duality gap 0.5),
+  ex:du-lp, closest point mu*/x* formulas, shadow-price formula, Lorentz cone
+  formula. Figures fig:co-active, fig:co-cq-failure, fig:co-farkas,
+  fig:du-dual-function not compiled nor visually checked.
