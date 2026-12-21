@@ -416,6 +416,63 @@
   trouble. Quasi-Newton updates can also be used inside trust region
   methods (@sec:nm-trust-region).
 
+  === Finite differences and the meaning of $y_k$
+
+  There is a simple way to see why building a matrix from gradients
+  can work at all. It comes from _finite differences_, the oldest way
+  to approximate a derivative. In one variable, the derivative is the
+  limit of the incremental ratio, so for a small $h > 0$
+  $ f'(x) approx (f(x + h) - f(x)) / h. $ <eq:qn-finite-difference>
+  In other words, two function values give an approximate derivative,
+  with no formula for $f'$. The price is accuracy: the numerator is
+  the difference of two nearly equal numbers, so it suffers from
+  cancellation. A smaller $h$ makes the ratio closer to the limit, but
+  it also makes the cancellation worse. Balancing the two errors gives
+  $h$ of the order of $sqrt(u)$, where $u$ is the unit roundoff, and
+  then only about half of the significant digits are
+  correct.#extra
+
+  In $n$ variables, the same ratio along the canonical vector
+  $bold(e)_i$, $(f(x + h bold(e)_i) - f(x)) \/ h$, approximates the
+  partial derivative $partial f \/ partial x_i$. The whole gradient
+  then needs $f(x)$ and the $n$ values $f(x + h bold(e)_i)$, that is,
+  $n + 1$ function evaluations. (The more accurate central
+  differences, $(f(x + h bold(e)_i) - f(x - h bold(e)_i)) \/ (2 h)$,
+  need $2 n$.#extra) In this book the gradient is always available,
+  so we never need this. But the same idea applies one level up. The
+  Hessian is the derivative of the gradient, so its $i$-th column is
+  approximately
+  $ nabla^2 f(x) bold(e)_i approx
+    (nabla f(x + h bold(e)_i) - nabla f(x)) / h. $ <nonum-eq>
+  So $n$ extra gradient evaluations give an approximate Hessian. This
+  is how one could build the finite-difference starting matrix
+  mentioned above.
+
+  Now look again at the vector
+  $y_k = nabla f(x_k + s_k) - nabla f(x_k)$ of @eq:qn-s-y. It is
+  exactly a difference of gradients at two nearby points, as in the
+  formula above, only along the direction $s_k$ of the step instead
+  of along a canonical vector, and with the step $s_k$ instead of
+  $h bold(e)_i$:
+  $ y_k approx nabla^2 f(x_k) s_k. $ <nonum-eq>
+  When the method converges, the steps $s_k$ become short, and this
+  approximation becomes better and better. So BFGS is, in effect,
+  collecting finite-difference information on the Hessian, one
+  direction per iteration, from gradients it has to compute anyway.
+  The secant equation @eq:qn-secant asks the approximate Hessian to
+  reproduce exactly this information. This also explains the
+  Dennis--Moré condition (@thm:qn-dennis-more): the method learns the
+  Hessian only along the directions it actually takes, and that is
+  all it needs.
+
+  #important-box[
+    The pair $s_k$, $y_k$ is a finite difference of the gradient
+    along the step. BFGS builds its picture of the Hessian out of
+    these finite differences, at no extra cost, and the picture
+    becomes accurate where it matters: near the solution, along the
+    directions the method uses.
+  ]
+
   == Numerical Experiments <sec:qn-experiments>
 
   We run the BFGS method, with $B_0 = I$ and the Armijo--Wolfe line
@@ -545,7 +602,8 @@
   models, even $k = 10$ copies of the vector of variables may not fit
   in memory, and $k = 1$ is probably too extreme to give much
   improvement over the gradient method. Such problems need different
-  ideas.
+  ideas, which do without matrices altogether; they are the subject of
+  @sec:dg-deflection.
 
   #important-box[
     Use Newton's method when the Hessian can be formed and factorized,
