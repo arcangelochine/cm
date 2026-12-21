@@ -62,3 +62,9 @@ AGENTS.md      instructions for agents (CLAUDE.md just imports it)
 
 `book/lib.typ` is the only file that knows about bookly: switching to a
 personal template means rewriting that file alone.
+
+## License
+
+The book and its sources are released under the
+[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+License](LICENSE) (CC BY-NC-SA 4.0).

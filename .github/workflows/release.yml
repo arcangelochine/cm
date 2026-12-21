@@ -48,17 +48,15 @@ jobs:
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>$TITLE</title>
             <style>
-              body { font-family: system-ui, sans-serif; max-width: 40rem;
-                     margin: 4rem auto; padding: 0 1rem; line-height: 1.5; }
-              a.button { display: inline-block; padding: .6rem 1.2rem;
-                         background: #377aaa; color: #fff; border-radius: 6px;
-                         text-decoration: none; }
+              html, body { margin: 0; height: 100%; }
+              iframe { border: none; width: 100%; height: 100%; display: block; }
             </style>
           </head>
           <body>
-            <h1>$TITLE</h1>
-            <p>Study book, version $VERSION.</p>
-            <p><a class="button" href="$SHORT.pdf">Read the PDF</a></p>
+            <iframe src="$SHORT.pdf" title="$TITLE"></iframe>
+            <p style="position:fixed;bottom:10px;left:10px;background:white;padding:4px;">
+              If the PDF does not load, <a href="$SHORT.pdf">download it</a>.
+            </p>
           </body>
           </html>
           HTML

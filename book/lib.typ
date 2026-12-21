@@ -36,6 +36,14 @@
       institution: none,
       // A release build passes `--input version=X.Y.Z` (see the workflow).
       edition: "Version " + sys.inputs.at("version", default: course.book.edition),
+      cover: image("assets/roe-deer.jpeg", height: 11cm),
+      logo: image("assets/sula-logo.svg"),
+      version-usage: [This work is licensed under the Creative Commons
+        Attribution-NonCommercial-ShareAlike 4.0 International License
+        (CC BY-NC-SA 4.0): you may share and adapt it for non-commercial
+        purposes, giving credit and using the same license.
+        #link("https://creativecommons.org/licenses/by-nc-sa/4.0/")],
+      copyright: [#sym.copyright #datetime.today().year()],
     ),
   )
 
