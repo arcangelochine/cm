@@ -30,6 +30,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-6_transcript_raw.txt | — | general functions of one variable: computability assumption; Lipschitz continuity (global/local), continuity; grid search on an interval (L D/(2 eps)), lower bound, no free lunch; local vs global minima, unimodality, attraction basin; derivatives, differentiability, C^1/C^2, rules, chain rule; first-order condition, stationary points, second-order test, saddle; intermediate value theorem; bisection, L-smooth, log complexity; demos | 13-mathematical-models-and-optimization-problems (unmarked def:local-minimum), 16-minimizing-functions-of-one-variable (new) | 2026-12-20 |
 | opt-7_transcript_raw.txt | — | faster local 1-D methods: model idea, quadratic interpolation (secant formula), starting interval (doubling, coercive), safeguards sigma, local superlinear order 1.618, cubic interpolation; Newton's method (demos, failures, root-finding view, globalization, local quadratic convergence proof); convexity in 1-D, local = global; global optimization with convex lower models (branch and bound idea) | 16-minimizing-functions-of-one-variable (extended), 13-mathematical-models-and-optimization-problems (markers) | 2026-12-21 |
 | opt-8_transcript_raw.txt | — | functions of n variables: global opt. cost (L D/eps)^n, hyperparameter grid search; dimension-independent local methods, O(n)/O(n^2)/O(n^3) per iteration; limits and continuity in R^n (path-dependent limit); directional/partial derivatives, gradient; differentiability, first-order model, C^1; non-differentiable examples; gradient geometry (tangent plane, steepest descent, orthogonal to level sets, smoothness); Jacobian, Hessian, symmetry, C^2, second-order model; automatic differentiation; first-order condition (proof), second-order necessary/sufficient; convexity in n-D (chord def, first-order and Hessian tests, convex calculus) | 17-derivatives-and-optimality-conditions-in-several-variables (new), 13 (def:convex unmarked), 15 (gradient pointer), 16 (markers, pointer) | 2026-12-21 |
+| opt-9_transcript_raw.txt | — | gradient method for general f: step neither too long nor too short (1/k^2 vs 1/k); closed-form line search for low-degree polynomials; exact line search local rate (Hessian at x*); approximate line search with inner tolerance eps*||g_k|| (proof); Armijo condition, convergence with non-vanishing steps (proof); Wolfe / strong Wolfe; m1 < 1/2; existence of Armijo-Wolfe steps (idea); Armijo-Wolfe line search and its catch; backtracking; six-hump camel demo | 18-line-search-methods (new) | 2026-12-21 |
 
 ## Notes
 
@@ -576,3 +577,32 @@ changes to the book (chapters split, merged or moved).
   gradient method on general functions; non-differentiable functions (L1,
   ReLU) later; Jacobians for constrained optimization; affine "both convex and
   concave" later; multidimensional methods next.
+- opt-9: created chapter 18-line-search-methods (prefix `ls`), registered in
+  main.typ after ch. 17. Sections: The Gradient Method for General Functions
+  (=== line search in closed form), The Step Size: Neither Too Long Nor Too
+  Short, Exact and Approximate Line Search (=== approximate minimization along
+  the line), The Armijo Condition, The Wolfe Conditions, Line Search
+  Algorithms (=== a numerical experiment). Corrections: in the Armijo
+  convergence proof the lecturer said "-phi'(0) > eps" (it is > eps^2); "slope
+  -1, so it's increasing on the right" (decreasing); Wolfe example "-99 rather
+  than -900" (-100); "stop if norm of gradient less than 0" (eps); "Armijo and
+  Frank-Wolfe" -> Armijo and Wolfe. Lecturer said Armijo => "norm of the
+  gradient goes to zero"; book states finite termination for every eps.
+  Lecturer noted prop:ls-inexact does not give finite termination; book adds
+  (extra) the eps/2 fix. Book adds (extra): O(n) cost remark, partial sums in
+  ex:ls-short-steps, ex:ls-armijo-wolfe and the trap numbers (phi = -a + a^2/2
+  - 0.7 exp(-16(a-2.6)^2), checked with numpy), proof of prop:ls-m1-half
+  (statement lectured, "proof later"), MVT proof of thm:ls-existence (lecture
+  gave the picture idea), midpoint fallback in phase 2 of alg:ls-armijo-wolfe,
+  why backtracking avoids short steps, six-hump camel formula and minima
+  (checked with scipy). thm:ls-exact-rate stated without proof (limsup form
+  with ((kappa-1)/(kappa+1))^2 is the standard statement of "same rate as the
+  quadratic with Q = Hessian"). Phase-1 rule "Armijo fails => right endpoint"
+  is the lectured left-endpoint rule applied to phase 1. Demo (six-hump camel
+  from (1,1), (1,0), (1,0.1), (1.3,0.4); ~2 evaluations per line search; rates
+  <= ~0.7) reported qualitatively, no code reproduced. Figures
+  fig:ls-step-series, fig:ls-armijo-wolfe not yet compiled nor visually
+  checked (sub-agent run without compile). Announced: theory of why/how well
+  Armijo-Wolfe works (step sizes bounded away from 0) next time; reason why
+  backtracking is interesting later; better directions than the anti-gradient;
+  choice of eps discussed later; diminishing step sizes important later.
