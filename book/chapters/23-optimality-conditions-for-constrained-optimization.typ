@@ -1,20 +1,19 @@
 #import "../lib.typ": *
 
 #let chapter-abstract = [
-  Most problems outside neural network training have constraints: the
-  variables may only take values in a feasible set. This chapter asks
-  how to recognize an optimal solution when constraints are present. At
-  points inside the feasible set nothing changes, and the gradient must
-  vanish; the new questions arise on the boundary. There, the right
-  object is the tangent cone, which collects the directions along which
-  one can leave a point without leaving the set: at a local minimum, no
-  such direction may be a descent direction. For convex problems this
-  condition is also sufficient for global optimality, so the chapter
-  develops the convex sets and their algebra. Finally it describes
-  feasible sets by inequality and equality constraints, explains why
-  equality constraints should be linear, introduces polyhedra, and
-  solves the case of linear equality constraints, where optimality is
-  certified by a vector of multipliers.
+  This chapter asks how to recognize an optimal solution when the
+  variables must stay in a feasible set. Inside the set the gradient must
+  vanish; on the boundary the right object is the tangent cone, and at a
+  local minimum no tangent direction may be a descent direction. For
+  convex problems this condition is also sufficient, so the chapter
+  develops convex sets. It then describes feasible sets by constraints,
+  solves the case of linear equalities, and turns to inequalities: only
+  the active constraints matter, and linearizing them gives a polyhedral
+  cone that equals the tangent cone under a constraint qualification.
+  Farkas' lemma converts the condition on this cone into the existence of
+  multipliers, which yields the Karush--Kuhn--Tucker conditions:
+  necessary at a local minimum, sufficient for convex problems. The
+  gradient condition is the stationarity of the Lagrangian function.
 ]
 
 #chapter(title: "Optimality Conditions for Constrained Optimization", abstract: chapter-abstract, toc: true)[
@@ -934,4 +933,593 @@
   the situation is more complicated, because a constraint may hold with
   equality at some points and not at others; extending the
   multipliers to that case is the next step of the theory.
+
+  == Inequality Constraints and Active Constraints <sec:co-active>
+
+  We now return to the general feasible set @eq:co-standard-form, with
+  inequality constraints $g_i (x) <= 0$ and equality constraints
+  $h_j (x) = 0$, all of them in $C^1$. Our goal is still the tangent
+  cone condition @eq:co-tangent-condition: at a candidate point
+  $overline(x)$, no tangent direction may be a descent direction. The
+  difficulty is that the tangent cone is defined through limits of
+  sequences, which we cannot compute. Now that $X$ is described by
+  constraints, we can hope to read the tangent cone off the constraint
+  functions. The first question is: which constraints matter at
+  $overline(x)$?
+
+  The tangent cone is a local object: it describes the shape of $X$
+  very close to $overline(x)$. So the constraints that matter are those
+  that forbid some direction of movement near $overline(x)$. Equality
+  constraints always do. If $h_j (overline(x)) = 0$, we live on the
+  level set of $h_j$, and almost every direction makes us leave it, so
+  every equality constraint must be taken into account.
+
+  Inequality constraints are different. Suppose that
+  $g_i (overline(x)) = -10^6$: the constraint is satisfied with a large
+  margin. Since $g_i$ is continuous, it stays negative in a whole ball
+  around $overline(x)$, and we can move a little in any direction
+  without violating it. Close to $overline(x)$ this constraint does not
+  exist. The situation is completely different if
+  $g_i (overline(x)) = 0$: the constraint is satisfied "just about", and
+  a small move in the wrong direction makes $g_i$ positive. A feasible
+  point can satisfy an inequality constraint in these two ways, and only
+  the second one restricts the movement.
+
+  #definition(title: "Active constraints")[
+    Let $overline(x) in X$. The inequality constraint $g_i (x) <= 0$ is
+    _active_ at $overline(x)$ if $g_i (overline(x)) = 0$, and _inactive_
+    if $g_i (overline(x)) < 0$. The _active set_ is
+    $ cal(A)(overline(x)) = {i in {1, dots, m} : g_i (overline(x)) = 0}. $
+      <nonum-eq>
+    Equality constraints are active at every feasible point, by
+    definition.
+  ] <def:co-active>
+
+  Which directions do the active constraints allow? Take an active
+  $g_i$ and replace it by its first-order model at $overline(x)$
+  (@sec:mv-differentiability):
+  $g_i (overline(x) + d) approx g_i (overline(x)) + nabla g_i
+  (overline(x))^T d = nabla g_i (overline(x))^T d$. If
+  $nabla g_i (overline(x))^T d > 0$, then $d$ is an ascent direction of
+  $g_i$: moving along $d$, the value of $g_i$ grows above $0$, which is
+  forbidden. So the allowed directions are those with
+  $nabla g_i (overline(x))^T d <= 0$, a half-space whose border is the
+  hyperplane tangent to the level set ${g_i = 0}$. Each active
+  constraint gives one such half-space, and a direction must satisfy
+  all of them at once. For an equality constraint, written as the two
+  inequalities $h_j <= 0$ and $-h_j <= 0$, the two half-spaces give
+  $nabla h_j (overline(x))^T d <= 0$ and $-nabla h_j (overline(x))^T d
+  <= 0$, that is, $nabla h_j (overline(x))^T d = 0$.
+
+  #definition(title: "First-order feasible direction cone")[
+    Let $overline(x) in X$, with $X$ described as in
+    @eq:co-standard-form by $C^1$ functions. The _first-order feasible
+    direction cone_ at $overline(x)$ is
+    $ D(overline(x)) = {d in RR^n : nabla g_i (overline(x))^T d <= 0
+      "for" i in cal(A)(overline(x)), quad nabla h_j (overline(x))^T d
+      = 0 "for" j = 1, dots, p}. $ <eq:co-linearized-cone>
+  ] <def:co-linearized-cone>
+
+  In words, $D(overline(x))$ contains the directions that do not
+  violate the linearized active constraints. It is obtained by
+  "brutally" linearizing every active constraint at $overline(x)$ and
+  forgetting the inactive ones. @fig:co-active shows a typical
+  situation: three constraints, two of them active at a corner. Unlike
+  the tangent cone, $D(overline(x))$ is easy to compute: we only need
+  the gradients of the active constraints. And it is a polyhedral cone,
+  a polyhedron of the form ${d : M d <= 0}$: its matrix $M$ has one row
+  $nabla g_i (overline(x))^T$ for each active inequality constraint and
+  two rows $nabla h_j (overline(x))^T$ and $-nabla h_j (overline(x))^T$
+  for each equality constraint. So $M$ has $abs(cal(A)(overline(x))) +
+  2 p$ rows.
+
+  #figure(diagram({
+    import cetz.draw: *
+    let xe = 1.908
+    let pts-low = range(11).map(i => {
+      let t = xe * i / 10
+      (t, 0.3 * t * t)
+    })
+    let pts-up = range(11).rev().map(i => {
+      let t = xe * i / 10
+      (0.3 * t * t, t)
+    })
+    line((0, 0), (2.7, 0), (2.7, 2.7), (0, 2.7), close: true,
+      stroke: none, fill: fig-fill(fig-colors.secondary))
+    line(..pts-low, ..pts-up, close: true,
+      stroke: fig-colors.primary + 1pt, fill: fig-fill(fig-colors.primary))
+    content((0.9, 0.9), text(fill: fig-colors.primary, $X$))
+    content((1.55, 1.55), text(fill: fig-colors.muted, $g_3 = 0$),
+      anchor: "south-west")
+    content((2.4, 2.45), text(fill: fig-colors.secondary,
+      $overline(x) + D(overline(x))$), anchor: "north-east")
+    fig-vector((0, 0), (0, -0.9), label: $nabla g_1 (overline(x))$,
+      color: fig-colors.tertiary, label-anchor: "west")
+    fig-vector((0, 0), (-0.9, 0), label: $nabla g_2 (overline(x))$,
+      color: fig-colors.quaternary, label-anchor: "south")
+    fig-point((0, 0), label: $overline(x)$, label-anchor: "north-east")
+  }), caption: [A feasible set $X$ (blue) defined by three constraints:
+  $g_1 (x) = 0.3 x_1^2 - x_2 <= 0$, $g_2 (x) = 0.3 x_2^2 - x_1 <= 0$ and
+  $g_3 (x) = x_1 + x_2 - 3 <= 0$. At the corner $overline(x) = (0, 0)$
+  the first two constraints are active and the third is not, so only
+  $nabla g_1$ and $nabla g_2$ matter. The directions with a non-positive
+  scalar product with both gradients form the first-order feasible
+  direction cone (red, drawn with its apex at $overline(x)$). Here it
+  coincides with the tangent cone.]) <fig:co-active>
+
+  How is $D(overline(x))$ related to the tangent cone? A tangent
+  direction never violates a linearized active constraint, so we always
+  have
+  $ T_X (overline(x)) subset.eq D(overline(x)). $ <eq:co-tangent-in-linearized>
+  The proof is a short limit argument.#extra Let $d$ be tangent, with
+  feasible points $z_k -> overline(x)$ and $t_k -> 0$ as in
+  @def:co-tangent-cone (we use the index $k$, because $i$ now numbers
+  the constraints). For an active constraint,
+  $g_i (z_k) <= 0 = g_i (overline(x))$, so
+  $(g_i (z_k) - g_i (overline(x))) \/ t_k <= 0$. Since $g_i$ is
+  differentiable, this quotient tends to $nabla g_i (overline(x))^T d$,
+  which is therefore $<= 0$. The same argument with equalities gives
+  $nabla h_j (overline(x))^T d = 0$.
+
+  In the situation of @fig:co-active the two cones coincide. When the
+  constraints are curved, $D(overline(x))$ may contain a few more
+  directions on its border, for instance a direction tangent to a curved
+  boundary, which leaves $X$ immediately. These directions form a set of
+  "measure zero", and in most cases they do no harm. But if the
+  constraints are written in a particularly bad way, the difference can
+  be large, as the next example shows.
+
+  #example(title: "When the linearization lies")[
+    Let $X$ be the intersection of the disc of radius $1$ centred at
+    $(0, 1)$ with the half-plane below the horizontal axis:
+    $ g_1 (x) = x_1^2 + (x_2 - 1)^2 - 1 <= 0, quad g_2 (x) = x_2 <= 0. $
+      <nonum-eq>
+    The disc touches the axis only at the origin, so
+    $X = {(0, 0)}$ is a single point. There are no feasible directions,
+    and the tangent cone contains only the zero vector. Both constraints
+    are active at $overline(x) = (0, 0)$, with
+    $nabla g_1 (overline(x)) = (0, -2)$ and
+    $nabla g_2 (overline(x)) = (0, 1)$. The conditions
+    $-2 d_2 <= 0$ and $d_2 <= 0$ give $d_2 = 0$, so $D(overline(x))$ is
+    the whole horizontal axis: a line of directions, although none of
+    them can be followed (@fig:co-cq-failure).
+  ] <ex:co-cq-failure>
+
+  #figure(diagram({
+    import cetz.draw: *
+    line((-1.8, 0), (1.8, 0), (1.8, -0.9), (-1.8, -0.9), close: true,
+      stroke: none, fill: fig-fill(fig-colors.quaternary))
+    circle((0, 1), radius: 1, stroke: fig-colors.primary + 1pt,
+      fill: fig-fill(fig-colors.primary))
+    line((-1.8, 0), (1.8, 0), stroke: fig-colors.secondary + 1.5pt)
+    content((1.8, 0), text(fill: fig-colors.secondary, $D(overline(x))$),
+      anchor: "south-east")
+    content((0, 1.3), text(fill: fig-colors.primary, $g_1 <= 0$))
+    content((-1.2, -0.55), text(fill: fig-colors.quaternary, $g_2 <= 0$))
+    fig-vector((0, 0), (0, -0.8), label: $nabla g_1 (overline(x))$,
+      color: fig-colors.tertiary, label-anchor: "west")
+    fig-vector((0, 0), (0, 0.45), label: $nabla g_2 (overline(x))$,
+      color: fig-colors.quaternary, label-anchor: "south-west")
+    fig-point((0, 0), label: $overline(x)$, label-anchor: "north-east")
+  }), caption: [@ex:co-cq-failure. The disc $g_1 <= 0$ (blue) and the
+  half-plane $g_2 <= 0$ (purple) meet only at the origin, so the
+  feasible set is a single point and the tangent cone is ${0}$. The
+  gradients of the two constraints are opposite (scaled by $0.4$ and
+  $0.45$), and the linearized constraints allow the whole horizontal
+  line (red): the first-order feasible direction cone is much larger
+  than the tangent cone.]) <fig:co-cq-failure>
+
+  The trouble comes from the curved constraint: the derivatives only
+  see what happens along straight lines, and they miss what happens
+  along curves. With linear constraints this cannot happen.
+
+  #proposition(title: "Linear constraints")[
+    If all the constraints are linear, $g_i (x) = a_i^T x - b_i$ and
+    $h_j (x) = c_j^T x - e_j$, then at every $overline(x) in X$
+    $ F_X (overline(x)) = T_X (overline(x)) = D(overline(x)). $
+      <nonum-eq>
+  ] <prop:co-linear-cq>
+
+  #proof(extra: true)[
+    The idea is that every direction of $D(overline(x))$ can actually be
+    followed for a short while. We know
+    $F_X (overline(x)) subset.eq T_X (overline(x)) subset.eq
+    D(overline(x))$, so it is enough to show that every
+    $d in D(overline(x))$ is feasible. For an active constraint,
+    $a_i^T (overline(x) + epsilon d) - b_i = epsilon a_i^T d <= 0$ for
+    every $epsilon >= 0$. For an inactive one,
+    $a_i^T overline(x) - b_i < 0$, and this strict inequality survives a
+    small enough step $epsilon$. For an equality constraint,
+    $c_j^T (overline(x) + epsilon d) - e_j = epsilon c_j^T d = 0$. So
+    $overline(x) + epsilon d in X$ for all small $epsilon >= 0$.
+  ]
+
+  #definition(title: "Constraint qualification")[
+    We say that the _constraint qualification_ holds at
+    $overline(x) in X$ if $T_X (overline(x)) = D(overline(x))$.
+  ] <def:co-cq>
+
+  The name says that only some descriptions of the feasible set
+  "qualify" for the theory that follows. Several conditions guarantee
+  it. Linear constraints always qualify (@prop:co-linear-cq). For
+  convex problems there is a second condition, the _Slater condition_:
+  if the $g_i$ are convex, the $h_j$ are affine, and there is a point
+  $hat(x)$ that satisfies the equality constraints and all the
+  nonlinear inequality constraints strictly, $g_i (hat(x)) < 0$, then
+  the constraint qualification holds at every point of $X$. We omit the
+  proof. @ex:co-cq-failure violates the Slater condition: its only
+  feasible point makes both inequality constraints active.
+
+  #important-box[
+    The tangent cone is hard to compute; the first-order feasible
+    direction cone $D(overline(x))$ is built directly from the gradients
+    of the active constraints. Always
+    $T_X (overline(x)) subset.eq D(overline(x))$, and under the
+    constraint qualification the two are equal. In this book the
+    constraints are almost always linear, so the constraint
+    qualification holds automatically, and we treat the two cones as
+    the same object.
+  ]
+
+  == Farkas' Lemma <sec:co-farkas>
+
+  We have reduced the tangent cone condition to a question about a
+  polyhedral cone. Write $D(overline(x)) = {d : M d <= 0}$ as above.
+  Then the condition reads
+  $ nabla f(overline(x))^T d >= 0 quad "for every" d "with" M d <= 0. $
+    <nonum-eq>
+  One of the two answers is easy to prove. If the condition fails, it
+  is enough to exhibit one direction $d$ with $M d <= 0$ and
+  $nabla f(overline(x))^T d < 0$. Under the constraint qualification,
+  such a $d$ is a _feasible descent direction_: we can move along it,
+  stay in $X$, and decrease $f$. So $overline(x)$ is not a local
+  minimum, and the direction $d$ is the proof. But how can we prove that
+  the condition holds? The cone contains uncountably many directions,
+  and we cannot check them one by one. Farkas' lemma solves this
+  problem.
+
+  Let $M$ have rows $m_1^T, dots, m_k^T$. Two cones are associated with
+  these vectors. The first one is
+  $C = {d : M d <= 0}$, the directions that form an obtuse or right
+  angle with every $m_i$, that is, $m_i^T d <= 0$. The second one is the cone _generated_ by the
+  vectors,
+  $ K = {M^T lambda : lambda >= 0} = {sum_(i=1)^k lambda_i m_i :
+    lambda_1, dots, lambda_k >= 0}, $ <nonum-eq>
+  the set of their non-negative linear combinations. The cone $K$ is
+  sometimes called the _dual cone_ of $C$ (more precisely, its _polar
+  cone_). The two cones live in different parts of the space
+  (@fig:co-farkas): if $d in C$ and $v = M^T lambda in K$, then
+  $ v^T d = lambda^T M d = sum_(i=1)^k lambda_i (m_i^T d) <= 0, $
+    <eq:co-polar>
+  since each $lambda_i >= 0$ and each $m_i^T d <= 0$. Every vector of
+  $C$ forms an angle of at least $90$ degrees with every vector of $K$.
+
+  #figure(diagram({
+    import cetz.draw: *
+    line((0, 0), (0.8, 2), (2.2, 2), (2.2, 0.44), close: true,
+      stroke: none, fill: fig-fill(fig-colors.tertiary))
+    line((0, 0), (-2.2, 0.88), (-2.2, -2.2), (0.44, -2.2), close: true,
+      stroke: none, fill: fig-fill(fig-colors.secondary))
+    line((0, 0), (-2.2, 0.88),
+      stroke: (paint: fig-colors.secondary, dash: "dashed", thickness: 0.6pt))
+    line((0, 0), (0.44, -2.2),
+      stroke: (paint: fig-colors.secondary, dash: "dashed", thickness: 0.6pt))
+    fig-vector((0, 0), (0.6, 1.5), label: $m_1$, label-anchor: "east")
+    fig-vector((0, 0), (1.5, 0.3), label: $m_2$, label-anchor: "north")
+    content((1.6, 1.4), text(fill: fig-colors.tertiary, $K$))
+    content((-1.2, -1.2), text(fill: fig-colors.secondary, $C$))
+    fig-point((0, 0))
+  }), caption: [Two vectors $m_1$, $m_2$ (blue) define two cones. The
+  cone $K$ (green) contains their non-negative combinations; the cone
+  $C$ (red) contains the directions $d$ with $m_1^T d <= 0$ and
+  $m_2^T d <= 0$, and its borders (dashed) are orthogonal to $m_1$ and
+  $m_2$. Every vector of $C$ forms an obtuse or right angle with every
+  vector of $K$. Farkas' lemma says that every vector $c$ either lies in
+  $K$ or forms an acute angle with some vector of $C$.]) <fig:co-farkas>
+
+  #lemma(title: "Farkas' lemma")[
+    Let $M in RR^(k times n)$ and $c in RR^n$. Exactly one of the
+    following two statements is true:
+    + there is $lambda in RR^k$ with $lambda >= 0$ and $c = M^T lambda$
+      (that is, $c in K$);
+    + there is $d in RR^n$ with $M d <= 0$ and $c^T d > 0$.
+  ] <lem:co-farkas>
+
+  In words: either $c$ is a non-negative combination of the rows of
+  $M$, or some direction of the cone $C$ forms an acute angle with $c$;
+  never both, and never neither. The beauty of the lemma is that both
+  cases have a short certificate: in the first case the vector
+  $lambda$, in the second case the vector $d$. Anyone can check either
+  one with a few products.
+
+  #proof[
+    The idea is that the two statements cannot both hold because of
+    @eq:co-polar, and that, if $c$ is not in $K$, the direction from the
+    closest point of $K$ to $c$ is the required $d$. First, they cannot
+    both be true: if $c = M^T lambda$ with $lambda >= 0$ and $M d <= 0$,
+    then $c^T d <= 0$ by @eq:co-polar, so $c^T d > 0$ is impossible.
+
+    It remains to show that at least one holds.#extra Suppose that the
+    first statement fails, that is, $c in.not K$. The set $K$ is convex
+    and, being generated by finitely many vectors, closed (we do not
+    prove this fact). So there is a point $p in K$ closest to $c$, the
+    projection of $c$ onto $K$, and it satisfies the projection
+    inequality $(c - p)^T (v - p) <= 0$ for every $v in K$ (the angle at
+    $p$ between $c$ and any point of $K$ is not acute). Let
+    $d = c - p != 0$. Since $K$ is a cone, $v = 0$ and $v = 2 p$ are in
+    $K$, and the inequality gives $-d^T p <= 0$ and $d^T p <= 0$, so
+    $d^T p = 0$. Then the inequality becomes $d^T v <= 0$ for every
+    $v in K$; taking $v = m_i$ gives $m_i^T d <= 0$ for all $i$, that is,
+    $M d <= 0$. Finally,
+    $c^T d = (d + p)^T d = norm(d)_2^2 + p^T d = norm(d)_2^2 > 0$. So the
+    second statement holds.
+  ]
+
+  We apply the lemma with $c = -nabla f(overline(x))$. The second
+  statement says that some $d in D(overline(x))$ has
+  $nabla f(overline(x))^T d < 0$: a feasible descent direction exists.
+  The first says that $-nabla f(overline(x))$ is a non-negative
+  combination of the rows of $M$, that is, of the gradients of the
+  active constraints. Then, by @eq:co-polar, no direction of
+  $D(overline(x))$ can have $nabla f(overline(x))^T d < 0$: the tangent
+  cone condition holds, and the coefficients $lambda$ prove it.
+
+  == The Karush--Kuhn--Tucker Conditions <sec:co-kkt>
+
+  We can now write the optimality conditions for constrained problems.
+  Recall that the rows of $M$ are the gradients of the active
+  inequality constraints and, for each equality constraint, the two
+  vectors $nabla h_j (overline(x))$ and $-nabla h_j (overline(x))$. By
+  Farkas' lemma, the tangent cone condition on $D(overline(x))$ holds
+  if and only if
+  $ -nabla f(overline(x)) = sum_(i in cal(A)(overline(x))) lambda_i
+    nabla g_i (overline(x)) + sum_(j=1)^p (mu_j^+ - mu_j^-) nabla h_j
+    (overline(x)) $ <nonum-eq>
+  for some non-negative numbers $lambda_i$, $mu_j^+$ and $mu_j^-$. An
+  equality constraint is two inequality constraints, so its gradient
+  may be used in either direction, and only the difference
+  $mu_j = mu_j^+ - mu_j^-$ matters, which can have any sign. We obtain
+  the _gradient condition_
+  $ nabla f(overline(x)) + sum_(i in cal(A)(overline(x))) lambda_i
+    nabla g_i (overline(x)) + sum_(j=1)^p mu_j nabla h_j (overline(x))
+    = 0, quad lambda_i >= 0, quad mu_j in RR. $
+    <eq:co-gradient-condition>
+  It is called this way because it contains only gradients: the gradient
+  of the objective and those of the active constraints. The multipliers
+  of the inequality constraints must be non-negative, while those of the
+  equality constraints are free.
+
+  For linear equality constraints only, @eq:co-gradient-condition reads
+  $nabla f(overline(x)) + A^T mu = 0$, which is @eq:co-multipliers with
+  $mu$ replaced by $-mu$. Since the sign of these multipliers is free,
+  the two conventions say the same thing; from now on we use the one of
+  @eq:co-gradient-condition.
+
+  The gradient condition has an annoying feature: the set of
+  constraints in the first sum depends on the point $overline(x)$. It is
+  much more convenient, and it will be essential in @sec:du-dual, to sum
+  over all the constraints, active or not. We may do so, provided that
+  the inactive constraints get the multiplier $lambda_i = 0$:
+  multiplied by zero, they disappear. There is an elegant way to impose
+  this. Consider the numbers $lambda_i g_i (overline(x))$. At a feasible
+  point each $g_i (overline(x)) <= 0$, and each $lambda_i >= 0$, so
+  every product is non-positive. Now require
+  $ sum_(i=1)^m lambda_i g_i (overline(x)) = 0. $ <nonum-eq>
+  A sum of non-positive numbers is zero only if every term is zero. So
+  $lambda_i g_i (overline(x)) = 0$ for every $i$: if the constraint is
+  inactive, $g_i (overline(x)) < 0$ and $lambda_i$ must be $0$; if it is
+  active, $lambda_i$ may be positive. This requirement is called
+  _complementary slackness_: for each inequality constraint, at least one
+  of the constraint and its multiplier has no slack.
+
+  #definition(title: "KKT conditions")[
+    A point $overline(x) in RR^n$ and multipliers $lambda in RR^m$,
+    $mu in RR^p$ satisfy the _Karush--Kuhn--Tucker (KKT) conditions_ if
+    $ & g_i (overline(x)) <= 0, quad h_j (overline(x)) = 0 quad
+      && "(feasibility)", \
+      & nabla f(overline(x)) + sum_(i=1)^m lambda_i nabla g_i
+      (overline(x)) + sum_(j=1)^p mu_j nabla h_j (overline(x)) = 0 quad
+      && "(gradient condition)", \
+      & lambda_i >= 0 quad && "(sign of the multipliers)", \
+      & lambda_i g_i (overline(x)) = 0 quad
+      && "(complementary slackness)", $ <eq:co-kkt>
+    for all $i = 1, dots, m$ and $j = 1, dots, p$.
+  ] <def:co-kkt>
+
+  #theorem(title: "Karush--Kuhn--Tucker")[
+    Let $f$, $g_i$ and $h_j$ be in $C^1$, and let $overline(x)$ be a
+    local minimum of $min {f(x) : g(x) <= 0, h(x) = 0}$ at which the
+    constraint qualification holds. Then there are multipliers
+    $lambda in RR^m$ and $mu in RR^p$ such that
+    $(overline(x), lambda, mu)$ satisfies the KKT conditions
+    @eq:co-kkt.
+  ] <thm:co-kkt>
+
+  #proof[
+    The idea is to chain the results of this chapter. Since
+    $overline(x)$ is a local minimum, the tangent cone condition holds
+    (@thm:co-tangent-necessary). By the constraint qualification,
+    $T_X (overline(x)) = D(overline(x)) = {d : M d <= 0}$, so no $d$
+    with $M d <= 0$ has $(-nabla f(overline(x)))^T d > 0$. The second
+    statement of Farkas' lemma (@lem:co-farkas) with
+    $c = -nabla f(overline(x))$ fails, hence the first holds: there are
+    non-negative coefficients $lambda_i$ ($i in cal(A)(overline(x))$),
+    $mu_j^+$ and $mu_j^-$ as above. Set $mu_j = mu_j^+ - mu_j^-$ and
+    $lambda_i = 0$ for the inactive constraints. Then the gradient
+    condition holds, $lambda >= 0$, complementary slackness holds
+    because $lambda_i = 0$ whenever $g_i (overline(x)) < 0$, and
+    $overline(x)$ is feasible.
+  ]
+
+  The theorem turns the search for a minimum into the solution of a
+  system: find $x$, $lambda$ and $mu$ that satisfy @eq:co-kkt. This is a
+  system of nonlinear equations and inequalities, and it has new
+  unknowns, the $m + p$ multipliers, which did not appear in the
+  original problem. A solution gives a candidate local minimum, together
+  with the multipliers that certify the first-order condition.
+
+  The KKT conditions generalize the unconstrained ones. If
+  $overline(x)$ is a feasible stationary point of $f$, it satisfies them
+  with $lambda = 0$ and $mu = 0$. Conversely, at an interior point no
+  inequality constraint is active ($g_i (overline(x)) < 0$ for every
+  $i$); if there are no equality constraints, complementary slackness
+  forces $lambda = 0$, and the gradient condition becomes
+  $nabla f(overline(x)) = 0$.
+
+  #example(title: "Checking the KKT conditions", extra: true)[
+    Minimize $f(x) = (x_1 - 2)^2 + (x_2 - 2)^2$, the squared distance
+    from the point $(2, 2)$, subject to
+    $g_1 (x) = x_1 + x_2 - 2 <= 0$ and $g_2 (x) = -x_1 <= 0$. Here
+    $nabla f(x) = (2 x_1 - 4, 2 x_2 - 4)$, $nabla g_1 = (1, 1)$ and
+    $nabla g_2 = (-1, 0)$.
+
+    At $overline(x) = (1, 1)$ the first constraint is active and the
+    second is not ($g_2 = -1$), so $lambda_2 = 0$. The gradient
+    condition $(-2, -2) + lambda_1 (1, 1) = 0$ gives $lambda_1 = 2 >= 0$:
+    the KKT conditions hold, with multipliers $lambda = (2, 0)$.
+
+    At $y = (0, 2)$ both constraints are active and
+    $nabla f(y) = (-4, 0)$. The gradient condition
+    $(-4, 0) + lambda_1 (1, 1) + lambda_2 (-1, 0) = 0$ gives
+    $lambda_1 = 0$ from the second component and then $lambda_2 = -4 <
+    0$: no valid multipliers exist. Farkas' lemma promises a feasible
+    descent direction instead, and indeed $d = (1, -1)$ has
+    $nabla g_1^T d = 0$, $nabla g_2^T d = -1$, and
+    $nabla f(y)^T d = -4 < 0$. Moving from $y$ along $d$ keeps us on the
+    line $x_1 + x_2 = 2$ and brings us closer to $(2, 2)$.
+  ] <ex:co-kkt>
+
+  The constraint qualification in @thm:co-kkt cannot be dropped. In
+  @ex:co-cq-failure the origin is the only feasible point, so it is the
+  minimum of every objective; take $f(x) = x_1$. The gradient condition
+  $(1, 0) + lambda_1 (0, -2) + lambda_2 (0, 1) = 0$ has no solution,
+  because the first component is $1$ whatever the multipliers. The
+  first-order feasible direction cone contains the descent direction
+  $d = (-1, 0)$, which seems to prove that the origin is not optimal;
+  but it cannot be followed, because the feasible region is curved
+  there. At a minimum where the constraint qualification fails, the KKT
+  conditions may have no solution.
+
+  == Necessary, Not Sufficient: the Convex Case <sec:co-kkt-convex>
+
+  Like $nabla f(x) = 0$ in the unconstrained case, the KKT conditions
+  are only necessary. They are local conditions on first derivatives,
+  and such conditions cannot distinguish a minimum from other kinds of
+  points. Take as feasible set the outside of the unit disc,
+  $ X = {x : g(x) = 1 - x_1^2 - x_2^2 <= 0}, $ <nonum-eq>
+  the point $overline(x) = (1, 0)$ on its border, and the linear
+  objective $f(x) = x_1$. The constraint is active, with
+  $nabla g(overline(x)) = (-2, 0)$ pointing into the disc, and the
+  gradient condition $(1, 0) + lambda (-2, 0) = 0$ holds with
+  $lambda = 1\/2 >= 0$. So the KKT conditions are satisfied. Yet
+  $overline(x)$ is not a local minimum: moving along the circle, the
+  points $(cos t, sin t)$ are feasible and have $f = cos t < 1$. In fact
+  $overline(x)$ is the maximum of $f$ along the circle.
+
+  The good case is, once again, the convex one. If $f$ and all the
+  $g_i$ are convex and all the $h_j$ are affine, the feasible set is
+  convex (@prop:co-convex-feasible), and the problem is _convex_.
+
+  #theorem(title: "KKT conditions are sufficient for convex problems")[
+    Let $f$ and $g_1, dots, g_m$ be convex functions in $C^1$, and let
+    $h_1, dots, h_p$ be affine. If $(overline(x), lambda, mu)$ satisfies
+    the KKT conditions @eq:co-kkt, then $overline(x)$ is a global
+    minimum of $min {f(x) : g(x) <= 0, h(x) = 0}$.
+  ] <thm:co-kkt-sufficient>
+
+  #proof[
+    The idea is that the multipliers rule out descent directions in
+    $D(overline(x))$, which contains all the directions that matter.
+    Let $d in D(overline(x))$. By complementary slackness only active
+    constraints have $lambda_i != 0$, and for them
+    $nabla g_i (overline(x))^T d <= 0$; moreover
+    $nabla h_j (overline(x))^T d = 0$. Multiplying the gradient
+    condition by $d$,
+    $ nabla f(overline(x))^T d = - sum_(i in cal(A)(overline(x)))
+      lambda_i nabla g_i (overline(x))^T d - sum_(j=1)^p mu_j nabla h_j
+      (overline(x))^T d >= 0, $ <nonum-eq>
+    since each $lambda_i >= 0$. So there is no descent direction in
+    $D(overline(x))$. Since $T_X (overline(x)) subset.eq D(overline(x))$
+    by @eq:co-tangent-in-linearized, the tangent cone condition holds.
+    The feasible set is convex and $f$ is convex, so
+    @thm:co-convex-sufficient shows that $overline(x)$ is a global
+    minimum.
+  ]
+
+  Note that the sufficiency needs no constraint qualification: it only
+  uses the inclusion $T_X (overline(x)) subset.eq D(overline(x))$, which
+  always holds. The constraint qualification is what guarantees, in the
+  other direction, that a minimum has multipliers at all. In
+  @ex:co-kkt, the problem is convex, so the KKT point $(1, 1)$ is the
+  global minimum.
+
+  #important-box[
+    The KKT conditions @eq:co-kkt are the first-order optimality
+    conditions of constrained optimization, and they play the role of
+    $nabla f(x) = 0$. Under the constraint qualification they are
+    necessary for a local minimum (@thm:co-kkt); in general they are not
+    sufficient, and may hold at points that are not minima. For convex
+    problems they are also sufficient, and give a global minimum
+    (@thm:co-kkt-sufficient). In both cases a solution is certified by a
+    triple: the point $overline(x)$ and the multipliers $lambda >= 0$
+    and $mu$.
+  ]
+
+  As in the unconstrained case, stronger guarantees require second
+  derivatives. We do not develop second-order conditions, not even for
+  the unconstrained case beyond @thm:mv-second-order-sufficient, but the
+  next section explains what they look like.
+
+  == The Lagrangian Function <sec:co-lagrangian>
+
+  Look again at the gradient condition. It says that a sum of gradients
+  is zero: one gradient of the objective, and the others of the
+  constraints, each multiplied by a number. This is the stationarity
+  condition of a single function.
+
+  #definition(title: "Lagrangian function")[
+    The _Lagrangian function_ of the problem
+    $min {f(x) : g(x) <= 0, h(x) = 0}$ is
+    $ L(x; lambda, mu) = f(x) + sum_(i=1)^m lambda_i g_i (x) +
+      sum_(j=1)^p mu_j h_j (x) = f(x) + lambda^T g(x) + mu^T h(x), $
+      <eq:co-lagrangian>
+    defined for $x in RR^n$, $lambda in RR^m$ with $lambda >= 0$, and
+    $mu in RR^p$.
+  ] <def:co-lagrangian>
+
+  Here $x$ is the variable, while $lambda$ and $mu$ are parameters,
+  numbers that have been fixed somehow. The Lagrangian is the objective
+  plus a non-negative weighted sum of the inequality constraints plus a
+  weighted sum, with any signs, of the equality constraints. Since the
+  gradient of a sum is the sum of the gradients, and constants can be
+  taken out,
+  $ nabla_x L(x; lambda, mu) = nabla f(x) + sum_(i=1)^m lambda_i nabla
+    g_i (x) + sum_(j=1)^p mu_j nabla h_j (x). $ <nonum-eq>
+  So the gradient condition says exactly that $overline(x)$ is a
+  stationary point of $L(dot.op; lambda, mu)$:
+  $nabla_x L(overline(x); lambda, mu) = 0$. In the unconstrained case
+  we only had $nabla f$; with constraints, new terms appear, one per
+  constraint, but the condition still has the form "gradient equal to
+  zero".
+
+  One might guess that the second-order condition asks the Hessian
+  $nabla_(x x)^2 L(overline(x); lambda, mu)$ to be positive
+  semidefinite. This is almost right. A positive semidefinite Hessian
+  means that the function grows like an upward parabola along every
+  direction; with constraints, we only need to look along the directions
+  that really matter, roughly those of the first-order feasible
+  direction cone. If a triple $(overline(x), lambda, mu)$ satisfies the
+  KKT conditions and the Hessian of the Lagrangian is positive definite
+  on this set of directions, then $overline(x)$ is a strict local
+  minimum. Precisely, the set of directions is the _critical cone_ of
+  the vectors $d in D(overline(x))$ with
+  $nabla g_i (overline(x))^T d = 0$ for every active constraint with
+  $lambda_i > 0$, and the sufficient condition is
+  $d^T nabla_(x x)^2 L(overline(x); lambda, mu) d > 0$ for every nonzero
+  $d$ in it.#extra
+
+  The Lagrangian is more than a notational device. Its stationarity
+  condition involves $x$ for fixed multipliers; in @sec:du-relaxation we turn the
+  point of view around, fix the multipliers, and minimize the
+  Lagrangian over $x$. This leads to duality.
 ]
