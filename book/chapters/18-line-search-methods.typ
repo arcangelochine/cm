@@ -1297,8 +1297,8 @@
   The argument relies on the gradient becoming small near a minimum.
   This is true for differentiable functions, but it fails for
   non-differentiable ones, where the gradient may stay large up to the
-  minimum (think of $abs(x)$ near $0$); we will return to this point
-  later.
+  minimum (think of $abs(x)$ near $0$); we return to this point in
+  @sec:nd-harder.
 
   We also need a single step length that decreases $f$ from every
   point. This is impossible if the derivative of $f$ can change
