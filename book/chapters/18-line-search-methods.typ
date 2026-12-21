@@ -13,8 +13,10 @@
   accepted steps stay bounded away from zero and the method converges;
   if the function is also strongly convex, it converges linearly, at a
   speed set by the worst-case condition number. Experiments show that
-  ill-conditioned Hessians make the method slow. Finally, a fixed step
-  $1 \/ L$ also works, with a sublinear rate.
+  ill-conditioned Hessians make the method slow. Finally, fixed steps
+  also work: $1 \/ L$ gives a sublinear rate, and for strongly convex
+  functions $2 \/ (L + tau)$ gives linear convergence, at the price of
+  robustness.
 ]
 
 #chapter(title: "Line Search Methods", abstract: chapter-abstract,
@@ -1250,7 +1252,16 @@
   about $10^13$ parameters, and one evaluation of the loss and its
   gradient is spread over thousands of machines in a data center: it
   takes a long time and a lot of energy. Saving even one evaluation
-  matters.
+  matters. An Armijo--Wolfe line search usually needs only one to
+  three trial steps, but if each of them costs thousands of hours of
+  computing time, even this is too much.
+
+  Nor do we need a precise minimum along the line. That minimum is
+  usually far from the minimum of $f$, so there is little to gain by
+  approximating it closely. The Armijo and Wolfe conditions express
+  exactly this: all we need is a reasonable step, neither too short
+  nor too long. So why not compute such a step once and for all, and
+  then simply use it?
 
   Seen in this light, a line search wastes information. At every trial
   point $x_k + alpha d_k$ it computes the function and the whole
@@ -1283,6 +1294,11 @@
   itself tends to zero when the iterates approach a stationary point.
   So a fixed step size is conceivable. With a normalized direction,
   $norm(d_k) = 1$, it is not: the step sizes must then tend to zero.
+  The argument relies on the gradient becoming small near a minimum.
+  This is true for differentiable functions, but it fails for
+  non-differentiable ones, where the gradient may stay large up to the
+  minimum (think of $abs(x)$ near $0$); we will return to this point
+  later.
 
   We also need a single step length that decreases $f$ from every
   point. This is impossible if the derivative of $f$ can change
@@ -1389,8 +1405,201 @@
   directions, where the smallest eigenvalue of the Hessian is zero.
   Linear convergence requires a better-behaved function: one that is
   $tau$-convex, at least near the limit point. For such functions,
-  methods with a fixed step size also converge linearly, as we will
-  see later.
+  methods with a fixed step size also converge linearly, as we show
+  now.
+
+  === Linear convergence for strongly convex functions
+
+  For a quadratic function with a positive definite matrix, the
+  gradient method converges linearly (@thm:gm-linear). The analogue
+  of "all eigenvalues positive" for a general function is
+  $tau$-convexity: the eigenvalues of every Hessian are at least
+  $tau > 0$ (@prop:ls-strong-convexity). If $f$ is also $L$-smooth,
+  they are at most $L$ (@prop:ls-lipschitz-derivatives). With both
+  bounds, a fixed step gives linear convergence, and the proof even
+  tells us which fixed step is best. It is not $1 \/ L$.
+
+  #theorem(title: "Linear convergence with fixed step size")[
+    Let $f: RR^n -> RR$ be twice continuously differentiable,
+    $L$-smooth and $tau$-convex, with $0 < tau <= L$, and let $x^*$ be
+    its minimum. Run the gradient method with a fixed step
+    $alpha in (0, 2 \/ L)$:
+    $x_(k+1) = x_k - alpha nabla f(x_k)$. Then for every $k$
+    $ norm(x_(k+1) - x^*) <= r(alpha) norm(x_k - x^*), quad
+      r(alpha) = max(abs(1 - alpha tau), abs(1 - alpha L)) < 1. $
+    <eq:ls-fixed-linear>
+    The factor $r(alpha)$ is smallest for $alpha = 2 \/ (L + tau)$,
+    where
+    $ r = (L - tau) / (L + tau) = (kappa - 1) / (kappa + 1), quad
+      kappa = L / tau. $ <eq:ls-fixed-optimal-rate>
+  ] <thm:ls-fixed-linear>
+
+  #proof[
+    The idea is to write the new distance from $x^*$ as a matrix times
+    the old one, and then to bound the norm of that matrix. Let
+    $e_k = x_k - x^*$. Since $nabla f(x^*) = 0$
+    (@thm:mv-first-order), we may subtract it without changing
+    anything:
+    $ e_(k+1) = e_k - alpha (nabla f(x_k) - nabla f(x^*)). $
+    <nonum-eq>
+
+    Now we need the difference of two gradients. In one variable, the
+    _mean value theorem_ says that if $h$ is differentiable on
+    $[a, b]$, then $h(b) - h(a) = h'(z) (b - a)$ for some $z$ between
+    $a$ and $b$: somewhere the tangent is parallel to the secant. Applied to
+    $h = f'$, it would give $f'(x_k) - f'(x^*) = f''(z) (x_k - x^*)$.
+    For the gradient, a vector, there is in general no single point
+    $z$ that works for all $n$ components at once, but an average of
+    Hessians along the segment does the job. Let
+    $psi(t) = nabla f(x^* + t e_k)$ for $t in [0, 1]$. By the chain
+    rule, $psi'(t) = nabla^2 f(x^* + t e_k) e_k$. Integrating each
+    component from $0$ to $1$,
+    $ nabla f(x_k) - nabla f(x^*) = psi(1) - psi(0)
+      = H_k e_k, quad
+      H_k = integral_0^1 nabla^2 f(x^* + t e_k) dif t, $ <nonum-eq>
+    where the integral of a matrix is taken entry by entry. The matrix
+    $H_k$ is symmetric. For every unit vector $v$,
+    $v^T H_k v = integral_0^1 v^T nabla^2 f(x^* + t e_k) v dif t$
+    lies in $[tau, L]$, because the integrand does
+    (@thm:quadratic-form-bounds). Taking for $v$ a unit eigenvector of
+    $H_k$, we see that every eigenvalue of $H_k$ lies in $[tau, L]$.
+
+    So $e_(k+1) = (I - alpha H_k) e_k$, and
+    $norm(e_(k+1)) <= norm(I - alpha H_k)_2 norm(e_k)$. The matrix
+    $I - alpha H_k$ is symmetric with eigenvalues $1 - alpha lambda$,
+    where $lambda$ runs over the eigenvalues of $H_k$, and the 2-norm
+    of a symmetric matrix is its largest eigenvalue in absolute value
+    (@thm:spectral-norm). As a function of $lambda$, the quantity
+    $abs(1 - alpha lambda)$ has the shape of a V, so on $[tau, L]$ its
+    maximum is reached at an endpoint. Hence
+    $norm(I - alpha H_k)_2 <= r(alpha)$. Finally, $r(alpha) < 1$:
+    since $alpha > 0$, both $1 - alpha tau$ and $1 - alpha L$ are
+    smaller than $1$; since $alpha < 2 \/ L$, we have
+    $1 - alpha tau >= 1 - alpha L > -1$.
+
+    To find the best step, note that for $alpha <= 1 \/ L$ both
+    quantities are non-negative and $r(alpha) = 1 - alpha tau$
+    decreases with $alpha$. For larger $alpha$,
+    $r(alpha) = max(1 - alpha tau, alpha L - 1)$ is the maximum of a
+    decreasing and an increasing function, so it is smallest where the
+    two are equal: $1 - alpha tau = alpha L - 1$, that is,
+    $alpha = 2 \/ (L + tau)$. There
+    $r = 1 - 2 tau \/ (L + tau) = (L - tau) \/ (L + tau)$, and dividing
+    numerator and denominator by $tau$ gives
+    @eq:ls-fixed-optimal-rate.#extra
+  ]
+
+  Three remarks help to read this result. First, the error is now
+  measured in the input space, as the distance $norm(x_k - x^*)$, not
+  as the gap $f(x_k) - f^*$. The two are related: $f$ is continuous,
+  so the gap tends to zero when the distance does. More precisely,
+  the second-order bounds give
+  $f(x_k) - f^* <= L \/ 2 norm(x_k - x^*)^2$, so the gap decreases at
+  least by the factor $r^2 = ((kappa - 1) \/ (kappa + 1))^2$ per
+  iteration, up to a constant: the same factor as the bound
+  @eq:gm-kantorovich-rate for the exact line search on quadratic
+  functions.#extra Second, the best step $2 \/ (L + tau)$ lies between
+  $1 \/ L$ and $2 \/ L$: it can be almost twice as long as the
+  cautious step $1 \/ L$. The step $1 \/ L$ is short enough that $f$
+  surely decreases along the whole step; the step $2 \/ (L + tau)$
+  may overshoot the minimum along the line in some iterations, but it
+  makes faster progress overall. Third, the rate
+  $(kappa - 1) \/ (kappa + 1)$ is close to the best we can hope for
+  with the anti-gradient, but using the step requires knowing $L$ and
+  $tau$, which in practice are rarely known.
+
+  @fig:ls-fixed-factor shows the factor $r(alpha)$ for the matrix with
+  eigenvalues $4$ and $8$ used below.
+
+  #figure(diagram(plot.plot(..fig-plot-style, x-label: $alpha$,
+    y-label: [factor], x-min: 0, x-max: 0.3, y-min: 0, y-max: 1.45,
+    x-tick-step: 0.05, y-tick-step: 0.5, legend: "inner-north", {
+      plot.add(((0, 1), (0.3, 1)),
+        style: (stroke: (paint: fig-colors.muted, dash: "dashed")))
+      plot.add(domain: (0, 0.3), samples: 121, a => calc.abs(1 - 4 * a),
+        style: (stroke: (paint: fig-colors.secondary, dash: "dashed")),
+        label: $abs(1 - 4 alpha)$)
+      plot.add(domain: (0, 0.3), samples: 121, a => calc.abs(1 - 8 * a),
+        style: (stroke: (paint: fig-colors.tertiary, dash: "dashed")),
+        label: $abs(1 - 8 alpha)$)
+      plot.add(domain: (0, 0.3), samples: 121,
+        a => calc.max(calc.abs(1 - 4 * a), calc.abs(1 - 8 * a)),
+        style: (stroke: fig-colors.primary + 1pt), label: $r(alpha)$)
+      plot.add(((0.125, 0.5), (1 / 6, 1 / 3)), mark: "o",
+        mark-size: 0.12, style: (stroke: none),
+        mark-style: (fill: fig-colors.primary,
+          stroke: fig-colors.primary))
+    })), caption: [The contraction factor $r(alpha)$ of
+  @eq:ls-fixed-linear (solid) for $tau = 4$ and $L = 8$: it is the
+  larger of the two dashed lines $abs(1 - tau alpha)$ and
+  $abs(1 - L alpha)$. It is below the gray level $1$ exactly for
+  $0 < alpha < 2 \/ L = 0.25$. The dots mark the cautious step
+  $1 \/ L = 0.125$, with $r = 0.5$, and the best step
+  $2 \/ (L + tau) = 1 \/ 6$, with $r = 1 \/ 3$, where the two lines
+  cross.]) <fig:ls-fixed-factor>
+
+  === Fixed steps in practice
+
+  The experiment uses quadratic functions, where all the constants are
+  known: $L = lambda_max$ and $tau = lambda_min$. Of course, for a
+  quadratic function a fixed step is a poor choice, since the exact
+  line search is free; the point is to see the trade-off. We take the
+  function of @ex:gm-ellipses, $Q = mat(6, -2; -2, 6)$ with eigenvalues
+  $4$ and $8$, $q = [10, 5]^T$, $x_0 = 0$ and the tolerance
+  $epsilon = 10^(-7)$ on $norm(nabla f(x_k))$, and a second matrix
+  $Q = mat(101, -99; -99, 101)$, with eigenvalues $2$ and $200$, so
+  $kappa = 100$, with the same $q$ and $x_0$. @tab:ls-fixed-steps
+  collects the results.
+
+  #figure(table(columns: 4, align: (left, left, center, center),
+    table.header([Eigenvalues], [Step $alpha$], [$r(alpha)$],
+      [Iterations]),
+    [$4, 8$], [exact line search], [---], [$12$],
+    [$4, 8$], [$1 \/ L = 0.125$], [$0.5$], [$27$],
+    [$4, 8$], [$2 \/ (L + tau) approx 0.167$], [$0.333$], [$17$],
+    [$2, 200$], [exact line search], [---], [$346$],
+    [$2, 200$], [$1 \/ L = 0.005$], [$0.99$], [$1839$],
+    [$2, 200$], [$2 \/ (L + tau) approx 0.0099$], [$0.980$], [$927$],
+    [$2, 200$], [$2 \/ L = 0.01$], [$1$], [never stops],
+    [$2, 200$], [$0.0101$], [$1.02$], [diverges],
+  ), caption: [The gradient method on two quadratic functions with
+  exact line search and with fixed steps; $r(alpha)$ is the factor of
+  @eq:ls-fixed-linear for the distance to $x^*$, and the iterations
+  are those needed to reach $norm(nabla f(x_k)) <= 10^(-7)$.])
+  <tab:ls-fixed-steps>
+
+  On the first function, the exact line search alternates between two
+  step sizes, about $0.227$ and $0.132$ (@ex:gm-ellipses). The fixed
+  step $1 \/ L = 0.125$ is smaller than both, close to one of them and
+  almost half of the other: it is cautious. The method still
+  converges linearly, but the gap now decreases by about
+  $r^2 = 0.25$ per iteration instead of about $0.04$, and the number
+  of iterations more than doubles. The step $2 \/ (L + tau) = 1 \/ 6$
+  lies between the two exact steps: in some iterations it is longer
+  than the exact step, in others shorter. It is noticeably better
+  than $1 \/ L$, though still worse than the exact line search.
+
+  On the second function, with $kappa = 100$, even the exact line
+  search needs hundreds of iterations. The step $1 \/ L$ does not reach
+  the tolerance within $1000$ iterations, while
+  $2 \/ (L + tau)$, almost twice as long, needs about half as many as
+  $1 \/ L$. But look at the last two rows. With $alpha = 2 \/ L$, twice
+  the cautious step, the component of the error along the eigenvector
+  of $lambda_max = 200$ is multiplied by $1 - 200 alpha = -1$ at every
+  iteration: it never shrinks, and the function stops improving. With
+  a slightly larger step the method diverges.
+
+  #important-box[
+    A fixed step size saves all the function evaluations of a line
+    search, at the price of robustness. It needs good estimates of $L$
+    (and, for linear convergence, of $tau$): a step a bit too small
+    makes the method slow, and a step only a small factor larger than
+    the safe value makes it diverge. A line search, in any form, adapts
+    to the function and converges under the assumptions of
+    @cor:ls-smooth-convergence. In general, the more effort a method spends on
+    the line search, the fewer iterations it needs, but each iteration
+    costs more function evaluations.
+  ]
 
   #important-box[
     With the anti-gradient, a fixed step size can work, because the
@@ -1399,7 +1608,9 @@
     $norm(nabla f(x_k))^2 \/ (2 L)$ at every iteration. For convex
     functions this gives the sublinear rate
     $L norm(x_0 - x^*)^2 \/ (2 k)$; the best possible rate for
-    $L$-smooth functions is of order $1 \/ k^2$, and linear
-    convergence needs strong convexity.
+    $L$-smooth functions is of order $1 \/ k^2$. Linear convergence
+    needs strong convexity: then the fixed step $2 \/ (L + tau)$
+    shrinks the distance to $x^*$ by the factor
+    $(kappa - 1) \/ (kappa + 1)$ at every iteration.
   ]
 ]
