@@ -1,0 +1,78 @@
+# Compile the book and publish it on GitHub Pages at every release tag vX.Y.Z.
+name: Publish the book
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: typst-community/setup-typst@v4
+        with:
+          typst-version: 0.15.1
+
+      - name: Install fonts for the Japanese series title
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+
+      - name: Compile the book
+        run: |
+          SHORT=$(sed -n 's/^short *= *"\([^"]*\)".*/\1/p' course.toml)
+          TITLE=$(sed -n 's/^title *= *"\([^"]*\)".*/\1/p' course.toml)
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION=$(sed -n 's/^edition *= *"\([^"]*\)".*/\1/p' course.toml)
+          fi
+          mkdir -p site
+          typst compile --root . --input version="$VERSION" \
+            book/main.typ "site/$SHORT.pdf"
+          cat > site/index.html <<HTML
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>$TITLE</title>
+            <style>
+              body { font-family: system-ui, sans-serif; max-width: 40rem;
+                     margin: 4rem auto; padding: 0 1rem; line-height: 1.5; }
+              a.button { display: inline-block; padding: .6rem 1.2rem;
+                         background: #377aaa; color: #fff; border-radius: 6px;
+                         text-decoration: none; }
+            </style>
+          </head>
+          <body>
+            <h1>$TITLE</h1>
+            <p>Study book, version $VERSION.</p>
+            <p><a class="button" href="$SHORT.pdf">Read the PDF</a></p>
+          </body>
+          </html>
+          HTML
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

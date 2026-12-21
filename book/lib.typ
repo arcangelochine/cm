@@ -34,7 +34,8 @@
       series: emph(course.book.series),
       subtitle: none,
       institution: none,
-      edition: course.book.edition,
+      // A release build passes `--input version=X.Y.Z` (see the workflow).
+      edition: "Version " + sys.inputs.at("version", default: course.book.edition),
     ),
   )
 

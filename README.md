@@ -23,6 +23,20 @@ make          # → build/<short>.pdf (short name from course.toml)
 make watch    # recompile on every change
 ```
 
+## Releases
+
+The latest release of the book is published on GitHub Pages:
+<https://arcangelochine.github.io/cm/>. Every tag of the form `vX.Y.Z`
+pushed to GitHub triggers [the release workflow](.github/workflows/release.yml),
+which compiles the book with that version on the title page and publishes
+the PDF:
+
+```sh
+git tag v1.1.0 && git push origin v1.1.0
+```
+
+Keep `edition` in `course.toml` equal to the latest released version.
+
 ## How the book is written
 
 The book grows from lecture transcripts, lecture by lecture:
