@@ -43,7 +43,7 @@ The rules the agent follows (procedure, house style, Typst conventions) are in
 book/          Typst sources (main.typ, lib.typ, chapters/, appendices/, figures/)
 lectures/      raw transcripts (local only, git-ignored for privacy)
 meta/          agent memory: ledger, book map, notation, tentative syllabus
-course.toml    course data (title, exam, prerequisites, languages, look)
+course.toml    course data (title, prerequisites, languages, look)
 AGENTS.md      instructions for agents (CLAUDE.md just imports it)
 ```
 

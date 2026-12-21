@@ -11,8 +11,8 @@ the choice in your final report.
 ## What this repository is
 
 A study book, written in **Typst**, for a university course. All
-course-specific data — course title, degree, exam format, assumed
-prerequisites, book language, the language for reporting to the owner — is in
+course-specific data — course title, assumed prerequisites, book
+language, the language for reporting to the owner — is in
 **`course.toml`**: read it at the start of every task and never hard-code
 those values elsewhere (Typst reads them via `course` from `book/lib.typ`).
 
@@ -370,8 +370,7 @@ in their own words after one careful reading?
   project, dates, schedules, rooms, deadlines, office hours, the lecturer, the
   university or the degree programme. Such information may be useful to the
   owner: put it only in the digest's *Logistics* section and in your
-  report, never in `book/` or `meta/`. The `course.toml` fields `degree`, `institution` and `exam` are
-  for agents only and must not be printed in the book.
+  report, never in `book/` or `meta/`.
 - **Code**: keep meaningful code shown in the lectures as raw blocks with
   prose explaining it, written in `book.code-language` from `course.toml`
   and tagged with it (e.g. ```` ```octave ````). If the lecture uses another
