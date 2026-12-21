@@ -35,6 +35,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-11_transcript_raw.txt | — | fixed step recap (why, 1/L, sublinear, lower bound 1/sqrt eps); tau-convex: fixed step 2/(L+tau), linear rate (kappa-1)/(kappa+1) in distance (MVT on gradient); demos fixed vs exact step (eigenvalues 4/8, 2/200, divergence above 2/L); better directions: angle with anti-gradient, 45-degree parody, Zoutendijk theorem; Newton direction from second-order model, unit step, root-finding view; descent if Hessian PD, cos >= tau/L, globalized Newton; local quadratic convergence n-D; unit step eventually accepted (m1 < 1/2), two phases, first-phase bound; demos camel, Rosenbrock, multimodal | 18-line-search-methods (extended), 19-newtons-method (new) | 2026-12-21 |
 | opt-12_transcript_raw.txt | — | Newton caveats (n^2 memory, n^3 per iteration, non-PD Hessian); Newton = gradient method in space y = Q^(1/2) x; Hessian modification H + eps I (2-norm closest), eigenvalue clipping (Frobenius), modified Cholesky, demos; trust region (slides only); Dennis–Moré condition; quasi-Newton axioms, secant equation, Wolfe => s^T y > 0; DFP/BFGS, Sherman–Morrison–Woodbury, inverse update O(n^2); BFGS demos (Rosenbrock, camel, multimodal); L-BFGS O(kn), keep newest pairs | 19-newtons-method (extended), 20-quasi-newton-methods (new) | 2026-12-21 |
 | opt-13_transcript_raw.txt | — | finite differences and why BFGS works (y_k as gradient finite difference); deflected gradient; nonlinear CG (FR, PR, HS, DY), equivalence on quadratics, restarts, n-step quadratic convergence, demos; heavy ball (fixed alpha/beta, optimal parameters, sqrt(kappa) rate, 2x2 blocks + Gelfand), parameter demos; accelerated gradient (O(1/sqrt eps), optimal); non-descent methods | 18-line-search-methods (xref), 20-quasi-newton-methods (extended), 21-nonlinear-conjugate-gradient-and-momentum-methods (new) | 2026-12-21 |
+| opt-14_transcript_raw.txt | — | why no reliable gradient: ML sums, mini-batch/stochastic gradient, epochs, online, convergence in expectation (Cesàro average); ReLU, L1 regularization, zero norm, sparsity; Lasso demo (gradient/NCG/BFGS fail, BFGS ping-pong, sign at 1e-17); subgradient, subdifferential, 0 in ∂f, directional derivative = max, min-norm steepest descent, sum rule; -g decreases distance to x*; lower bounds (log, 1/sqrt eps, 1/eps, 1/eps^2); fixed step fails on |x|; summary of what breaks | 22-non-differentiable-convex-optimization (new), 18-line-search-methods (xref) | 2026-12-21 |
 
 ## Notes
 
@@ -720,3 +721,18 @@ changes to the book (chapters split, merged or moved).
   Figure fig:dg-heavy-ball not yet visually checked.
   Announced: a couple of lectures on methods without gradient
   (nondifferentiable f).
+
+- opt-14: new ch. 22 "Non-Differentiable Convex Optimization" (after ch. 21;
+  label prefix `nd-`), covering also the stochastic/mini-batch gradient
+  material (only mentioned, no theory). ch. 18 sec:ls-fixed-step
+  "we will return to this point later" now points to sec:nd-harder.
+  Corrections: directional derivative stated by lecturer as the *minimum* of
+  g^T d over subgradients -> maximum; accelerated gradient called "linear
+  convergence with 1/sqrt(eps)" -> sublinear; nonsmooth lower bound "L/eps^2"
+  -> (L R/eps)^2 (precise form extra); "100^4 ... probably billions" -> 10^8.
+  "Best convex approximation of the zero norm" made precise as convex envelope
+  on the box ||w||_oo <= 1 (extra). Batch size renamed b (lecturer: k, clashes
+  with iteration index). Lasso demo data unknown (book gives only the form 1/2
+  w^T Q w + q^T w + mu ||w||_1 and the lectured numbers: NCG gap 1e-10 with
+  "gradient" norm 16; BFGS gap 6e-15 after ~200 evaluations, norm ~3).
+  Uncertain: printed minimizer "1.11 ... and 0" (not used).
