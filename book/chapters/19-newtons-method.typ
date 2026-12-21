@@ -2,19 +2,19 @@
 
 #let chapter-abstract = [
   The gradient method is slow when the Hessians are ill-conditioned,
-  and no choice of the step can fix this: the weak point is the
-  direction. This chapter first shows that the anti-gradient is not
-  special. By Zoutendijk's theorem, any descent direction whose angle
-  with the anti-gradient stays away from 90 degrees gives a convergent
-  method, provided the steps satisfy the Armijo and Wolfe conditions.
-  The natural better direction comes from the second-order model of
-  the function: Newton's method moves to the minimum of this model,
-  which gives both a direction and a step. When the Hessian is
-  positive definite, the Newton direction is a descent direction with
-  a controlled angle, so a line search makes the method globally
-  convergent. Near a minimum with positive definite Hessian, the unit
-  step is accepted and the convergence is quadratic. Experiments show
-  both the power and the local nature of the method.
+  and the weak point is the direction. By Zoutendijk's theorem, any
+  descent direction whose angle with the anti-gradient stays away
+  from 90 degrees gives a convergent method with Armijo--Wolfe steps.
+  Newton's method takes the direction and the step from the minimum
+  of the second-order model. With a positive definite Hessian it is
+  globally convergent with a line search, and near a minimum it takes
+  unit steps and converges quadratically. It can be read as the
+  gradient method in a space where the level sets look round, which
+  shows that other matrices can replace the Hessian. When the Hessian
+  is not positive definite, a shift of its eigenvalues restores a
+  descent direction, and trust region methods offer a related
+  alternative. The price is high: $O(n^2)$ memory and $O(n^3)$
+  operations per iteration.
 ]
 
 #chapter(title: "Newton's Method", abstract: chapter-abstract,
@@ -193,7 +193,8 @@
   function with positive definite matrix $Q$, then $m_k = f$ and the
   pure Newton method would reach the minimum $x^*$ in a single step,
   from any starting point, however ill-conditioned $Q$
-  is.#extra @fig:nm-directions compares the two directions on such a
+  is. Newton's method on a quadratic function is therefore not really
+  an iterative method. @fig:nm-directions compares the two directions on such a
   function.
 
   #figure(diagram({
@@ -232,7 +233,7 @@
   (@def:cholesky). Each iteration therefore needs the gradient, the
   $n (n+1) \/ 2$ distinct entries of the Hessian, and about
   $n^3 \/ 3$ flops for the factorization, against $O(n)$ operations
-  for the update of the gradient method.#extra The price of a better
+  for the update of the gradient method. The price of a better
   direction is a much more expensive iteration.
 
   === Another view: solving the optimality condition
@@ -522,7 +523,403 @@
     a local method, like all the methods of this part: it converges to
     a stationary point near where it starts, which need not be the
     global minimum. Its iterations are also much more expensive, and
-    it needs a positive definite Hessian; these caveats are the next
-    topic.
+    it needs a positive definite Hessian; the next sections deal with
+    these caveats.
   ]
+
+  == The Hidden Costs of Newton's Method <sec:nm-cost>
+
+  The theory of the previous sections looks very good: few iterations,
+  quadratic convergence, no sensitivity to ill-conditioning. But it
+  rests on assumptions that we have so far kept quiet. First, the
+  Hessian must exist and we must be able to compute it. Second, it
+  must be regular enough near the solution, for instance Lipschitz
+  continuous, as in @thm:nm-local. Third, it must be positive
+  definite, and nothing guarantees this when $f$ is not convex: the
+  experiments of @sec:nm-experiments ran on non-convex functions, and
+  the method did not break, but we still have to explain what to do.
+  Fourth, at every iteration we must form the Hessian and solve a
+  linear system with it.
+
+  The last requirement is usually the one that makes Newton's method
+  impossible in practice. The gradient has as many entries as $x$: if
+  we can store the variables, we can almost surely store the
+  gradient, which only doubles the memory. The Hessian is an
+  $n times n$ matrix, so it needs memory proportional to $n^2$. With
+  $n = 10^13$ variables, the size of a large language model, it would
+  be a $10^13 times 10^13$ matrix, which cannot be stored anywhere.
+  Even a moderate size is heavy: with $n = 10^5$, the $n (n+1) \/ 2$
+  distinct entries of the Hessian take about $40$ gigabytes in double
+  precision, and one Cholesky factorization costs about
+  $n^3 \/ 3 approx 3 dot.op 10^14$ flops.#extra Moreover, the matrix
+  changes at every iteration, so the factorization must be computed
+  again from scratch each time. There are exceptions: in some
+  applications, for instance in optimal control, the Hessian is very
+  sparse and has a special structure that can be exploited. In
+  general, however, the cost of the linear system is the central
+  problem. For the moment we assume that $n$ is small enough for the
+  Hessian to be formed and factorized; the next chapter shows how to
+  avoid this.
+
+  == Newton's Method as a Gradient Method in Disguise <sec:nm-metric>
+
+  Why does Newton's method work so well? A useful answer is that it is
+  nothing but the gradient method, run in a different space: a space
+  in which the level sets of the function look round.
+
+  Consider the quadratic function $f(x) = 1/2 x^T Q x + q^T x$ with
+  $Q$ symmetric positive definite (if $Q$ is not positive definite,
+  there is no minimum to look for). Write the spectral decomposition
+  $Q = U Lambda U^T$, with $U$ orthogonal and $Lambda$ the diagonal
+  matrix of the eigenvalues $lambda_i > 0$. The _square root_ of $Q$
+  is the matrix
+  $ Q^(1\/2) = U Lambda^(1\/2) U^T, quad
+    Lambda^(1\/2) = diag(sqrt(lambda_1), dots, sqrt(lambda_n)). $
+  <nonum-eq>
+  It is symmetric positive definite, it satisfies
+  $Q^(1\/2) Q^(1\/2) = U Lambda U^T = Q$, and it is non-singular, with
+  inverse $Q^(-1\/2) = U Lambda^(-1\/2) U^T$.
+
+  Now change variables, as in @sec:lq-change-variables: set
+  $y = Q^(1\/2) x$, that is, $x = Q^(-1\/2) y$. The change is a
+  bijection, so we can work in the space of $y$ and translate the
+  results back to $x$ at the end. In the new variables,
+  $ tilde(f)(y) = f(Q^(-1\/2) y)
+    = 1/2 y^T y + (Q^(-1\/2) q)^T y, $ <eq:nm-transformed>
+  because $x^T Q x = y^T Q^(-1\/2) Q Q^(-1\/2) y = y^T y$. The new
+  function is still quadratic, but its Hessian is the identity: all
+  its eigenvalues are equal to $1$, its condition number is $1$, and
+  its level sets are circles. This is the easiest quadratic function
+  there is. Its rate of convergence for the gradient method with exact
+  line search, $(lambda_max - lambda_min) \/ (lambda_max + lambda_min)$,
+  is zero: the anti-gradient points exactly at the center of the
+  circles, and one exact line search lands there.
+
+  What does this gradient step look like in the original variables?
+  By the chain rule, the gradient of $tilde(f)$ is
+  $nabla tilde(f)(y) = Q^(-1\/2) nabla f(x)$, since the Jacobian of
+  $y |-> Q^(-1\/2) y$ is the symmetric matrix $Q^(-1\/2)$. So a
+  gradient step with step size $alpha$ in the space of $y$ is
+  $y_+ = y - alpha Q^(-1\/2) nabla f(x)$. Multiplying by $Q^(-1\/2)$
+  to go back,
+  $ x_+ = Q^(-1\/2) y_+ = x - alpha Q^(-1) nabla f(x). $ <nonum-eq>
+  This is a step along the Newton direction $-Q^(-1) nabla f(x)$, and
+  with $alpha = 1$ it is the Newton step. In other words, Newton's
+  method in the space of $x$ is exactly the gradient method in the
+  space of $y$. That Newton's method solves a quadratic problem in
+  one step is the same fact, seen from two sides.
+  @fig:nm-metric shows the two pictures.
+
+  #figure(diagram({
+    import cetz.draw: *
+    let s2 = calc.sqrt(2)
+    let ell(sc) = range(0, 73).map(i => {
+      let t = i * 5 * calc.pi / 180
+      let a = 1.375 * sc * calc.cos(t)
+      let b = 2.75 * sc * calc.sin(t)
+      ((a + b) / s2, (b - a) / s2)
+    })
+    for sc in (0.33, 0.67, 1.0) {
+      line(..ell(sc), close: true, stroke: fig-colors.muted)
+      circle((6.5, 0), radius: 2.333 * sc, stroke: fig-colors.muted)
+    }
+    fig-vector((2.0625, 0.6875), (0, 0))
+    content((1.03, 0.34), text(fill: fig-colors.primary, $d_k$),
+      anchor: "north", padding: 0.12)
+    fig-point((0, 0))
+    fig-point((2.0625, 0.6875), label: $x_k$, label-anchor: "west")
+    fig-vector((8.833, 0), (6.5, 0))
+    content((7.67, 0), text(fill: fig-colors.primary, $-tilde(g)_k$),
+      anchor: "south", padding: 0.12)
+    fig-point((6.5, 0))
+    fig-point((8.833, 0), label: $y_k$, label-anchor: "west")
+  }), caption: [Left: level sets of the quadratic function of
+  @fig:nm-directions ($Q = mat(5, -3; -3, 5)$), centered at its
+  minimum, with the Newton direction $d_k$ at $x_k$. Right: the same
+  function in the variables $y = Q^(1\/2) x$ (drawn at a smaller
+  scale). The level sets become circles, and the anti-gradient
+  $-tilde(g)_k = -nabla tilde(f)(y_k)$ at $y_k = Q^(1\/2) x_k$ points
+  straight at the center. Mapped back by
+  $Q^(-1\/2)$, this anti-gradient is the Newton direction.])
+  <fig:nm-metric>
+
+  For a general function $f$, the same computation with $Q$ replaced
+  by a positive definite Hessian $H_k$ shows that the Newton direction
+  at $x_k$ is the anti-gradient in the variables
+  $y = H_k^(1\/2) x$. In these variables the second-order model has
+  round level sets. The function itself is not quadratic, so its level
+  sets are not exactly round, but near a minimum the Hessian changes
+  little and they are very close to round. This is why a few Newton
+  iterations are enough to reach the center.
+
+  The argument also shows that the Hessian is not the only good choice.
+  Take any symmetric positive definite matrix $M_k$ and the direction
+  $d_k = -M_k^(-1) g_k$. By the same computation, it is the
+  anti-gradient in the variables $y = M_k^(1\/2) x$, and it is a
+  descent direction, because $g_k^T d_k = -g_k^T M_k^(-1) g_k < 0$
+  when $g_k != 0$. If $M_k$ makes the elongated level sets of $f$ look
+  rounder, the method in the space of $y$ behaves like a gradient
+  method on a well-conditioned function, and it converges fast. The
+  Hessian is the most natural such matrix, but many others do almost
+  the same service at a much lower cost. This freedom is what we need,
+  both when the Hessian is not positive definite (@sec:nm-modified)
+  and when it is too expensive (next chapter).
+
+  #important-box[
+    Newton's method is the gradient method in the space where the
+    second-order model has round level sets. Any direction
+    $d_k = -M_k^(-1) g_k$ with $M_k$ symmetric positive definite is a
+    descent direction and is the anti-gradient in a transformed space.
+    The better $M_k$ rounds off the level sets near the current point,
+    the faster the method; $M_k$ need not be the Hessian.
+  ]
+
+  == Modifying the Hessian <sec:nm-modified>
+
+  When $f$ is not convex, the Hessian $H_k$ may be singular or
+  indefinite. Then the second-order model has no minimum, the system
+  $H_k d = -g_k$ may have no solution, and even when it has one, the
+  solution may be an ascent direction. The simplest remedy is to cheat:
+  if $H_k$ is not positive definite, make it positive definite.
+
+  A simple way to do this is to add a multiple of the identity. If
+  $H_k u = lambda u$, then $(H_k + epsilon I) u = (lambda + epsilon) u$:
+  the matrix $H_k + epsilon I$ has the same eigenvectors as $H_k$, and
+  its eigenvalues are those of $H_k$ shifted by $epsilon$. So if
+  $epsilon$ is large enough to make the smallest shifted eigenvalue
+  positive, $H_k + epsilon I$ is positive definite.
+
+  #definition(title: "Modified Newton direction")[
+    Let $H_k = nabla^2 f(x_k)$, let $lambda_min (H_k)$ be its smallest
+    eigenvalue, and fix a threshold $delta > 0$. Set
+    $ epsilon_k = max(0, delta - lambda_min (H_k)). $
+    <eq:nm-shift>
+    The _modified Newton direction_ is the solution $d_k$ of
+    $(H_k + epsilon_k I) d_k = -g_k$.
+  ] <def:nm-modified-newton>
+
+  If $lambda_min (H_k) >= delta$, then $epsilon_k = 0$ and the
+  Hessian is kept as it is. Otherwise, all eigenvalues are raised by
+  the same amount, just enough to make the smallest one equal to
+  $delta$. In both cases the matrix $H_k + epsilon_k I$ has all its
+  eigenvalues at least $delta$, so $d_k$ is a descent direction.
+
+  How to choose $delta$? It must be clearly positive in floating-point
+  arithmetic: a value like $10^(-16)$, or $10^(-16)$ times the size of
+  the most negative eigenvalue, would give a matrix that is positive
+  definite on paper but numerically almost singular. More generally, a
+  very small $delta$ is not a good idea. The modified matrix is then
+  positive definite but close to singular, so the level sets of the
+  modified model are very elongated. In the transformed space of
+  @sec:nm-metric they look round, but back in the original space the
+  step is very long along the eigenvectors with tiny eigenvalues,
+  because $(H_k + epsilon_k I)^(-1)$ multiplies those components by a
+  large number. The model is only reliable near $x_k$, so such long
+  steps are not trustworthy. A very large $delta$ is not good either:
+  then $H_k + epsilon_k I approx epsilon_k I$, and the direction is
+  almost the scaled anti-gradient, so the benefit of second-order
+  information is lost.#extra In practice $delta$ is a moderate number,
+  neither too small nor too large; the experiments below use
+  $delta = 10^(-6)$.
+
+  #example(title: "An indefinite Hessian", extra: true)[
+    Let $H_k = mat(1, 2; 2, 1)$ and $g_k = [1, 0]^T$. The eigenvalues
+    of $H_k$ are $3$ and $-1$, so $H_k$ is indefinite. The Newton
+    system $H_k d = -g_k$ still has the solution
+    $d = [1\/3, -2\/3]^T$, but $g_k^T d = 1\/3 > 0$: this is an
+    ascent direction, and a line search along it cannot decrease $f$.
+    With $delta = 1$, @eq:nm-shift gives $epsilon_k = 1 - (-1) = 2$,
+    and $H_k + 2 I = mat(3, 2; 2, 3)$ has eigenvalues $5$ and $1$.
+    The modified direction solves $(H_k + 2 I) d_k = -g_k$, so
+    $d_k = [-3\/5, 2\/5]^T$, and $g_k^T d_k = -3\/5 < 0$: a descent
+    direction.
+  ] <ex:nm-indefinite>
+
+  The shift by a multiple of the identity looks crude, but it is the
+  best possible modification in a precise sense. We want a matrix
+  whose eigenvalues are all at least $delta$, and as close as possible
+  to $H_k$, because $H_k$ carries the information about the curvature
+  of $f$. This is itself an optimization problem over matrices, and
+  its solution has a simple form.
+
+  #proposition(title: "The shift is the closest modification")[
+    Let $H$ be a symmetric matrix, $delta > 0$, and
+    $epsilon = max(0, delta - lambda_min (H))$. Among all symmetric
+    matrices $M$ with $lambda_min (M) >= delta$, the matrix
+    $H + epsilon I$ minimizes the distance $norm(M - H)_2$.
+  ] <prop:nm-shift-optimal>
+
+  #proof(extra: true)[
+    The idea is to find a lower bound on the distance that the shift
+    attains. The distance of $H + epsilon I$ from $H$ is
+    $norm(epsilon I)_2 = epsilon$. Now let $M$ be any symmetric matrix
+    with $lambda_min (M) >= delta$, and let $u$ be a unit eigenvector
+    of $H$ for $lambda_min (H)$. By the Rayleigh quotient bounds
+    (@thm:quadratic-form-bounds), $u^T M u >= delta$, while
+    $u^T H u = lambda_min (H)$. So
+    $ norm(M - H)_2 >= u^T (M - H) u >= delta - lambda_min (H), $
+    <nonum-eq>
+    where the first inequality holds because $abs(u^T A u) <= norm(A)_2$
+    for every unit vector $u$. Since also $norm(M - H)_2 >= 0$, we get
+    $norm(M - H)_2 >= epsilon$.
+  ]
+
+  If the distance is measured in the Frobenius norm
+  (@def:frobenius-norm) instead, the problem changes, and so does its
+  solution, which is also easy to describe. Compute the spectral
+  decomposition $H_k = U Lambda U^T$ and replace every eigenvalue
+  $lambda_i$ by $max(lambda_i, delta)$: eigenvalues larger than
+  $delta$ are kept, the others are raised to $delta$, one by one. The
+  shift instead raises all eigenvalues by the same amount. We do not
+  prove this result. In @ex:nm-indefinite, this eigenvalue clipping
+  gives the matrix $mat(2, 1; 1, 2)$ (eigenvalue $-1$ replaced by
+  $1$, eigenvalue $3$ kept) and the direction
+  $[-2\/3, 1\/3]^T$.#extra In practice the two modifications work
+  about equally well.
+
+  The modification also restores the theory. If all Hessians satisfy
+  $norm(H_k)_2 <= L$, the eigenvalues of $H_k + epsilon_k I$ lie in
+  $[delta, 2 L + delta]$, since $epsilon_k <= delta + L$. The proof of
+  @prop:nm-newton-angle works for any symmetric positive definite
+  matrix, so $cos theta_k >= delta \/ (2 L + delta)$, and Zoutendijk's
+  theorem gives $norm(g_k) -> 0$ for every $L$-smooth function bounded
+  below, convex or not, with Armijo--Wolfe steps.#extra We obtain the
+  properties of a descent method not because the function gives them
+  to us, but because we force the matrix to behave.
+
+  Best of all, the modification disappears by itself when it is no
+  longer needed. Suppose the iterates converge to a local minimum
+  $x^*$ where the Hessian is positive definite with smallest eigenvalue
+  larger than $delta$. By continuity, the Hessians near $x^*$ have the
+  same property, so from some iteration on $epsilon_k = 0$, and the
+  method becomes the ordinary Newton method, with unit steps and
+  quadratic convergence. The modification is only active far from the
+  solution, or when the iterates approach a point where the Hessian is
+  not positive definite, which is rare in practice.
+
+  #algorithm(title: "Newton's method with Hessian modification")[
+    Input: as in @alg:nm-newton, plus a threshold $delta > 0$.
+    + For $k = 0, 1, 2, dots$:
+      + Compute $g_k = nabla f(x_k)$; if $norm(g_k) <= epsilon$, stop
+        and return $x_k$.
+      + Compute $H_k = nabla^2 f(x_k)$ and $lambda_min (H_k)$, and set
+        $epsilon_k = max(0, delta - lambda_min (H_k))$.
+      + Solve $(H_k + epsilon_k I) d_k = -g_k$ by the Cholesky
+        factorization.
+      + Find $alpha_k$ by the Armijo--Wolfe line search
+        (@alg:ls-armijo-wolfe), with first trial step $alpha = 1$.
+      + Set $x_(k+1) = x_k + alpha_k d_k$.
+  ] <alg:nm-modified-newton>
+
+  The experiments of @sec:nm-experiments actually used this algorithm,
+  with $delta = 10^(-6)$. On the ill-conditioned function, the Hessians
+  met along the run were all positive definite, and the shift was
+  never used. On the six-hump camel function, the Hessian at the
+  starting point is clearly indefinite: at the first iteration a
+  rather large shift was added to its diagonal, and the resulting
+  direction was a descent direction. From the second iteration on,
+  $epsilon_k = 0$, and the method converged quadratically. At the
+  final point the Hessian is positive definite and well conditioned:
+  near this minimum the function is convex, and the modification is
+  not needed.
+
+  Computing the smallest eigenvalue, or a full spectral decomposition,
+  at every iteration is expensive, and practical codes avoid it. They
+  use a _modified Cholesky factorization_. The Cholesky factorization
+  of a positive definite matrix produces positive pivots on the
+  diagonal. The modified version runs the usual factorization, and
+  whenever a pivot is negative or too close to zero, it replaces it by
+  a suitable positive value and continues. The result is the Cholesky
+  factorization of a positive definite matrix close to $H_k$, obtained
+  essentially for free while solving the system. We do not go into
+  the details. In all cases the cost remains $O(n^3)$ per iteration,
+  which is the problem addressed in the next chapter. Note that the
+  modified method already does not use the true Hessian, only a
+  matrix close to it, and it still works very well: the remark of
+  @sec:nm-metric in action.
+
+  == Trust Region Methods <sec:nm-trust-region>
+
+  All the methods seen so far first choose a direction and then a step
+  size along it: they are _line search methods_. One can also do the
+  opposite: first decide how long the step may be, then choose the
+  direction. This is the idea of trust region methods, which we only
+  sketch.
+
+  The motivation comes again from indefinite Hessians. The
+  modification of @sec:nm-modified treats negative eigenvalues as a
+  nuisance to be removed. But think of what a negative eigenvalue
+  means. Along the corresponding eigenvector the second-order model is
+  a downward parabola: it is a direction in which the function
+  decreases a lot, which is exactly what a minimization method is
+  looking for. The trouble is only that the model has no minimum, so
+  "minimize the model" does not define a step. However, the model is
+  local: it is a good approximation of $f$ near $x_k$ and a poor one
+  far away. So it makes sense to minimize the model only where we
+  trust it.
+
+  #definition(title: "Trust region subproblem")[
+    Given the model $m_k$ of @eq:nm-model and a radius $r_k > 0$, the
+    _trust region_ is the ball $norm(d)_2 <= r_k$ around $x_k$, and
+    the _trust region subproblem_ is
+    $ min_(d in RR^n) thin g_k^T d + 1/2 d^T H_k d
+      quad "subject to" quad norm(d)_2 <= r_k. $ <eq:nm-trust-region>
+    The next iterate is $x_(k+1) = x_k + d_k$, where $d_k$ is the
+    solution.
+  ] <def:nm-trust-region>
+
+  The ball is closed and bounded and the model is continuous, so the
+  subproblem has a minimum even when $H_k$ is indefinite.#extra Can we
+  compute it? The answer depends on the shape of the ball. If we used
+  a ball with corners, as in the $infinity$-norm or the $1$-norm, the
+  problem with an indefinite $H_k$ would be NP-hard: no efficient
+  algorithm for it is known. With the round ball of the $2$-norm,
+  instead, the problem can be solved efficiently. Round balls are
+  easier than balls with corners. The reason is the following
+  characterization, which we state without proof.
+
+  #theorem(title: "Solution of the trust region subproblem")[
+    A vector $d^*$ with $norm(d^*)_2 <= r_k$ solves
+    @eq:nm-trust-region if and only if there is a number
+    $lambda >= 0$ such that
+    $ (H_k + lambda I) d^* = -g_k, quad
+      H_k + lambda I "positive semidefinite", quad
+      lambda (r_k - norm(d^*)_2) = 0. $ <eq:nm-trust-region-opt>
+  ] <thm:nm-trust-region>
+
+  The last condition says that either $lambda = 0$ or the solution
+  lies on the boundary of the ball.#extra The first condition is the
+  most interesting: the solution of the subproblem is a modified
+  Newton direction, exactly as in @def:nm-modified-newton, with
+  $lambda$ playing the role of $epsilon_k$. The two approaches, which
+  look very different, end up doing similar things. The important
+  difference is that in the modified Newton method the shift comes
+  from a threshold $delta$ chosen beforehand, while here $lambda$ is
+  computed by the subproblem itself, once the radius is fixed. When
+  $H_k$ has a negative eigenvalue, the model decreases without bound
+  along the corresponding eigenvector, so the solution lies on the
+  boundary of the ball: the radius $r_k$ is the length of the step,
+  and the point chosen on the sphere is the direction. When $r_k$ is
+  large and $H_k$ is positive definite with the Newton step inside the
+  ball, $lambda = 0$ and the method takes the Newton step; when $r_k$
+  is small, $lambda$ is large and $d_k$ is close to a short step along
+  the anti-gradient.#extra
+
+  The catch is that the radius $r_k$ must be chosen, and nobody tells
+  us the right value. It plays the role of the step size of a line
+  search. Practical methods adapt it from one iteration to the next:
+  they compare the actual decrease $f(x_k) - f(x_k + d_k)$ with the
+  decrease predicted by the model; if the agreement is good, the step
+  is accepted and the radius may be enlarged, and if it is poor, the
+  step is rejected and the radius is reduced.#extra
+
+  Line search methods and trust region methods have long been seen as
+  competing schools, and in the end either can be used. A common view
+  is that trust region methods are somewhat more robust: the radius
+  describes the region in which the model is reliable, so when it is
+  well chosen, the direction is the one recommended by a model that
+  really works there. All of them, however, share the structure that
+  matters for the rest of this part: they take a positive definite
+  matrix that is the Hessian or close to it, and solve a linear system
+  with it at every iteration.
 ]
