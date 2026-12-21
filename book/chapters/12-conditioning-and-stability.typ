@@ -13,8 +13,8 @@
   governed by $kappa(A)$: this explains why QR and the SVD solve
   ill-conditioned least squares problems as well as the data allow,
   while the normal equations square the condition number. Finally we
-  follow rounding errors through inner and matrix products and show
-  that multiplication by an orthogonal matrix is backward stable.
+  follow rounding errors through inner and matrix products, and show
+  why orthogonal transformations make QR backward stable.
 ]
 
 #chapter(
@@ -983,8 +983,8 @@
   The normal equations are the fastest method, about twice as fast as
   QR when $m >> n$, and they rely on matrix--matrix products, which
   run fast on real computers. Their weakness is accuracy: they square
-  the condition number. QR and the SVD are backward stable (we do not
-  prove it here): the computed solution is the exact solution of a
+  the condition number. QR and the SVD are backward stable
+  (@sec:cs-backward-qr): the computed solution is the exact solution of a
   problem with data perturbed by relative amounts of order $u$. By
   @prop:cs-backward-forward and @thm:cs-lsq-conditioning, their error
   is therefore of order $(kappa(A) + kappa(A)^2 tan theta) u$.#extra The SVD
@@ -1230,7 +1230,7 @@
   algorithm: applying them never amplifies the errors already present
   in the data. The backward stability of the Householder QR
   factorization, and of the QR method for least squares, is built on
-  this fact.
+  this fact, as we see next.
 
   #important-box[
     Every floating-point operation has a relative error of at most $u$,
@@ -1241,5 +1241,201 @@
     then ill conditioned. The computed product $A B$ has error
     $O(u) norm(A) norm(B)$; it is backward stable when $kappa(A)$ is
     small, and in particular when $A$ is orthogonal.
+  ]
+
+  == Backward Stability of QR and Least Squares#extra <sec:cs-backward-qr>
+
+  @tab:cs-lsq-comparison claims that the QR method for least squares
+  is backward stable. We now see why. The method has three steps:
+  compute the QR factorization of $A$ with Householder reflectors,
+  apply the reflectors to $b$, and solve a triangular system by
+  backward substitution. We show that each step is backward stable,
+  and then that backward stable steps of this kind combine into a
+  backward stable method. Some proofs are only sketched: a complete
+  analysis is long and adds little to the ideas. We write the
+  triangular factor as $R$, because the letter $u$ is taken by the
+  unit roundoff.
+
+  === Triangular systems
+
+  #theorem(title: "Backward stability of backward substitution")[
+    Let $R in RR^(n times n)$ be upper triangular and invertible, with
+    floating-point entries, and let $hat(x)$ be the solution of
+    $R x = c$ computed by @alg:backward-substitution. Then $hat(x)$ is
+    the exact solution of a nearby triangular system:
+    $ (R + Delta R) hat(x) = c, quad abs(Delta r_(i j)) <= (n u + O(u^2))
+      abs(r_(i j)) quad "for all" i, j. $ <eq:cs-triangular-backward>
+  ] <thm:cs-triangular-backward>
+
+  #proof[
+    The idea is the one we used for the inner product
+    (@prop:cs-inner-product-backward): follow the rounding errors of
+    one step and move them onto the data. Step $i$ computes
+    $hat(x)_i = (c_i - sum_(j > i) r_(i j) hat(x)_j) \/ r_(i i)$,
+    using the components $hat(x)_j$, $j > i$, already computed. The
+    sum in the numerator is an inner product of at most $n - i$
+    products and one subtraction from $c_i$, so, as in
+    @eq:cs-inner-product-exact, every term is multiplied by its own
+    product of at most $n$ factors $(1 + delta)$ with
+    $abs(delta) <= u$, and the division adds one more factor. We divide
+    the resulting exact equation by the factor attached to $c_i$, so
+    that $c_i$ stays unchanged. What remains is an equation
+    $sum_(j >= i) r_(i j) (1 + eta_(i j)) hat(x)_j = c_i$ with
+    $abs(eta_(i j)) <= n u + O(u^2)$. Setting
+    $Delta r_(i j) = r_(i j) eta_(i j)$ for every row gives
+    @eq:cs-triangular-backward.
+  ]
+
+  The perturbation is small entry by entry, relative to each entry of
+  $R$, and it does not depend on the condition number of $R$. In
+  particular $norm(Delta R)_2 <= O(u) norm(R)_2$. The forward error
+  can still be large: by @prop:cs-perturb-matrix it is of order
+  $kappa(R) n u$. Backward substitution is as accurate as the
+  triangular problem allows. Forward substitution behaves in the same
+  way.
+
+  === The Householder QR factorization
+
+  When @alg:householder-qr runs in floating-point arithmetic, it
+  computes a triangular factor $hat(R)$ and, at step $k$, a vector
+  $hat(v)_k$ that defines a reflector $tilde(H)_k$. Let
+  $tilde(Q) = tilde(H)_1 tilde(H)_2 dots.c tilde(H)_n$ be the product
+  of these reflectors, computed exactly. It is the matrix that the
+  algorithm represents, and it is exactly orthogonal, because each
+  $tilde(H)_k$ is a reflector (@prop:householder-properties). We never
+  form it explicitly: we only use the vectors $hat(v)_k$.
+
+  #theorem(title: "Backward stability of Householder QR")[
+    Let $A in RR^(m times n)$, $m >= n$, and let $hat(R)$ and
+    $tilde(Q)$ be as above. Then
+    $ tilde(Q) mat(hat(R); 0) = A + Delta A, quad
+      norm(Delta A)_2 / norm(A)_2 = O(u), $ <eq:cs-qr-backward>
+    where the constant hidden in $O(u)$ grows only polynomially with
+    $m$ and $n$.
+  ] <thm:cs-qr-backward>
+
+  #proof(title: [Sketch])[
+    Step $k$ multiplies the current matrix $A_k$ by a reflector. By
+    @cor:cs-orthogonal-backward, multiplication by an orthogonal
+    matrix is backward stable: the computed result is the exact
+    product of $tilde(H)_k$ with $A_k$ plus a perturbation of size
+    $O(u) norm(A_k)_2$. (The computed vector $hat(v)_k$ differs from
+    the exact one, but $tilde(H)_k$ is by definition the reflector of
+    $hat(v)_k$; one checks that it still introduces zeros up to an
+    error of order $u$.) Since reflectors are orthogonal, they do not
+    change the 2-norm, so $norm(A_k)_2 approx norm(A)_2$ at every step.
+    Moving the perturbation of step $k$ back to the beginning through
+    the orthogonal matrices $tilde(H)_1, dots, tilde(H)_(k-1)$ does not
+    change its norm either. The $n$ perturbations simply add up, and
+    their sum $Delta A$ has norm $O(u) norm(A)_2$.
+  ]
+
+  The theorem says that the product $tilde(Q) hat(R)$ is very
+  accurate. It does not say that $hat(R)$ is close to the exact $R$,
+  and in general it is not. Here is a numerical experiment. We take a
+  random orthogonal $Q in RR^(50 times 50)$ and the upper triangular
+  part $R$ of a random matrix with normally distributed entries; such
+  triangular matrices are extremely ill conditioned. We form $A = Q R$
+  and compute its QR factorization with Householder reflectors,
+  normalizing signs so that the computed factors can be compared with
+  $Q$ and $R$. In five runs, $kappa(A)$ was between $10^12$ and
+  $10^17$, the relative errors $norm(hat(R) - R)_2 \/ norm(R)_2$ were
+  between $10^(-7)$ and $10^(-1)$, and the errors in $hat(Q)$ were of
+  the same size or larger. Yet the residual
+  $norm(A - hat(Q) hat(R))_2 \/ norm(A)_2$ was about $10^(-15)$ every
+  time. The errors in the two factors are large, but they are
+  correlated so that they cancel in the product. The ill-conditioned
+  problem "find the factors" has a large forward error; the algorithm
+  is still backward stable, and the backward error is what matters
+  for the applications.
+
+  === Linear systems and least squares by QR
+
+  #theorem(title: "Solving a linear system by QR is backward stable")[
+    Let $A in RR^(n times n)$ be invertible, and let $hat(x)$ be the
+    solution of $A x = b$ computed as in @prop:ls-solve-qr: Householder
+    QR of $A$, then $y = Q^T b$ by applying the reflectors to $b$,
+    then backward substitution for $R x = y$. Then
+    $ (A + Delta A) hat(x) = b + Delta b, quad
+      norm(Delta A)_2 / norm(A)_2 = O(u), quad
+      norm(Delta b)_2 / norm(b)_2 = O(u). $ <eq:cs-qr-solve-backward>
+  ] <thm:cs-qr-solve-backward>
+
+  #proof[
+    The idea is to collect the backward errors of the three steps and
+    to show that each becomes a small perturbation of $A$ or of $b$.
+    By @thm:cs-qr-backward, $tilde(Q) hat(R) = A + delta A$ with
+    $norm(delta A)_2 = O(u) norm(A)_2$. By @cor:cs-orthogonal-backward,
+    the computed $hat(y)$ is $tilde(Q)^T (b + Delta b)$ with
+    $norm(Delta b)_2 = O(u) norm(b)_2$, that is,
+    $tilde(Q) hat(y) = b + Delta b$. By @thm:cs-triangular-backward,
+    $(hat(R) + delta R) hat(x) = hat(y)$ with
+    $norm(delta R)_2 = O(u) norm(hat(R))_2$. Multiplying the last
+    equation by $tilde(Q)$,
+    $ b + Delta b = tilde(Q) hat(y)
+      = tilde(Q) (hat(R) + delta R) hat(x)
+      = (A + delta A + tilde(Q) delta R) hat(x). $ <nonum-eq>
+    So @eq:cs-qr-solve-backward holds with
+    $Delta A = delta A + tilde(Q) delta R$. It remains to bound
+    $tilde(Q) delta R$. Since $tilde(Q)$ is orthogonal,
+    $norm(tilde(Q) delta R)_2 = norm(delta R)_2 = O(u)
+    norm(hat(R))_2$, and
+    $norm(hat(R))_2 = norm(tilde(Q)^T (A + delta A))_2
+    <= norm(A)_2 + norm(delta A)_2 = (1 + O(u)) norm(A)_2$. Hence
+    $norm(Delta A)_2 = O(u) norm(A)_2$.
+  ]
+
+  The last step of the proof is where orthogonality pays off: the
+  triangular factor has the same norm as $A$, so a small error
+  relative to $hat(R)$ is also small relative to $A$. Compare
+  @prop:lu-backward-error for Gaussian elimination, where the backward
+  error is bounded by $norm(tilde(L)) norm(tilde(U)) u$: the factors of
+  LU can be much larger than $A$ (this is the growth factor that
+  partial pivoting tries to control), while the factors of QR cannot.
+  This is why QR is unconditionally backward stable for linear
+  systems, at about twice the cost of LU.
+
+  The same argument works for least squares problems with
+  $A in RR^(m times n)$, $m >= n$, of full column rank, solved by
+  @alg:lsq-qr. Apply the reflectors to $b$ to obtain
+  $hat(y) = mat(hat(y)_0; hat(y)_1)$, and solve
+  $hat(R)_0 x = hat(y)_0$ by backward substitution. The computed
+  $hat(x)$ is the exact least squares solution for the matrix
+  $tilde(Q) mat(hat(R)_0 + delta R; 0)$ and the vector
+  $tilde(Q) hat(y)$, because for a matrix of the form
+  $tilde(Q) mat(R'; 0)$ the least squares solution is
+  $R'^(-1)$ applied to the first $n$ entries of $tilde(Q)^T b$
+  (@thm:lsq-qr). Bounding the perturbations as in the proof above
+  gives the following result.
+
+  #theorem(title: "Least squares by QR is backward stable")[
+    Let $A in RR^(m times n)$, $m >= n$, have full column rank, and let
+    $hat(x)$ be computed by @alg:lsq-qr with Householder reflectors.
+    Then $hat(x)$ is the exact solution of the least squares problem
+    $ min_x norm((A + Delta A) x - (b + Delta b))_2, quad
+      norm(Delta A)_2 / norm(A)_2 = O(u), quad
+      norm(Delta b)_2 / norm(b)_2 = O(u). $ <eq:cs-lsq-qr-backward>
+  ] <thm:cs-lsq-qr-backward>
+
+  Combined with @prop:cs-backward-forward and
+  @thm:cs-lsq-conditioning, this proves the accuracy claimed for QR in
+  @tab:cs-lsq-comparison: the relative error of $hat(x)$ is of order
+  $(kappa(A) + kappa(A)^2 tan theta) u$. The normal equations do not
+  have this property. Forming $A^T A$ loses information that no
+  backward stable Cholesky factorization can recover, so the method as
+  a whole is not backward stable for the least squares problem, and
+  its error is of order $kappa(A)^2 u$ even when the residual is
+  zero. The SVD method is also backward stable; its analysis rests on
+  the same principle, since it too is built from orthogonal
+  transformations, and we omit it.
+
+  #important-box[
+    Householder QR is backward stable: the computed factors are the
+    exact factors of $A + Delta A$ with
+    $norm(Delta A) = O(u) norm(A)$, even when the factors themselves
+    are inaccurate. Together with the backward stability of backward
+    substitution, this makes QR backward stable for linear systems and
+    for least squares problems. The key is orthogonality: it keeps
+    every intermediate matrix as large as $A$ and no larger.
   ]
 ]
