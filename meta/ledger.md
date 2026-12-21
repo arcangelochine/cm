@@ -893,3 +893,10 @@ changes to the book (chapters split, merged or moved).
   numerical experiment (QR of A = QR with random triangular R, n = 50,
   five seeds) was computed with numpy. If a transcript covering this topic
   appears, merge it into that section and remove the markers.
+- Octave 11.3 installed (with the forge package `symbolic`): all 14 Octave
+  snippets of the book were run. Fixes: ch. 2 inner products of order
+  1e-16 (not 1e-17); ch. 5 naive Householder example gives entries about
+  -1e-4 (reflector removes nothing), library-dependent; ch. 12 three-methods
+  example: QR/SVD errors 1e-8 to 2e-7, normal equations e.g.
+  (0.63, 1.63, 7.37), any x* + t(1,1,-1). The BFGS loop (ch. 20) was tested
+  with a bisection Armijo–Wolfe search; the Krylov claims of ch. 9 hold.

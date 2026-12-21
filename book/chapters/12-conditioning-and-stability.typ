@@ -867,16 +867,17 @@
     norm(x1 - xs) / norm(xs)               % same for x2, x3
     ```
 
-    Typical results (the last digits depend on the library) are a
-    relative error of about $3 dot 10^(-8)$ for the QR solution and
-    about $10^(-8)$ for the SVD solution: both agree with
-    $(3, 4, 5)^T$ to about $7$ digits, the best that the problem
-    allows. The normal equations instead print the warning that the
-    matrix is singular to machine precision and return a vector with
-    relative error of order $1$, for instance about $(8, 9, 0)^T$: not
-    a single correct digit. Note that $A (8, 9, 0)^T$ differs from $b$
-    only by $5 dot 10^(-8)$ in the last entry, because every vector
-    $x^* + t (1, 1, -1)^T$ almost solves the problem.#extra This is what
+    Typical results (the digits depend on the library) are relative
+    errors between $10^(-8)$ and $2 dot 10^(-7)$ for the QR and the
+    SVD solutions: both agree with $(3, 4, 5)^T$ to about $7$ digits,
+    the best that the problem allows. The normal equations instead
+    print the warning that the matrix is singular to machine precision
+    and return a vector with relative error of order $1$, for instance
+    about $(0.63, 1.63, 7.37)^T$ or $(8, 9, 0)^T$: not a single correct
+    digit. Both vectors have the form $x^* + t (1, 1, -1)^T$, and
+    $A (1, 1, -1)^T = (0, 0, 0, -10^(-8))^T$, so they differ from a
+    solution only by $abs(t) dot 10^(-8)$ in the last entry: every
+    vector of this form almost solves the problem.#extra This is what
     ill-conditioning means here.
   ] <ex:cs-lsq-three-methods>
 

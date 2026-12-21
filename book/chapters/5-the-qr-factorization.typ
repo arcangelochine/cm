@@ -449,10 +449,11 @@
 
     In exact arithmetic, the first result is $(10^4, 0, 0, 0)^T$ and the
     second is $(-10^4, 0, 0, 0)^T$. The stable choice gives the last
-    three entries of the order of $10^(-20)$: zero to working accuracy.
-    The naive choice gives about $2.1 dot.op 10^(-5)$ in each of them,
-    which is a fifth of the original entries $10^(-4)$: the reflector
-    has barely reduced them. The reason is the first entry of $v$. Its
+    three entries equal to $0$, or of the order of $10^(-20)$ with some
+    libraries: zero to working accuracy. The naive choice gives about
+    $-10^(-4)$ in each of them (with some libraries a value of the same
+    order, such as $2.1 dot.op 10^(-5)$): the reflector has not removed
+    them at all. The reason is the first entry of $v$. Its
     exact value is $x_1 - norm(x)_2 = -(x_2^2 + x_3^2 + x_4^2) \/
     (x_1 + norm(x)_2) = -1.5 dot.op 10^(-12)$, but $x_1$ and
     $norm(x)_2$ agree in all the digits the computer stores, so the

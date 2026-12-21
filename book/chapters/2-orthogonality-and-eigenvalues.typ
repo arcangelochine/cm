@@ -222,13 +222,13 @@
   ```octave
   n = 10; k = 3;
   [U, ~] = qr(randn(n, k), 0);  % U is n-by-k with orthonormal columns
-  norm(U(:,1)), U(:,1)' * U(:,2) % 1 and about 1e-17
+  norm(U(:,1)), U(:,1)' * U(:,2) % 1 and about 1e-16
   U' * U                         % the 3-by-3 identity, up to rounding
   U * U'                         % a 10-by-10 matrix, far from the identity
   ```
 
   The inner products of different columns come out of the order of
-  $10^(-17)$ instead of exactly zero, and $U^T U$ agrees with $I_3$ to
+  $10^(-17)$ or $10^(-16)$ instead of exactly zero, and $U^T U$ agrees with $I_3$ to
   about 16 digits: these tiny differences are rounding errors of the
   computer, which we will study later. The product $U U^T$, on the other
   hand, has nothing to do with the identity.
