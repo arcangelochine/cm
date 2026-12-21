@@ -34,6 +34,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-10_transcript_raw.txt | — | backtracking needs steps bounded away from 0; Lipschitz f <-> bounded gradient; L-smooth (Lipschitz gradient) <-> Hessian eigenvalues in [-L, L]; chain rule for tomography; Armijo-Wolfe steps >= (1-m2)/L; strong convexity (tau-convex: f - tau/2 ||x||^2 convex, Hessian >= tau I); linear rate with kappa = L/tau (local), m1/m2 trade-off; demos (six-hump camel, multimodal function, Rosenbrock): conditioning matters; ML avoids line searches (cost, wasted gradients, non-monotone); fixed step 1/L, decrease ||g||^2/(2L), O(1/k) rate, O(1/k^2) optimal / lower bound | 18-line-search-methods (extended), 17 (marker) | 2026-12-21 |
 | opt-11_transcript_raw.txt | — | fixed step recap (why, 1/L, sublinear, lower bound 1/sqrt eps); tau-convex: fixed step 2/(L+tau), linear rate (kappa-1)/(kappa+1) in distance (MVT on gradient); demos fixed vs exact step (eigenvalues 4/8, 2/200, divergence above 2/L); better directions: angle with anti-gradient, 45-degree parody, Zoutendijk theorem; Newton direction from second-order model, unit step, root-finding view; descent if Hessian PD, cos >= tau/L, globalized Newton; local quadratic convergence n-D; unit step eventually accepted (m1 < 1/2), two phases, first-phase bound; demos camel, Rosenbrock, multimodal | 18-line-search-methods (extended), 19-newtons-method (new) | 2026-12-21 |
 | opt-12_transcript_raw.txt | — | Newton caveats (n^2 memory, n^3 per iteration, non-PD Hessian); Newton = gradient method in space y = Q^(1/2) x; Hessian modification H + eps I (2-norm closest), eigenvalue clipping (Frobenius), modified Cholesky, demos; trust region (slides only); Dennis–Moré condition; quasi-Newton axioms, secant equation, Wolfe => s^T y > 0; DFP/BFGS, Sherman–Morrison–Woodbury, inverse update O(n^2); BFGS demos (Rosenbrock, camel, multimodal); L-BFGS O(kn), keep newest pairs | 19-newtons-method (extended), 20-quasi-newton-methods (new) | 2026-12-21 |
+| opt-13_transcript_raw.txt | — | finite differences and why BFGS works (y_k as gradient finite difference); deflected gradient; nonlinear CG (FR, PR, HS, DY), equivalence on quadratics, restarts, n-step quadratic convergence, demos; heavy ball (fixed alpha/beta, optimal parameters, sqrt(kappa) rate, 2x2 blocks + Gelfand), parameter demos; accelerated gradient (O(1/sqrt eps), optimal); non-descent methods | 18-line-search-methods (xref), 20-quasi-newton-methods (extended), 21-nonlinear-conjugate-gradient-and-momentum-methods (new) | 2026-12-21 |
 
 ## Notes
 
@@ -693,3 +694,29 @@ changes to the book (chapters split, merged or moved).
   diag(1,4), numbers checked with sympy; n-step termination statement), DFP
   name, skip update with backtracking, alg:qn-lbfgs. Announced: ideas for
   LLM-scale problems beyond L-BFGS (k = 10 too much, k = 1 too extreme).
+- opt-13: ch. 20 extended with subsection "Finite differences and the meaning
+  of y_k" at end of sec:qn-bfgs-method (+ forward link to ch. 21 in L-BFGS
+  closing paragraph). New ch. 21 "Nonlinear Conjugate Gradient and Momentum
+  Methods" (after ch. 20; syllabus item "nonlinear CG; momentum and
+  accelerated methods"). ch. 18: "We will meet such methods later" now points
+  to sec:dg-accelerated. Corrections: gradient by finite differences "2n
+  function computations" -> n + 1 (forward; 2n for central, extra); rates
+  "0.996 vs 0.938" mixed gap and distance factors (kappa ~ 1000 inferred):
+  book compares distance factors 0.998 vs 0.939 (100 its: 0.82 vs 1.8e-3);
+  beta_opt heard 0.6649 -> 0.669; lecturer claimed heavy ball linear rate for
+  all tau-convex L-smooth f via averaged Hessian: book proves it for
+  quadratics, states local validity and that global convergence can fail
+  (extra, Lessard et al.); accelerated gradient "does not require tau" in
+  tau-convex case: book says the linear-rate variant uses constant beta that
+  needs tau (extra). Reconstructions: NCG formula names from garbled audio
+  ("set polyacrylamide" = Polak-Ribiere, "Heist-Steiffel"/"Typhel" =
+  Hestenes-Stiefel, "fragile reefs" = Fletcher-Reeves); 4th formula unnamed in
+  lecture, identified as Dai-Yuan from the structure; accelerated gradient
+  beta_k = (k-1)/(k+2) and bound 2L||x0-x*||^2/(k+1)^2 are a standard choice
+  (slide formula not dictated; bound checked numerically). Uncertain: which
+  NCG formula gave gap 1e-4, 1e-8, 1e-11, 1e-16 on Rosenbrock (not
+  attributed); heavy-ball Rosenbrock alphas heard 0.02/0.03/0.04 after 0.01
+  failed (probably 0.002-0.004; book qualitative). No code reproduced.
+  Figure fig:dg-heavy-ball not yet visually checked.
+  Announced: a couple of lectures on methods without gradient
+  (nondifferentiable f).

@@ -39,6 +39,7 @@
 #include "chapters/18-line-search-methods.typ"
 #include "chapters/19-newtons-method.typ"
 #include "chapters/20-quasi-newton-methods.typ"
+#include "chapters/21-nonlinear-conjugate-gradient-and-momentum-methods.typ"
 
 // Appendices (mathematical background the lectures take for granted).
 // #show: appendix
