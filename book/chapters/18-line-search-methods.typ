@@ -3,18 +3,18 @@
 #let chapter-abstract = [
   This chapter extends the gradient method from quadratic functions to
   general differentiable functions of $n$ variables. The direction is
-  still the anti-gradient, but the best step along it can no longer be
-  computed with a formula: choosing it is a problem of one variable,
-  the line search. We first show that the step must be neither too
-  long nor too short, and that a step size may tend to zero only
-  slowly. With exact line search the method converges near a minimum
-  like the gradient method on the quadratic defined by the Hessian. An
-  approximate line search also works, if its accuracy is tied to the
-  norm of the gradient. Much weaker requirements are enough: the
+  still the anti-gradient, but the step along it must be chosen by a
+  line search, a problem of one variable, and it must be neither too
+  long nor too short. Exact line search gives, near a minimum, the
+  rate of the quadratic case, but much weaker requirements suffice: the
   Armijo condition asks for a sufficient decrease, the Wolfe condition
-  forbids steps that are too short. We prove that steps satisfying
-  both always exist, and we describe line search algorithms that find
-  them with very few function evaluations.
+  forbids short steps, and cheap algorithms find steps that satisfy
+  both. If the gradient is Lipschitz ($L$-smooth functions), the
+  accepted steps stay bounded away from zero and the method converges;
+  if the function is also strongly convex, it converges linearly, at a
+  speed set by the worst-case condition number. Experiments show that
+  ill-conditioned Hessians make the method slow. Finally, a fixed step
+  $1 \/ L$ also works, with a sublinear rate.
 ]
 
 #chapter(title: "Line Search Methods", abstract: chapter-abstract,
@@ -57,6 +57,15 @@
   $ phi'_k (alpha) = nabla f(x_k + alpha d_k)^T d_k, quad
     phi'_k (0) = g_k^T d_k = -norm(g_k)^2. $
   <eq:ls-tomography-derivative>
+  Formally, $phi_k$ is the composition of $f$ with the map
+  $alpha |-> x_k + alpha d_k$, whose Jacobian is the single column
+  $d_k$. The chain rule for functions of several variables says that
+  the Jacobian of a composition is the product of the Jacobians
+  (@eq:mv-jacobian): $J_(F compose G) (t) = J_F (G(t)) J_G (t)$. Here
+  it multiplies the $1 times n$ Jacobian $nabla f(x_k + alpha d_k)^T$
+  of $f$ by the $n times 1$ Jacobian $d_k$, which gives the formula
+  above.
+
   In other words, as long as $g_k != 0$ the tomography starts with a
   negative slope, equal to minus the squared norm of the gradient. A
   small enough step therefore decreases $f$. Computing $phi_k (alpha)$
@@ -619,7 +628,7 @@
     Input: oracles for $phi = phi_k$ and $phi'$ (from $f$ and
     $nabla f$), with $phi'(0) < 0$; constants $0 < m_1 < m_2 < 1$; a
     first trial step $alpha > 0$ (e.g. $alpha = 1$); an expansion
-    factor $tau > 1$ (e.g. $tau = 2$).
+    factor $beta > 1$ (e.g. $beta = 2$).
     + Set $alpha_(-) = 0$. (Phase 1: find a right endpoint.)
     + Repeat:
       + Compute $phi(alpha)$ and $phi'(alpha)$.
@@ -627,7 +636,7 @@
         $alpha$.
       + If the Armijo condition fails, or $phi'(alpha) >= 0$, set
         $alpha_(+) = alpha$ and go to phase 2.
-      + Otherwise set $alpha_(-) = alpha$ and $alpha = tau alpha$.
+      + Otherwise set $alpha_(-) = alpha$ and $alpha = beta alpha$.
     + Repeat (phase 2: shrink the interval):
       + Choose a trial step $alpha$ inside $(alpha_(-), alpha_(+))$,
         e.g. by safeguarded quadratic interpolation
@@ -656,10 +665,10 @@
   #algorithm(title: "Backtracking line search")[
     Input: oracles for $phi = phi_k$, with $phi'(0) < 0$ known; a
     constant $0 < m_1 < 1$; a first trial step $alpha > 0$ (e.g.
-    $alpha = 1$); a reduction factor $tau in (0, 1)$ (e.g.
-    $tau = 1 \/ 2$).
+    $alpha = 1$); a reduction factor $beta in (0, 1)$ (e.g.
+    $beta = 1 \/ 2$).
     + While $phi(alpha) > phi(0) + m_1 alpha phi'(0)$, set
-      $alpha = tau alpha$.
+      $alpha = beta alpha$.
     + Return $alpha$.
   ] <alg:ls-backtracking>
 
@@ -667,8 +676,9 @@
   enough steps. Backtracking also works: it never takes steps that are
   unnecessarily short, because it reduces a step only after that step
   has failed the Armijo condition, that is, after it has been found too
-  long.#extra A rigorous proof needs an extra assumption on $f$ and is
-  not given here. Note that backtracking evaluates only $f$ at the
+  long.#extra But nothing in the algorithm itself prevents the accepted
+  step from being extremely short: a proof needs an assumption on $f$,
+  which we give in @sec:ls-smooth. Note that backtracking evaluates only $f$ at the
   trial points, not $nabla f$.#extra
 
   These line searches are very rough: a line search is a search on a
@@ -718,5 +728,678 @@
     every step. A step that is "good enough" (sufficient decrease, not
     too short) is all the theory needs; minimizing the tomography
     accurately is a waste of evaluations.
+  ]
+
+  == Lipschitz Gradients: Steps Bounded Away from Zero <sec:ls-smooth>
+
+  The backtracking line search (@alg:ls-backtracking) starts from a
+  first trial step, often $alpha = 1$, and multiplies it by
+  $beta < 1$ until the Armijo condition holds. If this happens many
+  times, the accepted step $beta^j alpha$ is tiny, and the step sizes
+  may go to zero so fast that the method stalls, as in
+  @ex:ls-short-steps. The algorithm itself contains nothing that
+  prevents this. What we would like to know is that there is a fixed
+  length $overline(alpha) > 0$ such that every step in
+  $(0, overline(alpha)]$ satisfies the Armijo condition, at every
+  iterate. Then the loop stops at the latest when the trial step falls
+  below $overline(alpha)$, so the accepted step is never shorter than
+  $beta overline(alpha)$ (or the first trial step, if that is
+  shorter). The steps are bounded away from zero, and
+  @thm:ls-armijo gives convergence.
+
+  When can this fail? The tomography decreases at $alpha = 0$. For the
+  Armijo condition to fail at very short steps, $phi_k$ would have to
+  stop decreasing almost immediately and then grow steeply: the point
+  where $phi'_k$ first becomes zero would be extremely close to $0$.
+  For an arbitrary function nothing excludes this, since the
+  derivative may change as fast as it likes. So we must ask something
+  of $f$: its derivative must not change too quickly. This is
+  Lipschitz continuity, not of the function, but of its derivative.
+
+  Recall Lipschitz continuity in one variable (@def:lipschitz): the
+  change of the output is at most $L$ times the change of the input.
+  In several variables the definition is the same with norms in place
+  of absolute values, $abs(f(x) - f(z)) <= L norm(x - z)$. Since the
+  derivative measures how fast a function changes, a Lipschitz
+  function is simply a function with a bounded derivative, and this
+  works in both directions (@prop:ls-lipschitz-derivatives below). Now
+  we want the same property for the gradient. The gradient is a
+  vector, so we measure its change with a norm as well.
+
+  #definition(title: [$L$-smooth function of several variables])[
+    Let $f: RR^n -> RR$ be differentiable and $L >= 0$. The function
+    $f$ is _$L$-smooth_ if its gradient is $L$-Lipschitz:
+    $ norm(nabla f(x) - nabla f(z)) <= L norm(x - z) quad
+      "for all" x, z in RR^n. $ <nonum-eq>
+  ] <def:ls-l-smooth>
+
+  In other words, when we move from $x$ to $z$, the gradient changes
+  at most $L$ times as much as the point. For $n = 1$ this is
+  @def:l-smooth. Since a bounded derivative means a Lipschitz function,
+  a Lipschitz gradient means a bounded derivative of the gradient, that
+  is, a bounded Hessian.
+
+  #proposition(title: "Lipschitz constants and derivatives")[
+    Let $f: RR^n -> RR$ and $L >= 0$.
+    + If $f in C^1$, then $f$ is $L$-Lipschitz if and only if
+      $norm(nabla f(x)) <= L$ for every $x$.
+    + If $f in C^2$, then $f$ is $L$-smooth if and only if
+      $norm(nabla^2 f(x))_2 <= L$ for every $x$, that is, if and only
+      if every eigenvalue $lambda$ of every Hessian $nabla^2 f(x)$
+      satisfies $abs(lambda) <= L$.
+  ] <prop:ls-lipschitz-derivatives>
+
+  #proof(extra: true)[
+    The idea is to compare the change of $f$ (or of $nabla f$) along a
+    segment with its derivative.
+
+    Part 1. Suppose $norm(nabla f) <= L$ everywhere. Fix $x, z$ and let
+    $psi(t) = f(x + t(z - x))$ for $t in [0, 1]$. By
+    @eq:ls-tomography-derivative, $psi'(t) = nabla f(x + t(z-x))^T
+    (z - x)$. By the mean value theorem, $f(z) - f(x) = psi(1) -
+    psi(0) = psi'(theta)$ for some $theta in (0, 1)$, and by the
+    Cauchy--Schwarz inequality $abs(psi'(theta)) <= L norm(z - x)$.
+    Conversely, suppose $f$ is $L$-Lipschitz, and let $x$ be a point
+    with $nabla f(x) != 0$. Take the unit vector
+    $d = nabla f(x) \/ norm(nabla f(x))$. The directional derivative
+    along $d$ is $nabla f(x)^T d = norm(nabla f(x))$
+    (@eq:mv-directional-gradient). It is the limit of
+    $(f(x + t d) - f(x)) \/ t$ for $t -> 0^+$, and the absolute value
+    of this ratio is at most $L norm(t d) \/ t = L$. So
+    $norm(nabla f(x)) <= L$.
+
+    Part 2. We repeat the argument for the gradient. Suppose
+    $norm(nabla^2 f) <= L$ everywhere. The derivative of
+    $t |-> nabla f(x + t(z - x))$ is $nabla^2 f(x + t(z-x)) (z - x)$,
+    by the chain rule, because the Hessian is the Jacobian of the
+    gradient. Integrating each component from $0$ to $1$,
+    $ nabla f(z) - nabla f(x) = integral_0^1 nabla^2 f(x + t(z-x))
+      (z - x) dif t, $ <nonum-eq>
+    and the norm of an integral is at most the integral of the norm,
+    so $norm(nabla f(z) - nabla f(x)) <= L norm(z - x)$. Conversely,
+    if $f$ is $L$-smooth, then for every $v$ and every $t > 0$ we have
+    $norm(nabla f(x + t v) - nabla f(x)) \/ t <= L norm(v)$, and the
+    left side tends to $norm(nabla^2 f(x) v)$ as $t -> 0^+$. So
+    $norm(nabla^2 f(x))_2 <= L$. Finally, the Hessian is symmetric,
+    and the spectral norm of a symmetric matrix is the largest absolute
+    value of its eigenvalues (@thm:spectral-norm,
+    @prop:svd-symmetric).
+  ]
+
+  So a Lipschitz function has a bounded slope, and an $L$-smooth
+  function has a bounded curvature: in every direction, the curvature
+  is between $-L$ and $L$. If $f$ is also convex, its Hessians are
+  positive semidefinite (@thm:mv-convex-derivatives), so their
+  eigenvalues lie in $[0, L]$. For a quadratic function
+  $f(x) = 1/2 x^T Q x + q^T x$ we have
+  $nabla f(x) - nabla f(z) = Q (x - z)$, so $f$ is $L$-smooth with
+  $L = norm(Q)_2$, the largest absolute value of an eigenvalue of $Q$.
+
+  The key consequence is that the derivative of the tomography cannot
+  change too fast either.
+
+  #lemma(title: [Tomography of an $L$-smooth function])[
+    Let $f$ be $L$-smooth, let $x, d in RR^n$ and
+    $phi(alpha) = f(x + alpha d)$. Then $phi'$ is Lipschitz with
+    constant $L norm(d)^2$. If $d = -g$ with $g = nabla f(x)$, then for
+    every $alpha >= 0$
+    $ phi'(alpha) <= -(1 - L alpha) norm(g)^2, $
+    <eq:ls-smooth-derivative>
+    $ phi(alpha) <= phi(0) - alpha (1 - (L alpha) / 2) norm(g)^2. $
+    <eq:ls-quadratic-upper>
+  ] <lem:ls-smooth-tomography>
+
+  #proof[
+    The idea is to transfer the Lipschitz constant of $nabla f$ to
+    $phi'$, using the formula @eq:ls-tomography-derivative. For any
+    $a, b$, by the Cauchy--Schwarz inequality and then the
+    $L$-smoothness of $f$,
+    $ abs(phi'(a) - phi'(b))
+      = abs((nabla f(x + a d) - nabla f(x + b d))^T d)
+      <= L norm((a - b) d) norm(d) = L norm(d)^2 abs(a - b). $
+    <nonum-eq>
+    Now let $d = -g$, so that $norm(d)^2 = norm(g)^2$ and
+    $phi'(0) = -norm(g)^2$. With $b = 0$, the bound gives
+    $phi'(alpha) <= phi'(0) + L alpha norm(g)^2$, which is
+    @eq:ls-smooth-derivative. Integrating this inequality from $0$ to
+    $alpha$,
+    $ phi(alpha) - phi(0) = integral_0^alpha phi'(s) dif s
+      <= integral_0^alpha (-1 + L s) norm(g)^2 dif s
+      = -alpha norm(g)^2 + (L alpha^2) / 2 norm(g)^2, $ <nonum-eq>
+    which is @eq:ls-quadratic-upper.
+  ]
+
+  The lemma says two things, both shown in @fig:ls-quadratic-upper.
+  First, by @eq:ls-smooth-derivative the slope of the tomography is
+  still negative on the whole interval $[0, 1 \/ L)$: along the
+  anti-gradient, $f$ keeps decreasing for a length at least $1 \/ L$.
+  The larger $L$, the faster the derivative can change, and the
+  shorter this guaranteed interval. Second, by @eq:ls-quadratic-upper
+  the tomography lies below a parabola that touches it at $alpha = 0$.
+  The parabola has its minimum at $alpha = 1 \/ L$, with value
+  $phi(0) - norm(g)^2 \/ (2 L)$.
+
+  #figure(diagram({
+    import cetz.draw: *
+    let g = calc.tanh(2)
+    let p0 = calc.ln(calc.cosh(2))
+    let sx = 1.4
+    let tomo(a) = calc.ln(calc.cosh(2 - g * a))
+    let ub(a) = p0 - g * g * a + g * g * a * a / 2
+    fig-axes((0, 0), (4.7, 2.5), labels: ($alpha$, []))
+    line((sx, 0), (sx, 2.2),
+      stroke: (paint: fig-colors.muted, dash: "dashed"))
+    content((sx, 0), $1 \/ L$, anchor: "north")
+    line(..range(0, 61).map(i => (sx * i * 0.05, tomo(i * 0.05))),
+      stroke: fig-colors.primary + 1pt)
+    line(..range(0, 53).map(i => (sx * i * 0.05, ub(i * 0.05))),
+      stroke: fig-colors.secondary + 1pt)
+    content((sx * 3, tomo(3)), text(fill: fig-colors.primary,
+      $phi(alpha)$), anchor: "south")
+    content((sx * 2.6, ub(2.6)), text(fill: fig-colors.secondary,
+      $u(alpha)$), anchor: "west")
+    fig-point((sx, ub(1)), color: fig-colors.secondary)
+    fig-point((sx, tomo(1)), color: fig-colors.primary)
+    fig-point((0, p0), label: $f(x_k)$, label-anchor: "east")
+  }), caption: [The tomography $phi(alpha)$ (blue) of the $1$-smooth
+  function $f(x) = ln cosh x$ at $x_k = 2$ along $d = -f'(2)$, and the
+  parabola $u(alpha) = phi(0) - alpha norm(g)^2 + L alpha^2 norm(g)^2
+  \/ 2$ of @eq:ls-quadratic-upper (red), with $L = 1$. The parabola
+  touches $phi$ at $alpha = 0$ and stays above it. At its minimum,
+  $alpha = 1 \/ L$ (dashed line), it guarantees a decrease of at least
+  $norm(g)^2 \/ (2 L) approx 0.46$; the true decrease there is about
+  $0.86$. The minimizer of $phi$, near $alpha approx 2.07$, is farther
+  away: the step $1 \/ L$ is safe but cautious.])
+  <fig:ls-quadratic-upper>
+
+  From the lemma we get a lower bound on the steps chosen by both line
+  searches of @sec:ls-algorithms.
+
+  #theorem(title: "Line search steps are not too short")[
+    Let $f$ be $L$-smooth with $L > 0$, let $g_k = nabla f(x_k) != 0$,
+    $d_k = -g_k$, and $0 < m_1 < m_2 < 1$.
+    + Every step size that satisfies the Wolfe condition @eq:ls-wolfe
+      satisfies $alpha >= (1 - m_2) \/ L$.
+    + Every step size $alpha in (0, 2 (1 - m_1) \/ L]$ satisfies the
+      Armijo condition @eq:ls-armijo. Hence the backtracking line
+      search with first trial step $alpha_0$ returns a step
+      $alpha >= min(alpha_0, 2 beta (1 - m_1) \/ L)$.
+  ] <thm:ls-step-bounds>
+
+  #proof[
+    The idea of part 1 is that the slope of the tomography must travel
+    from $phi'_k (0)$ to $m_2 phi'_k (0)$, a change of
+    $(1 - m_2) abs(phi'_k (0))$, and a Lipschitz slope needs a minimum
+    distance to change that much. In formulas: the Wolfe condition asks
+    $phi'_k (alpha) >= m_2 phi'_k (0) = -m_2 norm(g_k)^2$, while
+    @eq:ls-smooth-derivative gives
+    $phi'_k (alpha) <= -(1 - L alpha) norm(g_k)^2$. Both hold only if
+    $-m_2 norm(g_k)^2 <= -(1 - L alpha) norm(g_k)^2$. Dividing by the
+    negative number $-norm(g_k)^2$ gives $m_2 >= 1 - L alpha$, that is,
+    $alpha >= (1 - m_2) \/ L$.
+
+    For part 2, @eq:ls-quadratic-upper gives
+    $phi_k (alpha) <= phi_k (0) - alpha (1 - L alpha \/ 2)
+    norm(g_k)^2$. If $alpha <= 2 (1 - m_1) \/ L$, then
+    $1 - L alpha \/ 2 >= m_1$, so
+    $phi_k (alpha) <= phi_k (0) - m_1 alpha norm(g_k)^2$, which is the
+    Armijo condition. Backtracking returns $alpha_0$ if $alpha_0$ is
+    accepted. Otherwise the last rejected trial step was longer than
+    $2 (1 - m_1) \/ L$, and the accepted step is $beta$ times that
+    step.#extra
+  ]
+
+  The bounds do not depend on $k$: $L$ is a property of $f$, the same
+  at every iterate, and $m_1$, $m_2$, $beta$ are fixed by us. So the
+  steps are bounded away from zero for the whole run, which is exactly
+  what @thm:ls-armijo needs.
+
+  #corollary(title: [Convergence for $L$-smooth functions])[
+    Let $f$ be $L$-smooth and bounded below, and let $epsilon > 0$.
+    The gradient method (@alg:ls-gradient-method) with the
+    Armijo--Wolfe line search (@alg:ls-armijo-wolfe) or with the
+    backtracking line search (@alg:ls-backtracking) stops after
+    finitely many iterations at a point with
+    $norm(nabla f(x_k)) <= epsilon$.
+  ] <cor:ls-smooth-convergence>
+
+  #proof[
+    All accepted steps satisfy the Armijo condition, and by
+    @thm:ls-step-bounds they satisfy $alpha_k >= overline(alpha)$, with
+    $overline(alpha) = (1 - m_2) \/ L$ for the Armijo--Wolfe line search
+    and $overline(alpha) = min(alpha_0, 2 beta (1 - m_1) \/ L)$ for
+    backtracking. Now apply @thm:ls-armijo.
+  ]
+
+  #important-box[
+    $L$-smoothness (a Lipschitz gradient, or equivalently Hessians with
+    eigenvalues in $[-L, L]$) is the assumption that makes line
+    searches work. Along the anti-gradient the function keeps
+    decreasing for a length at least $1 \/ L$, so the accepted steps
+    can never become arbitrarily short, and the gradient method
+    converges.
+  ]
+
+  == Rate of Convergence and Strong Convexity <sec:ls-strong-convexity>
+
+  We now know that the gradient method with an Armijo--Wolfe line
+  search converges. How fast? With the exact line search,
+  @thm:ls-exact-rate gives a linear rate determined by the largest and
+  smallest eigenvalues of the Hessian at the limit point. We may hope
+  that the Armijo--Wolfe line search is roughly as fast, and in
+  practice this is what happens. There is a catch, however. The rate
+  $((kappa - 1) \/ (kappa + 1))^2$ makes sense only if the smallest
+  eigenvalue is positive. If it is zero, then $kappa = infinity$ and
+  the factor is $1$: the error at the next iteration may be as large as
+  the error now, which is no rate at all.
+
+  We met exactly this situation for quadratic functions. When $Q$ is
+  positive definite, the gradient method converges linearly, with a
+  rate dictated by the smallest eigenvalue (@sec:gm-convergence); when
+  $Q$ is singular, it converges only sublinearly (@thm:gm-sublinear).
+  For a quadratic function the Hessian is the constant matrix $Q$. For
+  a general function the Hessian changes from point to point, so we
+  need a lower bound on its smallest eigenvalue that holds everywhere.
+  Convexity gives one, since all Hessians are positive semidefinite
+  (@thm:mv-convex-derivatives), but the bound is $0$, the only bound
+  that does not help. We need a bound strictly larger than zero, and
+  so a property strictly stronger than convexity.
+
+  #definition(title: "Strongly convex function")[
+    Let $tau > 0$. A function $f: RR^n -> RR$ is _strongly convex_ with
+    modulus $tau$, or _$tau$-convex_ for short, if the function
+    $ f(x) - tau / 2 norm(x)^2 $ <nonum-eq>
+    is convex.
+  ] <def:strongly-convex>
+
+  The function $tau \/ 2 norm(x)^2$ is a round paraboloid: its Hessian
+  is $tau I$, so its curvature is $tau$ in every direction.
+  Subtracting it means adding the concave function
+  $-tau \/ 2 norm(x)^2$. The sum of a convex and a concave function is
+  usually neither convex nor concave. So $f$ is $tau$-convex when it is
+  so convex that it can lose a curvature $tau$ in every direction and
+  still remain convex. A $tau$-convex function is in particular convex,
+  because it is the sum of the convex functions
+  $f(x) - tau \/ 2 norm(x)^2$ and $tau \/ 2 norm(x)^2$.
+
+  #proposition(title: "Characterizations of strong convexity")[
+    Let $f: RR^n -> RR$ and $tau > 0$.
+    + $f$ is $tau$-convex if and only if, for all $x, z in RR^n$ and
+      $theta in [0, 1]$,
+      $ f(theta x + (1 - theta) z) <= theta f(x) + (1 - theta) f(z)
+        - tau / 2 theta (1 - theta) norm(x - z)^2. $
+      <eq:ls-strong-chord>
+    + If $f in C^2$, then $f$ is $tau$-convex if and only if
+      $lambda_min (nabla^2 f(x)) >= tau$ for every $x$, that is,
+      $nabla^2 f(x) - tau I succ.eq 0$ for every $x$.
+  ] <prop:ls-strong-convexity>
+
+  #proof[
+    Let $h(x) = f(x) - tau \/ 2 norm(x)^2$. For part 2, the Hessian of
+    $tau \/ 2 norm(x)^2$ is $tau I$, so
+    $nabla^2 h(x) = nabla^2 f(x) - tau I$. This matrix has the same
+    eigenvectors as $nabla^2 f(x)$, and its eigenvalues are those of
+    $nabla^2 f(x)$ minus $tau$. By @thm:mv-convex-derivatives, $h$ is
+    convex if and only if $nabla^2 h(x) succ.eq 0$ for every $x$, that
+    is, if and only if all eigenvalues of $nabla^2 f(x)$ are at least
+    $tau$.
+
+    For part 1, expanding the squared norms shows that, for
+    $theta in [0, 1]$,
+    $ theta norm(x)^2 + (1 - theta) norm(z)^2
+      - norm(theta x + (1 - theta) z)^2
+      = theta (1 - theta) norm(x - z)^2. $ <nonum-eq>
+    The chord inequality of @def:convex for $h$ reads
+    $h(theta x + (1 - theta) z) <= theta h(x) + (1 - theta) h(z)$.
+    Writing $h$ in terms of $f$ and moving the norms to the right, we
+    get exactly @eq:ls-strong-chord.#extra
+  ]
+
+  Part 1 says that the chord between two points lies above the graph
+  not just somewhere, but by a margin that grows like the square of
+  the distance between the points. Part 2 is the version we use: the
+  curvature of $f$ is at least $tau$ everywhere and in every
+  direction. For a quadratic function $1/2 x^T Q x + q^T x$ with
+  $Q succ 0$, this means $tau = lambda_min (Q)$, and we already know
+  that $L = lambda_max (Q)$ (for $Q succ.eq 0$). The positive definite
+  case of @sec:gm-convergence and the singular case of @sec:gm-not-pd
+  are exactly the strongly convex and the merely convex case.
+
+  #example(title: "Smooth, strongly convex, or neither", extra: true)[
+    In one variable, $f$ is $tau$-convex if $f'' >= tau$ and $L$-smooth
+    if $abs(f'') <= L$. The function $f(x) = x^4$ is convex, but
+    $f''(0) = 0$, so it is not strongly convex; and
+    $f''(x) = 12 x^2$ is unbounded, so it is not $L$-smooth for any
+    $L$. The function $f(x) = ln cosh x$ has $f'(x) = tanh x$ and
+    $f''(x) = 1 \/ cosh^2 x in (0, 1]$: it is $1$-smooth and convex,
+    but not strongly convex, because $f'' -> 0$ as $abs(x) -> infinity$
+    (far from $0$ the function is almost linear, with slope $plus.minus
+    1$). Finally, $f(x) = x^2 + ln cosh x$ has
+    $f''(x) = 2 + 1 \/ cosh^2 x in (2, 3]$: it is $2$-convex and
+    $3$-smooth.
+  ] <ex:ls-strong-convexity>
+
+  If $f in C^2$ is both $L$-smooth and $tau$-convex, then by
+  @prop:ls-lipschitz-derivatives and @prop:ls-strong-convexity
+  $ tau <= lambda_min (nabla^2 f(x)) <= lambda_max (nabla^2 f(x)) <= L
+    quad "for every" x. $ <nonum-eq>
+  The eigenvalues of all Hessians are bounded on both sides, and the
+  ratio $kappa = L \/ tau >= 1$ bounds the condition number of every
+  Hessian: it is a worst-case condition number of $f$. With both
+  properties we can finally prove what we expect.
+
+  #theorem(title: "Linear convergence with the Armijo–Wolfe line search")[
+    Let $f$ be $L$-smooth and $tau$-convex, with $f^* = inf f$, and
+    let $kappa = L \/ tau$. Run the gradient method with step sizes
+    that satisfy the Armijo and the Wolfe conditions, with constants
+    $0 < m_1 < m_2 < 1$. Then $f(x_k)$ converges to $f^*$ linearly:
+    $ f(x_(k+1)) - f^* <= r (f(x_k) - f^*) $ <nonum-eq>
+    with a constant $r < 1$ that depends only on $kappa$, $m_1$ and
+    $m_2$. The rate $r$ gets worse (closer to $1$) when $kappa$ grows, when
+    $m_1$ gets smaller and when $m_2$ gets larger.
+  ] <thm:ls-linear>
+
+  #proof(extra: true)[
+    The idea is to combine two facts: each step decreases $f$ by a
+    multiple of $norm(g_k)^2$, and $norm(g_k)^2$ is large when the gap
+    $f(x_k) - f^*$ is large.
+
+    First, by @thm:ls-step-bounds the step satisfies
+    $alpha_k >= (1 - m_2) \/ L$, so the Armijo condition gives
+    $ f(x_(k+1)) <= f(x_k) - m_1 alpha_k norm(g_k)^2
+      <= f(x_k) - (m_1 (1 - m_2)) / L norm(g_k)^2. $ <nonum-eq>
+
+    Second, let $h(x) = f(x) - tau \/ 2 norm(x)^2$, which is convex,
+    with $nabla h(x) = nabla f(x) - tau x$. The first-order
+    characterization @eq:mv-convex-first-order for $h$,
+    $h(z) >= h(x) + nabla h(x)^T (z - x)$, becomes after expanding the
+    norms
+    $ f(z) >= f(x) + nabla f(x)^T (z - x) + tau / 2 norm(z - x)^2. $
+    <nonum-eq>
+    The right side is a quadratic function of $z$, minimized at
+    $z = x - nabla f(x) \/ tau$, where its value is
+    $f(x) - norm(nabla f(x))^2 \/ (2 tau)$. So
+    $f(z) >= f(x) - norm(nabla f(x))^2 \/ (2 tau)$ for every $z$, and
+    taking the infimum over $z$,
+    $ norm(nabla f(x))^2 >= 2 tau (f(x) - f^*). $ <eq:ls-pl>
+    In particular $f$ is bounded below.
+
+    Combining the two facts with $x = x_k$,
+    $ f(x_(k+1)) - f^* <= f(x_k) - f^*
+      - (2 m_1 (1 - m_2) tau) / L (f(x_k) - f^*)
+      = r (f(x_k) - f^*), $ <nonum-eq>
+    with $r = 1 - 2 m_1 (1 - m_2) \/ kappa$. Since $m_1 < 1$,
+    $m_2 > 0$ and $kappa >= 1$, we have $0 < r < 1$, and $r$ grows with
+    $kappa$, decreases with $m_1$ and grows with $m_2$.
+  ]
+
+  The constant $r$ found in the proof is very pessimistic: with
+  $m_1 = 10^(-3)$ and $m_2 = 0.9$ it is $1 - 2 dot.op 10^(-4) \/ kappa$,
+  far worse than what is observed. What matters is the structure of
+  the result.#extra The rate depends on the worst-case condition number
+  $kappa = L \/ tau$, as in the quadratic case. It also depends on
+  $m_1$ and $m_2$, and this reflects a real trade-off. A small $m_1$
+  and an $m_2$ close to $1$ make the Armijo--Wolfe conditions easy to
+  satisfy: we ask for little decrease and for a derivative only a
+  little less steep. So the line search ends after few trial steps.
+  But each iteration then makes less progress than the exact line
+  search, which gives the largest possible decrease along the
+  direction, and more iterations may be needed. What counts in the end
+  is the total number of function evaluations, and in practice small
+  $m_1$ and large $m_2$ work well.
+
+  Asking that $f$ is $L$-smooth and $tau$-convex everywhere is a very
+  strong requirement. $L$-smoothness is fairly common: for example,
+  the loss functions of neural networks are typically $L$-smooth. But
+  they are not convex, so they cannot be $tau$-convex. Fortunately the
+  rate of convergence is a local property: it describes the tail of
+  the sequence, when the iterates are already close to their limit
+  $x^*$. The behavior of $f$ far from $x^*$ does not matter there. So
+  if $f$ looks $L$-smooth and $tau$-convex in a neighborhood of $x^*$
+  (for instance, if $f in C^2$ and $nabla^2 f(x^*)$ is positive
+  definite, so that by continuity the Hessians near $x^*$ have
+  eigenvalues between two positive constants), we can expect linear
+  convergence in the tail, at a speed governed by the conditioning of
+  the Hessians near $x^*$. This agrees with @thm:ls-exact-rate.
+
+  #important-box[
+    Two properties govern the gradient method on general functions.
+    $L$-smoothness, an upper bound $L$ on the curvature, makes the line
+    search work and gives convergence. $tau$-convexity, a lower bound
+    $tau > 0$ on the curvature, gives linear convergence, with a rate
+    that degrades as $kappa = L \/ tau$ grows. Both are needed only
+    near the limit point to describe the speed in the tail.
+  ]
+
+  == Conditioning in Practice <sec:ls-conditioning-practice>
+
+  We go back to the numerical experiment of @sec:ls-algorithms and
+  look at it in the light of this theory. On the six-hump camel
+  function from $x_0 = (1, 1)$, the convergence plot of the gap is not
+  a straight line. It is irregular at the beginning, its slope changes
+  around iteration 12, and after that the convergence is clearly
+  linear. Plotting the iterates shows why: after about 12 iterations
+  they no longer move visibly, because they are already inside a small
+  ball around the limit point, the region where the local theory
+  applies. The theory says nothing about the rest of the trajectory.
+
+  At the global minimum $(0.0898, -0.7127)$ the gradient is almost
+  zero and the Hessian has eigenvalues $approx 7.68$ and
+  $approx 16.50$: both positive, the largest about twice the smallest.
+  The function is not convex, since it has several local minima, but
+  near this point it is strongly convex and very well conditioned,
+  with $kappa approx 2.15$. Accordingly, the observed rate is about
+  $0.1$; for comparison, the exact line search bound of
+  @thm:ls-exact-rate gives $((kappa - 1) \/ (kappa + 1))^2 approx
+  0.13$.#extra Only the very last iteration deviates, because the gap
+  is then about $10^(-13)$, close to the accuracy of double precision.
+
+  A second test function is far from convex: it has a large number of
+  shallow local minima and a very deep global minimum. Starting near
+  a shallow local minimum, the anti-gradient happens to point towards
+  the global minimum, and the tomography along it has several local
+  minima. The line search with first trial step $alpha = 1$ lands
+  near the deep minimum, which is pure luck, and the method then
+  converges quickly. With first trial step $alpha = 0.1$ instead, the
+  method converges to a non-global local minimum, again quickly. From
+  another start it moves back and forth for a while and then
+  converges; near the limit the level sets are almost circles, and the
+  Hessian has eigenvalues about $48$ and $52$, so $kappa approx 1.08$.
+  The norm of the gradient drops by several orders of magnitude at
+  each iteration.
+
+  The bad example is the _Rosenbrock function_
+  $ f(x) = (1 - x_1)^2 + 100 (x_2 - x_1^2)^2, $ <nonum-eq>
+  with minimum $x^* = (1, 1)$ and $f^* = 0$.#extra Its level sets form
+  a narrow curved valley, shaped like a banana, and the method must
+  follow it to reach the minimum. Here the gradient method is
+  extremely slow: after $1000$ iterations it is still far from $x^*$.
+  The line search is not the problem, since it needs only a few trial
+  steps per iteration; in one run, a very poor first trial step was
+  repaired by a single interpolation step. The problem is the
+  direction. Across the valley the function grows very fast, along it
+  the function is almost flat, as in a quadratic function with one
+  steep and one flat direction (@fig:gm-path). Any step with a
+  component across the valley soon makes $f$ grow, so only short
+  steps are accepted, and the progress along the valley is tiny. At an
+  iterate after 49 iterations, the Hessian has eigenvalues four orders
+  of magnitude apart. Even at $x^*$ the Hessian is
+  $mat(802, -400; -400, 200)$, with eigenvalues $approx 0.40$ and
+  $approx 1001.6$, so $kappa approx 2508$.#extra
+
+  Strictly speaking, the theory applies only near the limit point,
+  and the Rosenbrock iterates are not near it. Yet it gives the right
+  picture: where the Hessians are ill-conditioned, the gradient method
+  suffers, and where they are well-conditioned it works well,
+  especially towards the end.
+
+  #important-box[
+    The Armijo--Wolfe line search is cheap and reliable, and we will
+    keep it. The weak point of the gradient method is the direction:
+    the anti-gradient is good when the Hessians are well-conditioned
+    and very poor when they are ill-conditioned. Better directions are
+    the subject of what follows.
+  ]
+
+  == Fixed Step Sizes <sec:ls-fixed-step>
+
+  A line search is not always the best way to choose the step. In
+  machine learning, for instance, practical training algorithms almost
+  never use line searches, for several reasons. One is that function
+  evaluations are what really costs. A large language model may have
+  about $10^13$ parameters, and one evaluation of the loss and its
+  gradient is spread over thousands of machines in a data center: it
+  takes a long time and a lot of energy. Saving even one evaluation
+  matters.
+
+  Seen in this light, a line search wastes information. At every trial
+  point $x_k + alpha d_k$ it computes the function and the whole
+  gradient, an expensive vector that says a lot about $f$ near that
+  point. But it uses the gradient only through the directional
+  derivative $phi'_k (alpha) = nabla f(x_k + alpha d_k)^T d_k$: one
+  number out of $n$. Ideally, we would try a single point per
+  iteration and use every new gradient in a cleverer way.
+
+  Why do we use line searches at all? Because we insist that the
+  method is monotone: $f$ must decrease at every iteration. This seems
+  natural, since we want to minimize. But suppose that $f$ increases a
+  little at one iteration and decreases much more at the next. Overall
+  this may be more efficient than insisting on a decrease at every
+  single step. Methods that allow this are called non-monotone, and in
+  some cases they are the right choice.
+
+  The opposite extreme of a line search is a _fixed step size_: we
+  choose a value $alpha$ once and use $alpha_k = alpha$ at every
+  iteration, without ever tuning it. The important point is that each
+  iteration tries a single step; the step could also change from one
+  iteration to the next, one value per iteration, and we will see such
+  rules later.
+
+  Can a fixed step size work at all? If the iterates converge, the
+  distance between consecutive iterates must tend to zero. This
+  distance is $norm(x_(k+1) - x_k) = alpha_k norm(d_k)$, so either the
+  step size tends to zero, or the norm of the direction does. With the
+  anti-gradient $d_k = -nabla f(x_k)$, not normalized, the direction
+  itself tends to zero when the iterates approach a stationary point.
+  So a fixed step size is conceivable. With a normalized direction,
+  $norm(d_k) = 1$, it is not: the step sizes must then tend to zero.
+
+  We also need a single step length that decreases $f$ from every
+  point. This is impossible if the derivative of $f$ can change
+  arbitrarily faster in some places than in others: there the
+  tomography could stop decreasing after an arbitrarily short
+  distance. So we need, once again, a bound on how fast the derivative
+  changes: $L$-smoothness. Then @lem:ls-smooth-tomography tells us
+  that the step $1 \/ L$ always decreases $f$.
+
+  #theorem(title: "Gradient method with fixed step size")[
+    Let $f$ be $L$-smooth with $L > 0$ and bounded below, with
+    $f^* = inf f$. Consider the iteration
+    $x_(k+1) = x_k - (1 \/ L) nabla f(x_k)$. Then for every $k$
+    $ f(x_(k+1)) <= f(x_k) - 1 / (2 L) norm(nabla f(x_k))^2, $
+    <eq:ls-fixed-decrease>
+    and $norm(nabla f(x_k)) -> 0$.
+  ] <thm:ls-fixed-step>
+
+  #proof[
+    The inequality @eq:ls-fixed-decrease is @eq:ls-quadratic-upper with
+    $alpha = 1 \/ L$, $x = x_k$, $g = g_k$: then
+    $alpha (1 - L alpha \/ 2) = 1 \/ (2 L)$. Summing it for
+    $k = 0, dots, K - 1$ (a telescoping sum) gives
+    $ 1 / (2 L) sum_(k=0)^(K-1) norm(g_k)^2 <= f(x_0) - f(x_K)
+      <= f(x_0) - f^*. $ <nonum-eq>
+    If $norm(g_k)$ did not tend to zero, infinitely many terms of the
+    sum would be larger than some fixed positive number, and the sum
+    would tend to $+infinity$, while the right side is finite. So
+    $norm(g_k) -> 0$.
+  ]
+
+  The same bound shows that after $K$ iterations the smallest gradient
+  norm seen so far is at most $sqrt(2 L (f(x_0) - f^*) \/ K)$, and that
+  every fixed step $alpha in (0, 2 \/ L)$ works, with a guaranteed
+  decrease $alpha (1 - L alpha \/ 2) norm(g_k)^2$, which is largest
+  for $alpha = 1 \/ L$.#extra
+
+  The decrease @eq:ls-fixed-decrease is an amount subtracted from the
+  error, not a fixed fraction of it, and the amount shrinks with the
+  gradient. So we cannot expect linear convergence in general. For
+  convex functions the error goes to zero like $1 \/ k$.
+
+  #theorem(title: "Sublinear rate with fixed step size")[
+    Let $f$ be $L$-smooth with $L > 0$ and convex, with a minimum
+    $x^*$, and run the iteration $x_(k+1) = x_k - (1 \/ L)
+    nabla f(x_k)$. Then for every $k >= 1$
+    $ f(x_k) - f^* <= (L norm(x_0 - x^*)^2) / (2 k). $
+    <eq:ls-fixed-sublinear>
+    So an $epsilon$-optimal solution is found after at most
+    $L norm(x_0 - x^*)^2 \/ (2 epsilon)$ iterations.
+  ] <thm:ls-fixed-sublinear>
+
+  #proof(extra: true)[
+    The idea is to show that every step brings the iterate closer to
+    $x^*$, by an amount related to the gap. Let $x$ be an iterate,
+    $g = nabla f(x)$ and $x^+ = x - g \/ L$. By convexity and
+    @eq:mv-convex-first-order with $z = x^*$, we have
+    $f^* >= f(x) + g^T (x^* - x)$, that is,
+    $f(x) <= f^* + g^T (x - x^*)$. Together with
+    @eq:ls-fixed-decrease,
+    $ f(x^+) - f^* <= g^T (x - x^*) - 1 / (2 L) norm(g)^2
+      = L / 2 (norm(x - x^*)^2 - norm(x - x^* - g \/ L)^2), $
+    <nonum-eq>
+    where the equality is checked by expanding the last squared norm.
+    Since $x - x^* - g \/ L = x^+ - x^*$, we get
+    $f(x^+) - f^* <= L \/ 2 (norm(x - x^*)^2 - norm(x^+ - x^*)^2)$.
+    Writing this for $x = x_0, dots, x_(k-1)$ and summing, the
+    right-hand sides telescope:
+    $ sum_(i=1)^k (f(x_i) - f^*) <= L / 2 (norm(x_0 - x^*)^2
+      - norm(x_k - x^*)^2) <= L / 2 norm(x_0 - x^*)^2. $ <nonum-eq>
+    By @eq:ls-fixed-decrease the values $f(x_i)$ do not increase, so
+    the last term $f(x_k) - f^*$ is the smallest of the $k$ terms, and
+    $k (f(x_k) - f^*) <= L \/ 2 norm(x_0 - x^*)^2$.
+  ]
+
+  In other words, the cost of an $epsilon$-optimal solution grows like
+  $L$ times the squared distance from the start to the optimum,
+  divided by $epsilon$: a sublinear rate of the type $C \/ k$
+  (@sec:gm-rates). The larger the Lipschitz constant, the worse the
+  bound. This is the same form as the bound of @thm:gm-sublinear for
+  the gradient method on quadratic functions with a singular
+  $Q succ.eq 0$, where $L = lambda_max$. That result is an instance of
+  this more general one.
+
+  The rate $1 \/ k$ is not the best possible. There are methods for
+  $L$-smooth functions whose error decreases like $1 \/ k^2$, so that
+  the number of iterations grows like $1 \/ sqrt(epsilon)$ instead of
+  $1 \/ epsilon$. For $epsilon = 10^(-6)$, this is about $10^3$
+  instead of $10^6$, up to constants.#extra We will meet such methods
+  later. And $1 \/ sqrt(epsilon)$ cannot be improved: there is a lower
+  bound which says that, for any algorithm, one can construct an
+  $L$-smooth function on which that algorithm needs a number of
+  iterations growing like $1 \/ sqrt(epsilon)$ to find an
+  $epsilon$-optimal solution. The precise statement concerns convex
+  functions, algorithms that only use values and gradients of $f$, and
+  a dimension $n$ large compared with the number of
+  iterations.#extra So $1 \/ epsilon$ (the gradient method with fixed
+  step $1 \/ L$) and $1 \/ sqrt(epsilon)$ (the best possible) are the
+  two important sublinear complexities for $L$-smooth functions.
+
+  This does not contradict @thm:ls-linear, which gives linear
+  convergence, much faster than any sublinear rate. The lower bound
+  concerns all $L$-smooth functions, including those with flat
+  directions, where the smallest eigenvalue of the Hessian is zero.
+  Linear convergence requires a better-behaved function: one that is
+  $tau$-convex, at least near the limit point. For such functions,
+  methods with a fixed step size also converge linearly, as we will
+  see later.
+
+  #important-box[
+    With the anti-gradient, a fixed step size can work, because the
+    direction itself shrinks as the method converges. For an $L$-smooth
+    function the step $1 \/ L$ decreases $f$ by at least
+    $norm(nabla f(x_k))^2 \/ (2 L)$ at every iteration. For convex
+    functions this gives the sublinear rate
+    $L norm(x_0 - x^*)^2 \/ (2 k)$; the best possible rate for
+    $L$-smooth functions is of order $1 \/ k^2$, and linear
+    convergence needs strong convexity.
   ]
 ]

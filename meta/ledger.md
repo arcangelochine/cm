@@ -31,6 +31,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-7_transcript_raw.txt | — | faster local 1-D methods: model idea, quadratic interpolation (secant formula), starting interval (doubling, coercive), safeguards sigma, local superlinear order 1.618, cubic interpolation; Newton's method (demos, failures, root-finding view, globalization, local quadratic convergence proof); convexity in 1-D, local = global; global optimization with convex lower models (branch and bound idea) | 16-minimizing-functions-of-one-variable (extended), 13-mathematical-models-and-optimization-problems (markers) | 2026-12-21 |
 | opt-8_transcript_raw.txt | — | functions of n variables: global opt. cost (L D/eps)^n, hyperparameter grid search; dimension-independent local methods, O(n)/O(n^2)/O(n^3) per iteration; limits and continuity in R^n (path-dependent limit); directional/partial derivatives, gradient; differentiability, first-order model, C^1; non-differentiable examples; gradient geometry (tangent plane, steepest descent, orthogonal to level sets, smoothness); Jacobian, Hessian, symmetry, C^2, second-order model; automatic differentiation; first-order condition (proof), second-order necessary/sufficient; convexity in n-D (chord def, first-order and Hessian tests, convex calculus) | 17-derivatives-and-optimality-conditions-in-several-variables (new), 13 (def:convex unmarked), 15 (gradient pointer), 16 (markers, pointer) | 2026-12-21 |
 | opt-9_transcript_raw.txt | — | gradient method for general f: step neither too long nor too short (1/k^2 vs 1/k); closed-form line search for low-degree polynomials; exact line search local rate (Hessian at x*); approximate line search with inner tolerance eps*||g_k|| (proof); Armijo condition, convergence with non-vanishing steps (proof); Wolfe / strong Wolfe; m1 < 1/2; existence of Armijo-Wolfe steps (idea); Armijo-Wolfe line search and its catch; backtracking; six-hump camel demo | 18-line-search-methods (new) | 2026-12-21 |
+| opt-10_transcript_raw.txt | — | backtracking needs steps bounded away from 0; Lipschitz f <-> bounded gradient; L-smooth (Lipschitz gradient) <-> Hessian eigenvalues in [-L, L]; chain rule for tomography; Armijo-Wolfe steps >= (1-m2)/L; strong convexity (tau-convex: f - tau/2 ||x||^2 convex, Hessian >= tau I); linear rate with kappa = L/tau (local), m1/m2 trade-off; demos (six-hump camel, multimodal function, Rosenbrock): conditioning matters; ML avoids line searches (cost, wasted gradients, non-monotone); fixed step 1/L, decrease ||g||^2/(2L), O(1/k) rate, O(1/k^2) optimal / lower bound | 18-line-search-methods (extended), 17 (marker) | 2026-12-21 |
 
 ## Notes
 
@@ -606,3 +607,42 @@ changes to the book (chapters split, merged or moved).
   Armijo-Wolfe works (step sizes bounded away from 0) next time; reason why
   backtracking is interesting later; better directions than the anti-gradient;
   choice of eps discussed later; diminishing step sizes important later.
+- opt-10: extended ch. 18 with four sections after "Line Search Algorithms":
+  Lipschitz Gradients: Steps Bounded Away from Zero (sec:ls-smooth), Rate of
+  Convergence and Strong Convexity (sec:ls-strong-convexity), Conditioning in
+  Practice (sec:ls-conditioning-practice), Fixed Step Sizes
+  (sec:ls-fixed-step); chain-rule (Jacobian product) paragraph after
+  eq:ls-tomography-derivative; backtracking paragraph now points to
+  sec:ls-smooth; abstract rewritten. Notation change: line-search
+  expansion/reduction factor renamed tau -> beta in alg:ls-armijo-wolfe and
+  alg:ls-backtracking, because tau is now the strong-convexity modulus
+  (lecturer uses tau for both). Ch. 17: #extra removed from the
+  Lipschitz-in-R^n sentence (now lectured: Lipschitz <-> bounded gradient),
+  pointer to sec:ls-smooth added. Corrections: lecturer said "if my function
+  is Lipschitz" meaning the gradient (L-smooth => Hessian bounded); first said
+  Armijo gives linear convergence, then retracted (only convergence); "as soon
+  as the norm of the gradient is negative" (nonzero); "grows with the square
+  root of epsilon" (1/sqrt(eps)); "fixed step ... faster than linear"
+  (linear); "S2" (m2); the O(1/k) fixed-step bound was stated without
+  convexity: book adds the convexity hypothesis (needed). Reconstructions:
+  Wolfe step bound (1 - m2)/L for d = -g ("if you do the computation");
+  descent bound f(x_k+1) <= f(x_k) - ||g||^2/(2L) (garbled); rate bound L||x0
+  - x*||^2/(2k); chord form of strong convexity (only described in words).
+  Book adds (extra): proofs of prop:ls-lipschitz-derivatives, part 2 of
+  thm:ls-step-bounds (Armijo for alpha <= 2(1-m1)/L, backtracking bound),
+  chord-form proof, ex:ls-strong-convexity (x^4, ln cosh, x^2 + ln cosh),
+  explicit rate r = 1 - 2 m1 (1-m2)/kappa with PL inequality eq:ls-pl (proof
+  of thm:ls-linear), min-gradient bound and alpha in (0, 2/L) remark, proof of
+  thm:ls-fixed-sublinear, 10^3 vs 10^6 illustration, precise class of the
+  lower bound, Rosenbrock formula and Hessian at x* (kappa ~ 2508), camel
+  Hessian eigenvalues 7.68/16.50 (numpy; lecture: "smallest 7, largest about
+  twice") and exact-LS prediction 0.13 vs observed ~0.1. Figure
+  fig:ls-quadratic-upper (ln cosh at 2, L = 1; numbers checked) not compiled
+  nor visually checked. Demos reported qualitatively: second test function
+  heard as "Buckley" (probably Ackley, not named in the book); eigenvalues
+  48/52; Rosenbrock eigenvalue ratio 1e4 after 49 iterations, 1000 iterations
+  not enough, one run stopped inside a line search when the evaluation budget
+  ran out (not in book). Announced: linear convergence of fixed step for
+  tau-convex functions next time; methods with O(1/k^2); step sizes varying
+  per iteration (one trial each); better directions (most of the following
+  material); reasons ML avoids line searches (more later).
