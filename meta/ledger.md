@@ -886,3 +886,10 @@ changes to the book (chapters split, merged or moved).
   BCQP with Lagrangian heuristic, primal-dual IP for BCQP) shown, not
   dictated: not reproduced. Figures fig:dm-orthant, fig:dm-knapsack,
   fig:ip-central-path not yet visually checked.
+- Backward stability of QR (announced for a lecture algebra-16 that never
+  became available): added to ch. 12 as the extra section
+  sec:cs-backward-qr (triangular solves, Householder QR, linear systems and
+  least squares by QR; comparison with prop:lu-backward-error). The
+  numerical experiment (QR of A = QR with random triangular R, n = 50,
+  five seeds) was computed with numpy. If a transcript covering this topic
+  appears, merge it into that section and remove the markers.

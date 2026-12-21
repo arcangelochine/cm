@@ -131,7 +131,7 @@ reading right after its last `<!-- read up to line N -->` marker.
    clarifies something (never students' names). Drop: technical glitches,
    jokes, repetitions. Course logistics (exam dates, rooms, project rules,
    grading, schedules, office hours) go only in the digest's *Logistics*
-   section and in the ledger *Notes*; they never enter the book.
+   section (private); they never enter the book nor the `meta/` files.
 4. **Digest format.** Terse notes, not prose, typically 15–25% of the
    transcript's length; bullets and fragments are fine here. Structure:
 
@@ -369,8 +369,8 @@ in their own words after one careful reading?
   about the course: it never mentions the exam or how it is graded, the
   project, dates, schedules, rooms, deadlines, office hours, the lecturer, the
   university or the degree programme. Such information may be useful to the
-  owner: put it in the ledger *Notes* and in your report, never in
-  `book/`. The `course.toml` fields `degree`, `institution` and `exam` are
+  owner: put it only in the digest's *Logistics* section and in your
+  report, never in `book/` or `meta/`. The `course.toml` fields `degree`, `institution` and `exam` are
   for agents only and must not be printed in the book.
 - **Code**: keep meaningful code shown in the lectures as raw blocks with
   prose explaining it, written in `book.code-language` from `course.toml`
