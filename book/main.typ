@@ -43,6 +43,7 @@
 #include "chapters/22-non-differentiable-convex-optimization.typ"
 #include "chapters/23-optimality-conditions-for-constrained-optimization.typ"
 #include "chapters/24-lagrangian-duality.typ"
+#include "chapters/25-active-set-methods-for-quadratic-programs.typ"
 
 // Appendices (mathematical background the lectures take for granted).
 // #show: appendix

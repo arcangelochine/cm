@@ -39,6 +39,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-15_transcript_raw.txt | — | Q&A zero-norm pruning (MIP, structured pruning, L1-prune-retrain); BFGS ping-pong recap (rho huge, y^T s ~1e-23); subgradient method (first part not recorded: diminishing square-summable, Polyak); deflected subgradient; smoothing of max-bilinear functions (Danskin, Huber, mu ~ eps -> 1/eps); cutting-plane model, LP, lower/upper bounds, slow; proximal bundle method, null/serious steps, aggregated subgradient stop | 22-non-differentiable-convex-optimization (extended) | 2026-12-21 |
 | opt-16_transcript_raw.txt | — | constrained optimization: indicator function (why not), epigraph form, empty feasible sets, local minimum with constraints, interior/boundary; tangent cone and necessary condition; convex sets (hull, epigraph, sublevel sets, algebra, PSD cone, operations); feasible directions; sufficiency for convex problems; counterexamples; constraints g(x) <= 0, h(x) = 0 (affine equalities), no max trick; half-spaces, hyperplanes, polyhedra, polytopes, emptiness as hard as LP; linear equality constraints: cone = ker A, grad f = A^T mu (multipliers), elimination of variables | 23-optimality-conditions-for-constrained-optimization (new), 13 (two #extra removed, xref) | 2026-12-21 |
 | opt-17_transcript_raw.txt | — | active constraints; first-order feasible direction cone, T ⊆ D, ball∩hyperplane counterexample, constraint qualification (linear, Slater); Farkas' lemma; KKT conditions (gradient condition, complementary slackness), KKT theorem; not sufficient (outside of ball), sufficient for convex; Lagrangian, second order (flash); Lagrangian relaxation, lower bounds, dual function concave, supergradient = constraint values, strong duality, primal recovery, primal vs dual methods, shadow prices; LP dual; QP duals (closest point, general convex QP); conic programs (SOCP, SDP) | 23-optimality-conditions-for-constrained-optimization (extended), 24-lagrangian-duality (new), 13 (xref) | 2026-12-21 |
+| opt-18_transcript_raw.txt | — | restriction to linear constraints / quadratic objective; tangent cone of a polyhedron = active rows; equality-constrained QP = KKT linear system (symmetric indefinite, unboundedness), range-space (few constraints) and null-space (many constraints) solution; primal active-set method (guess/check/repair, ratio test, negative multiplier drop, finite termination, exponential worst case); box-constrained QP (L/U/F sets, unconstrained subproblem on free variables, multipliers from gradient signs, start u/2); instance generator, experiments (conditioning irrelevant, iterations ~ optimal active set size), Cholesky updating O(n^2) | 25-active-set-methods-for-quadratic-programs (new) | 2026-12-21 |
 
 ## Notes
 
@@ -804,3 +805,27 @@ changes to the book (chapters split, merged or moved).
   ex:du-lp, closest point mu*/x* formulas, shadow-price formula, Lorentz cone
   formula. Figures fig:co-active, fig:co-cq-failure, fig:co-farkas,
   fig:du-dual-function not compiled nor visually checked.
+
+- opt-18: new ch. 25 "Active-Set Methods for Quadratic Programs" (label prefix
+  `as-`; judged a distinct syllabus item "active-set methods"; the remaining
+  algorithms announced for the last lecture, e.g. projected gradient /
+  interior point, may go in a new chapter). Terminology: book uses "working
+  set" W_k for the lecturer's guessed "active set" (needed since a dropped
+  constraint can stay active at x_k); lecturer's code calls free variables
+  "active variables" (not used). Corrections: "inequality constraints have to
+  be linear" for a convex feasible set -> equality constraints (lecturer then
+  said so); in the BCQP code walkthrough "add it to the active set" / "put it
+  to the upper bound" for a variable with wrong gradient sign -> it is
+  released (moved to F). Reconstructed: range-space formula sign, null-space
+  construction with Z = [-B^-1 N; I] (lecturer's "matrix D" not recoverable).
+  Book adds (extra): proof of the multiplier-drop lemma and of finite
+  termination (lecture: sketch only; hypotheses Q PD, independent working-set
+  rows, nondegenerate steps), alpha < 1 argument, degeneracy/cycling remark,
+  most-negative-multiplier rule, ex:as-eqp (x1^2 + x2^2 on x1 + x2 = 2 by both
+  approaches), ex:as-bcqp (Q = [2 1; 1 1], q = (3, 0), u = (2, 1): x = (1,0.5)
+  -> (0.2,1) -> (0,1) -> release x2 -> (0,0); checked numerically), Cholesky
+  append formula and rotation remark, dual-Hessian remark. Demo numbers kept
+  qualitative (n = 10 and n = 100 runs; 40% asked -> 53%, 90% -> 82%). Code
+  (activeSetBCQP, generator, solveBCQP checker) shown but not dictated: not
+  reproduced. Uncertain: "maybe MIRAS is faster" (probably an iterative
+  solver; omitted); "taboo" code parameter not discussed (omitted).
