@@ -43,7 +43,8 @@
   is a constant $L$ such that
   $abs(f(x) - f(y)) <= L norm(x - y)$ for all $x, y$, which is
   @eq:ov-lipschitz with the absolute value of $x - y$ replaced by the
-  Euclidean norm.#extra With this assumption, the argument of
+  Euclidean norm (see @sec:ls-smooth for its link with the gradient).
+  With this assumption, the argument of
   @thm:ov-grid works in the same way. Suppose that we look for the
   minimum in a box (a hyperrectangle) whose sides have length at most
   $D$. We cover the box with a grid, evaluate $f$ at every grid point
