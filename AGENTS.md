@@ -527,7 +527,9 @@ label there.
 - Multi-line display math: separate lines with `\`, align with `&`.
 - `#algorithm` steps: one `+` item per line, math inline; never join steps
   with `\` inside a list item.
-- Never name a binding `range` (it shadows the built-in).
+- Never name a binding `range` (it shadows the built-in), and never name a
+  binding after a math symbol (`phi`, `alpha`, `psi`, …): `$phi(alpha)$`
+  in a nearby label would then call it. Use names like `tomo`, `fun`.
 
 ### Chapter skeleton
 

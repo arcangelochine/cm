@@ -41,6 +41,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-17_transcript_raw.txt | — | active constraints; first-order feasible direction cone, T ⊆ D, ball∩hyperplane counterexample, constraint qualification (linear, Slater); Farkas' lemma; KKT conditions (gradient condition, complementary slackness), KKT theorem; not sufficient (outside of ball), sufficient for convex; Lagrangian, second order (flash); Lagrangian relaxation, lower bounds, dual function concave, supergradient = constraint values, strong duality, primal recovery, primal vs dual methods, shadow prices; LP dual; QP duals (closest point, general convex QP); conic programs (SOCP, SDP) | 23-optimality-conditions-for-constrained-optimization (extended), 24-lagrangian-duality (new), 13 (xref) | 2026-12-21 |
 | opt-18_transcript_raw.txt | — | restriction to linear constraints / quadratic objective; tangent cone of a polyhedron = active rows; equality-constrained QP = KKT linear system (symmetric indefinite, unboundedness), range-space (few constraints) and null-space (many constraints) solution; primal active-set method (guess/check/repair, ratio test, negative multiplier drop, finite termination, exponential worst case); box-constrained QP (L/U/F sets, unconstrained subproblem on free variables, multipliers from gradient signs, start u/2); instance generator, experiments (conditioning irrelevant, iterations ~ optimal active set size), Cholesky updating O(n^2) | 25-active-set-methods-for-quadratic-programs (new) | 2026-12-21 |
 | opt-19_transcript_raw.txt | — | first-order constrained methods; phase 0 / bootstrapping (slack QP, feasibility vs optimization); projected gradient on the first-order feasible direction cone (projection QP, d = 0 iff KKT, Zoutendijk sketch); box constraints (componentwise projection, exact step, max step, PG-BCQP experiments: conditioning and interior optimum hurt); easy projections (ball, simplex); Goldstein projection (ball, PSD cone, fixed 1/L, slower in practice); Rosen projection (equalities, closed formula, active-set, simplex method); Frank–Wolfe (LMO, min-cost flow, descent, FW gap / lower bound, slow, pairwise/away-step, trust-region stabilization) | 26-projected-gradient-and-frank-wolfe-methods (new) | 2026-12-21 |
+| opt-20_transcript_raw.txt | — | dual methods for strictly convex QP (Lagrangian relaxation, gradient = constraint values, primal iterates converge infeasibly); projected gradient on the dual (orthant projection, Armijo–Wolfe reversed); Lagrangian heuristic (projection → upper bounds, gap stopping); dual BCQP (Cholesky once, experiments); primal vs dual (solvers run both); partial relaxation of linking constraints (quadratic knapsack, decomposition, parallelism); log barrier, central path, path following (self-concordance, few tens of its); perturbed KKT, gap = m gamma, primal-dual Newton step, infeasible start, 0.995 step; cost (changing dense system); IP experiments; final shootout n = 10000 | 27-dual-methods (new), 28-interior-point-methods (new) | 2026-12-21 |
 
 ## Notes
 
@@ -857,3 +858,31 @@ changes to the book (chapters split, merged or moved).
   eigenvalue 0.09"; FW "6e-6 optimal gap" before stabilization (not used).
   Codes (PG-BCQP with Goldstein option, FW-BCQP with trust radius) shown, not
   dictated: not reproduced.
+- opt-20 (last lecture): two new chapters, ch. 27 "Dual Methods" (prefix
+  `dm-`) and ch. 28 "Interior-Point Methods" (prefix `ip-`): distinct syllabus
+  items, each with 5+ sections. The final "shootout" of all BCQP methods (n =
+  10000) placed as the last section of ch. 28 (sec:ip-comparison,
+  tab:ip-comparison). Primal/dual bounds summary opens ch. 28. Corrections:
+  lecturer said the dual function of the QP is "piecewise quadratic" -> with
+  all constraints relaxed it is a concave quadratic (Hessian -A Q^-1 A^T,
+  singular when m > n); piecewise quadratic only for partial relaxations;
+  knapsack dual called "convex univariate" -> concave; barrier f_gamma "still
+  continuously differentiable" -> twice; "strictly convex barrier" -> needs A
+  full column rank (bounded polyhedron) or Q PD (extra); "product of the legs"
+  -> product of slacks (analytic center); lecturer's mu in the Newton picture
+  -> gamma. Extra: proofs of prop:dm-primal-convergence,
+  prop:ip-perturbed-kkt, prop:ip-gap; exact dual step, dual Lipschitz constant
+  2/lambda_min(Q); gamma = sigma lambda^T s / m; examples ex:dm-bcqp (one dual
+  step solves the ch. 26 box problem), ex:dm-knapsack (a = 1, b = (0,-1,-2),
+  mu* = 0.5, x* = (0, 0.25, 0.75), f* = -1.125), ex:ip-barrier-1d,
+  ex:ip-gap-1d, ex:ip-small-box (sigma = 0.1, 12 its to gap 1e-11),
+  central-path figure (LP c = (-1,-1.5) on a pentagon, path computed with
+  numpy); all numbers checked with numpy. Knapsack multiplier named mu (free,
+  equality) instead of lecturer's lambda; BCQP multipliers lambda^u / lambda^l
+  (lecturer: lambda+ / lambda-). Commercial solver named by lecturer (runs
+  primal and dual simplex in parallel) kept anonymous ("best commercial
+  solvers"). Uncertain: garbled bound values in the dual demo; generator
+  parameters (0.4, 0.999, "0, 1"): only qualitative results used. Codes (dual
+  BCQP with Lagrangian heuristic, primal-dual IP for BCQP) shown, not
+  dictated: not reproduced. Figures fig:dm-orthant, fig:dm-knapsack,
+  fig:ip-central-path not yet visually checked.
