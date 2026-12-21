@@ -36,7 +36,8 @@
       institution: none,
       // A release build passes `--input version=X.Y.Z` (see the workflow).
       edition: "Version " + sys.inputs.at("version", default: course.book.edition),
-      cover: image("assets/roe-deer.jpeg", height: 11cm),
+      // Fixed cover box: any image fits inside it, keeping its proportions.
+      cover: image("assets/roe-deer.jpeg", width: 12cm, height: 11cm, fit: "contain"),
       logo: image("assets/sula-logo.svg"),
       version-usage: [This work is licensed under the Creative Commons
         Attribution-NonCommercial-ShareAlike 4.0 International License
