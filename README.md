@@ -1,4 +1,4 @@
-# Computational Mathematics for Learning and Data Analysis — 講義ノート
+# Computational Mathematics for Learning and Data Analysis
 
 Study notes for the MSc course *Computational Mathematics for Learning and Data
 Analysis*, written in [Typst](https://typst.app) with the
@@ -29,8 +29,7 @@ The book grows from lecture transcripts, lecture by lecture:
 
 1. Put new transcripts into [`lectures/`](lectures/), named with a sortable
    date prefix (see [`lectures/README.md`](lectures/README.md)).
-2. Ask an agent to update the book: `/update-book` in Claude Code, or simply
-   "aggiorna il libro".
+2. Ask an agent to update the book: `/update-book` in Claude Code.
 3. The agent merges each pending lecture into the right chapters, without
    rewriting what is already there, and records its work in [`meta/`](meta/).
 
