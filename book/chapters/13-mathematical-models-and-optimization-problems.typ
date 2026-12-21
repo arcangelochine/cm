@@ -1117,7 +1117,7 @@
   #definition(title: "Convex set, convex function")[
     A set $X subset.eq RR^n$ is _convex_ if, for any two points
     $x, y in X$, the whole segment between them lies in $X$:
-    $theta x + (1 - theta) y in X$ for every $theta in [0, 1]$.#extra A
+    $theta x + (1 - theta) y in X$ for every $theta in [0, 1]$. A
     function $f: RR^n -> RR$ is _convex_ if, for all $x, y in RR^n$ and
     $theta in [0, 1]$,
     $ f(theta x + (1 - theta) y) <= theta f(x) + (1 - theta) f(y). $
@@ -1130,7 +1130,7 @@
   passes below the bump between them. A half-space
   ${x : a^T x <= beta}$ is convex, and the intersection of convex sets
   is convex, so a feasible set described by linear inequalities is
-  always convex.#extra The main reason why convexity is so valuable is
+  always convex (@sec:co-convex-sets). The main reason why convexity is so valuable is
   the following.
 
   #proposition(title: "For convex problems, local minima are global")[
