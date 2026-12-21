@@ -1388,7 +1388,7 @@
   the number of iterations grows like $1 \/ sqrt(epsilon)$ instead of
   $1 \/ epsilon$. For $epsilon = 10^(-6)$, this is about $10^3$
   instead of $10^6$, up to constants.#extra We will meet such methods
-  later. And $1 \/ sqrt(epsilon)$ cannot be improved: there is a lower
+  in @sec:dg-accelerated. And $1 \/ sqrt(epsilon)$ cannot be improved: there is a lower
   bound which says that, for any algorithm, one can construct an
   $L$-smooth function on which that algorithm needs a number of
   iterations growing like $1 \/ sqrt(epsilon)$ to find an
