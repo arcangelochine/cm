@@ -778,7 +778,7 @@
   problem is usually also easier to solve. This replacement is known
   as the _kernel trick_; the word kernel here has nothing to do with
   the kernel of a matrix.#extra We will meet duality again when we
-  study constrained optimization.
+  study constrained optimization (@sec:du-dual).
 
   == Clustering and the $k$-Means Algorithm <sec:mo-kmeans>
 
