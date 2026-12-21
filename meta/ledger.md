@@ -37,6 +37,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-13_transcript_raw.txt | — | finite differences and why BFGS works (y_k as gradient finite difference); deflected gradient; nonlinear CG (FR, PR, HS, DY), equivalence on quadratics, restarts, n-step quadratic convergence, demos; heavy ball (fixed alpha/beta, optimal parameters, sqrt(kappa) rate, 2x2 blocks + Gelfand), parameter demos; accelerated gradient (O(1/sqrt eps), optimal); non-descent methods | 18-line-search-methods (xref), 20-quasi-newton-methods (extended), 21-nonlinear-conjugate-gradient-and-momentum-methods (new) | 2026-12-21 |
 | opt-14_transcript_raw.txt | — | why no reliable gradient: ML sums, mini-batch/stochastic gradient, epochs, online, convergence in expectation (Cesàro average); ReLU, L1 regularization, zero norm, sparsity; Lasso demo (gradient/NCG/BFGS fail, BFGS ping-pong, sign at 1e-17); subgradient, subdifferential, 0 in ∂f, directional derivative = max, min-norm steepest descent, sum rule; -g decreases distance to x*; lower bounds (log, 1/sqrt eps, 1/eps, 1/eps^2); fixed step fails on |x|; summary of what breaks | 22-non-differentiable-convex-optimization (new), 18-line-search-methods (xref) | 2026-12-21 |
 | opt-15_transcript_raw.txt | — | Q&A zero-norm pruning (MIP, structured pruning, L1-prune-retrain); BFGS ping-pong recap (rho huge, y^T s ~1e-23); subgradient method (first part not recorded: diminishing square-summable, Polyak); deflected subgradient; smoothing of max-bilinear functions (Danskin, Huber, mu ~ eps -> 1/eps); cutting-plane model, LP, lower/upper bounds, slow; proximal bundle method, null/serious steps, aggregated subgradient stop | 22-non-differentiable-convex-optimization (extended) | 2026-12-21 |
+| opt-16_transcript_raw.txt | — | constrained optimization: indicator function (why not), epigraph form, empty feasible sets, local minimum with constraints, interior/boundary; tangent cone and necessary condition; convex sets (hull, epigraph, sublevel sets, algebra, PSD cone, operations); feasible directions; sufficiency for convex problems; counterexamples; constraints g(x) <= 0, h(x) = 0 (affine equalities), no max trick; half-spaces, hyperplanes, polyhedra, polytopes, emptiness as hard as LP; linear equality constraints: cone = ker A, grad f = A^T mu (multipliers), elimination of variables | 23-optimality-conditions-for-constrained-optimization (new), 13 (two #extra removed, xref) | 2026-12-21 |
 
 ## Notes
 
@@ -756,3 +757,27 @@ changes to the book (chapters split, merged or moved).
   locally (smoothing parameter; proximal weight). Bundle denoted cal(B) (B is
   the mini-batch). Figures fig:nd-smoothing, fig:nd-cutting-plane not yet
   visually checked.
+
+- opt-16: new ch. 23 "Optimality Conditions for Constrained Optimization"
+  (after ch. 22; label prefix `co-`; meant to grow with inequality
+  constraints/KKT next). ch. 13: #extra removed from the convex-set definition
+  and from the half-space/intersection sentence (now lectured; xref to
+  sec:co-convex-sets). Corrections: lecturer swapped "equality"/"inequality"
+  when describing half-space vs hyperplane, and called the line example "all
+  linear inequalities" (it is linear equalities); convex hull of points
+  "infinite number of points", weights "greater or equal than 1" -> finitely
+  many points, weights >= 0 summing to 1; "level sets" of convex functions
+  convex -> sublevel sets; "pseudoconvex or something" -> quasiconvex; PSD
+  cone name uncertain in lecture ("spectrahedron", which is a slice of it):
+  book says "positive semidefinite cone"; tangent cone defined with "strictly
+  feasible" points -> feasible points z_i in X; "interior of the polyhedron"
+  -> interior of the set. Lecturer's picture of a point satisfying the tangent
+  cone condition without being a local min not reconstructible: book uses own
+  example x_2 >= -x_1^2, f = x_2 (extra). Book adds (extra): proof of the
+  tangent cone theorem, exact statement T = closure(F) for convex X,
+  quasiconvex example sqrt|x|, PSD-cone convexity check, proofs of
+  product/linear-image rules, rank test for A x = b, tangent cone = ker A
+  detail, ex:co-linear-equality (x1^2 + x2^2 on x1 + x2 = 2), derivation of
+  the multiplier condition by elimination (lecturer: "just algebra, believe
+  me"). Figures fig:co-interior-boundary, fig:co-tangent-cone, fig:co-curved,
+  fig:co-linear-equality not yet compiled nor visually checked.
