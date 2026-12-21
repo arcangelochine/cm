@@ -32,6 +32,7 @@ row per processed lecture, in processing order, immediately after finishing it
 | opt-8_transcript_raw.txt | — | functions of n variables: global opt. cost (L D/eps)^n, hyperparameter grid search; dimension-independent local methods, O(n)/O(n^2)/O(n^3) per iteration; limits and continuity in R^n (path-dependent limit); directional/partial derivatives, gradient; differentiability, first-order model, C^1; non-differentiable examples; gradient geometry (tangent plane, steepest descent, orthogonal to level sets, smoothness); Jacobian, Hessian, symmetry, C^2, second-order model; automatic differentiation; first-order condition (proof), second-order necessary/sufficient; convexity in n-D (chord def, first-order and Hessian tests, convex calculus) | 17-derivatives-and-optimality-conditions-in-several-variables (new), 13 (def:convex unmarked), 15 (gradient pointer), 16 (markers, pointer) | 2026-12-21 |
 | opt-9_transcript_raw.txt | — | gradient method for general f: step neither too long nor too short (1/k^2 vs 1/k); closed-form line search for low-degree polynomials; exact line search local rate (Hessian at x*); approximate line search with inner tolerance eps*||g_k|| (proof); Armijo condition, convergence with non-vanishing steps (proof); Wolfe / strong Wolfe; m1 < 1/2; existence of Armijo-Wolfe steps (idea); Armijo-Wolfe line search and its catch; backtracking; six-hump camel demo | 18-line-search-methods (new) | 2026-12-21 |
 | opt-10_transcript_raw.txt | — | backtracking needs steps bounded away from 0; Lipschitz f <-> bounded gradient; L-smooth (Lipschitz gradient) <-> Hessian eigenvalues in [-L, L]; chain rule for tomography; Armijo-Wolfe steps >= (1-m2)/L; strong convexity (tau-convex: f - tau/2 ||x||^2 convex, Hessian >= tau I); linear rate with kappa = L/tau (local), m1/m2 trade-off; demos (six-hump camel, multimodal function, Rosenbrock): conditioning matters; ML avoids line searches (cost, wasted gradients, non-monotone); fixed step 1/L, decrease ||g||^2/(2L), O(1/k) rate, O(1/k^2) optimal / lower bound | 18-line-search-methods (extended), 17 (marker) | 2026-12-21 |
+| opt-11_transcript_raw.txt | — | fixed step recap (why, 1/L, sublinear, lower bound 1/sqrt eps); tau-convex: fixed step 2/(L+tau), linear rate (kappa-1)/(kappa+1) in distance (MVT on gradient); demos fixed vs exact step (eigenvalues 4/8, 2/200, divergence above 2/L); better directions: angle with anti-gradient, 45-degree parody, Zoutendijk theorem; Newton direction from second-order model, unit step, root-finding view; descent if Hessian PD, cos >= tau/L, globalized Newton; local quadratic convergence n-D; unit step eventually accepted (m1 < 1/2), two phases, first-phase bound; demos camel, Rosenbrock, multimodal | 18-line-search-methods (extended), 19-newtons-method (new) | 2026-12-21 |
 
 ## Notes
 
@@ -646,3 +647,19 @@ changes to the book (chapters split, merged or moved).
   tau-convex functions next time; methods with O(1/k^2); step sizes varying
   per iteration (one trial each); better directions (most of the following
   material); reasons ML avoids line searches (more later).
+- opt-11: corrections: lecturer said step "1 minus L" for 1/L; MVT applied to
+  the gradient with a single intermediate point (false for vector functions)
+  -> book uses averaged Hessian integral form; "Dantzig's theorem" ->
+  Zoutendijk's theorem; Zoutendijk with sum cos^2 = inf gives only liminf
+  ||g_k|| = 0 (lecturer: "goes to 0"); 45-degree "rotation matrix" for every
+  vector impossible for odd n -> book: any vector at 45 degrees; lecturer's
+  "1/8 is 0.25 ... 0.5" misreadings and "1.667" for 1/6; Rosenbrock Hessian at
+  x* quoted ~1e-1/1e3 (kappa 1e4), book keeps 0.40/1001.6 (kappa ~2508).
+  Fixed-step experiment (tab:ls-fixed-steps) recomputed with q = (10,5), x0 =
+  0, eps 1e-7 and Q = [101 -99; -99 101] for eigenvalues 2/200: numbers differ
+  from the demo (lecture: 25 vs 12 its for 1/8; 284 its exact for 2/200; book:
+  27/12, 346). Camel demo: "Newton 16" (iterations or evaluations?) not
+  printed. New chapter 19 "Newton's Method" (Zoutendijk placed there as
+  motivation for better directions). Second demo function heard as "Huxley"
+  (earlier "Buckley"); still unnamed in book. Announced: Newton caveats next
+  (non-PD Hessian, cost).

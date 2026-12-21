@@ -37,6 +37,7 @@
 #include "chapters/16-minimizing-functions-of-one-variable.typ"
 #include "chapters/17-derivatives-and-optimality-conditions-in-several-variables.typ"
 #include "chapters/18-line-search-methods.typ"
+#include "chapters/19-newtons-method.typ"
 
 // Appendices (mathematical background the lectures take for granted).
 // #show: appendix
